@@ -12,22 +12,34 @@ export function TechTags({ labels }: TechTagsProps) {
     <ul className="mt-5 flex flex-wrap gap-2" aria-label="Stack">
       {items.map((item) => {
         const hasIcon = "icon" in item && Boolean(item.icon);
+
+        if (!hasIcon) {
+          return (
+            <li
+              key={item.label}
+              className="inline-flex min-h-[34px] items-center rounded-[9px] border border-[var(--border)] bg-[var(--bg)]/60 px-2.5 py-1.5 text-[12px] text-[var(--text-3)]"
+            >
+              {item.label}
+            </li>
+          );
+        }
+
         return (
-          <li
-            key={item.label}
-            className="inline-flex min-h-[34px] items-center gap-2 rounded-[9px] border border-[var(--border)] bg-[var(--bg)]/60 px-2.5 py-1.5 text-[12px] text-[var(--text-3)]"
-          >
-            {hasIcon ? (
+          <li key={item.label}>
+            <span
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--border)] bg-[var(--bg)]/60"
+              title={item.label}
+              aria-label={item.label}
+            >
               <Image
                 src={item.icon}
                 alt=""
-                width={18}
-                height={18}
-                className="h-[18px] w-[18px] object-contain"
+                width={20}
+                height={20}
+                className="h-5 w-5 object-contain"
                 aria-hidden
               />
-            ) : null}
-            <span>{item.label}</span>
+            </span>
           </li>
         );
       })}
