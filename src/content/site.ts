@@ -29,12 +29,56 @@ export const projects = [
     demoUrl: "https://rocha-cotizador-dev.vercel.app/",
     productionUrl: "https://rocha-cotizador.vercel.app/",
     repoUrl: "https://github.com/matiasmorenog/rocha-cotizador",
+    previewImage: "/project-previews/rocha-customer-home-r20261126.webp",
+    previewImages: [
+      {
+        src: "/project-previews/rocha-customer-home-r20261126.webp",
+        alt: "Rocha Cotizador — Customer home hub with branded backdrop and module cards",
+        altEs:
+          "Rocha Cotizador — Inicio del cliente con fondo de marca y tarjetas de módulos",
+      },
+      {
+        src: "/project-previews/rocha-admin-r20261126.webp",
+        alt: "Rocha Cotizador — Admin dashboard with KPIs and yearly quote activity chart",
+        altEs:
+          "Rocha Cotizador — Panel admin con KPIs y gráfico anual de cotizaciones",
+      },
+      {
+        src: "/project-previews/rocha-admin-stock-r20261126.webp",
+        alt: "Rocha Cotizador — Admin stock module with branch waste summary and product table",
+        altEs:
+          "Rocha Cotizador — Módulo de stock admin con resumen por sucursal y tabla de productos",
+      },
+      {
+        src: "/project-previews/rocha-admin-clientes-r20261126.webp",
+        alt: "Rocha Cotizador — Admin customers with assigned price lists and status",
+        altEs:
+          "Rocha Cotizador — Clientes admin con listas de precios asignadas y estado",
+      },
+      {
+        src: "/project-previews/rocha-cotizacion-r20261126.webp",
+        alt: "Rocha Cotizador — Quote detail with multiple line items, quantities, and totals",
+        altEs:
+          "Rocha Cotizador — Detalle de cotización con múltiples ítems, cantidades y totales",
+      },
+      {
+        src: "/project-previews/rocha-admin-cotizaciones-r20261126.webp",
+        alt: "Rocha Cotizador — Admin quotes list with filters, totals, and PDF actions",
+        altEs:
+          "Rocha Cotizador — Listado de cotizaciones admin con filtros, totales y acciones PDF",
+      },
+    ],
     en: {
       category: "Commercial / Production",
       statusLabel: "Live",
       productionSince: "In production since Jul 2026",
+      role: "Independent Software Engineer — commercial production work",
       summary:
         "Production B2B ordering and quotation platform for a multi-location bakery, replacing WhatsApp/Excel wholesale workflows with customer self-service, PDF quotes, web push, and centralized administration.",
+      usage:
+        "Public demo uses its own development database with no real customer data. Demo authentication lets you explore customer and administrator accounts with different roles and permissions.",
+      problem:
+        "Wholesale orders were managed through WhatsApp and Excel, without customer self-service or centralized administration. I met face-to-face with the client to understand the business problem, then designed and shipped the full wholesale ordering flow so customers can place orders themselves — with per-customer pricing, stock visibility, quotes delivered as PDFs, Excel sync for existing ops, and push alerts for admins — replacing the WhatsApp/Excel back-and-forth.",
       result:
         "In daily use by 4 ordering locations; 61 wholesale orders (delivery notes) processed in Nov 2026.",
     },
@@ -42,8 +86,13 @@ export const projects = [
       category: "Comercial / Producción",
       statusLabel: "En producción",
       productionSince: "En producción desde jul 2026",
+      role: "Ingeniero de Software Independiente — trabajo comercial en producción",
       summary:
         "Plataforma B2B de pedidos y cotizaciones en producción para una panadería con múltiples sucursales, con autogestión, PDFs, push y administración centralizada.",
+      usage:
+        "La demo pública usa su propia base de desarrollo y no contiene datos reales de clientes. Incluye autenticación demo para explorar cuentas de cliente y administrador con distintos roles y permisos.",
+      problem:
+        "Los pedidos mayoristas se gestionaban por WhatsApp y Excel, sin autogestión para clientes ni administración centralizada. Trabajé presencialmente con el cliente para entender el problema de negocio y, a partir de eso, diseñé y entregué el flujo completo de pedidos mayoristas para que los clientes carguen pedidos solos — con precios por cliente, visibilidad de stock, cotizaciones en PDF, sync con Excel para la operación existente y avisos push para administración — reemplazando el ida y vuelta por WhatsApp/Excel.",
       result:
         "En uso diario por 4 sucursales; 61 pedidos mayoristas (remitos) procesados en noviembre 2026.",
     },
@@ -67,12 +116,68 @@ export const projects = [
     demoUrl: "https://nexus-web-store.vercel.app/",
     productionUrl: null as string | null,
     repoUrl: "https://github.com/matiasmorenog/nexus-web-store",
+    previewImage: "/project-previews/nexus-home-r20261126.webp",
+    previewImages: [
+      {
+        src: "/project-previews/nexus-home-r20261126.webp",
+        alt: "Nexus Web Store — Demo storefront hero with promotional carousel",
+        altEs:
+          "Nexus Web Store — Hero de la tienda demo con carrusel promocional",
+      },
+      {
+        src: "/project-previews/nexus-productos-r20261126.webp",
+        alt: "Nexus Web Store — Product catalog with filters and product cards",
+        altEs:
+          "Nexus Web Store — Catálogo de productos con filtros y tarjetas",
+      },
+      {
+        src: "/project-previews/nexus-admin-dashboard-r20261126.webp",
+        alt: "Nexus Web Store — Admin dashboard with attention alerts and best sellers",
+        altEs:
+          "Nexus Web Store — Dashboard admin con alertas de atención y más vendidos",
+      },
+      {
+        src: "/project-previews/nexus-admin-reportes-r20261126.webp",
+        alt: "Nexus Web Store — Admin reports with revenue KPIs, funnel and top products",
+        altEs:
+          "Nexus Web Store — Reportes admin con KPIs de ingresos, embudo y top productos",
+      },
+      {
+        src: "/project-previews/nexus-admin-pedidos-r20261126.webp",
+        alt: "Nexus Web Store — Admin orders with customer detail, payment and shipping status",
+        altEs:
+          "Nexus Web Store — Pedidos admin con detalle de cliente, pago y envío",
+      },
+      {
+        src: "/project-previews/nexus-admin-productos-r20261126.webp",
+        alt: "Nexus Web Store — Admin products catalog with stock, prices, and status",
+        altEs:
+          "Nexus Web Store — Catálogo admin de productos con stock, precios y estado",
+      },
+      {
+        src: "/project-previews/nexus-admin-crm-r20261126.webp",
+        alt: "Nexus Web Store — Admin CRM with customer list, spend, and order history",
+        altEs:
+          "Nexus Web Store — CRM admin con clientes, gasto y historial de pedidos",
+      },
+      {
+        src: "/project-previews/nexus-admin-cupones-r20261126.webp",
+        alt: "Nexus Web Store — Admin coupons and 2x1 promo with usage and validity",
+        altEs:
+          "Nexus Web Store — Cupones y promo 2x1 admin con usos y vigencia",
+      },
+    ],
     en: {
       category: "Personal SaaS Product",
       statusLabel: "Live Demo",
       productionSince: null as string | null,
+      role: "Personal SaaS-oriented product (not client work)",
       summary:
         "Production multi-tenant SaaS e-commerce platform with several isolated stores and integrations for Mercado Pago, Stripe, Resend, and Vercel Blob. Includes a navigable demo storefront.",
+      usage:
+        "Public demo includes a navigable demo storefront with sample data — not a real paid customer store.",
+      problem:
+        "Needed a production-shaped multi-tenant e-commerce foundation with storefront, checkout, merchant administration, payments, and reusable SaaS-oriented capabilities. Built a multi-tenant storefront and merchant admin with store-level isolation, checkout, payments, transactional email, and media storage shaped for a reusable SaaS path — plus a navigable demo storefront to show the full experience.",
       result:
         "Live personal SaaS-oriented platform in production with several isolated stores and a navigable demo storefront.",
     },
@@ -80,8 +185,13 @@ export const projects = [
       category: "Producto SaaS personal",
       statusLabel: "Demo activa",
       productionSince: null as string | null,
+      role: "Producto personal orientado a SaaS (no es trabajo para un cliente)",
       summary:
         "Plataforma SaaS e-commerce multi-tenant en producción con varias tiendas aisladas e integraciones con Mercado Pago, Stripe, Resend y Vercel Blob. Incluye una tienda demo navegable.",
+      usage:
+        "La demo pública incluye una tienda demo navegable con datos de ejemplo; no es una tienda de un cliente pago.",
+      problem:
+        "Necesitaba una base e-commerce multi-tenant con forma de producción: storefront, checkout, administración comercial, pagos y capacidades reutilizables orientadas a SaaS. Armé storefront multi-tenant y admin comercial con aislamiento por tienda, checkout, pagos, email transaccional y media orientados a un camino SaaS reutilizable — más una tienda demo navegable para mostrar la experiencia completa.",
       result:
         "Plataforma personal orientada a SaaS en producción con varias tiendas aisladas y una tienda demo navegable.",
     },
@@ -231,6 +341,13 @@ export const ui = {
       production: "Production",
       repo: "Source",
       result: "Result",
+      problem: "Context",
+      role: "Role",
+      viewCaseStudy: "View case study",
+      hideCaseStudy: "Hide case study",
+      previousImage: "Previous image",
+      nextImage: "Next image",
+      openDemo: "Open live demo",
     },
     experience: {
       title: "Experience",
@@ -317,6 +434,13 @@ export const ui = {
       production: "Producción",
       repo: "Código",
       result: "Resultado",
+      problem: "Contexto",
+      role: "Rol",
+      viewCaseStudy: "Ver case study",
+      hideCaseStudy: "Ocultar case study",
+      previousImage: "Imagen anterior",
+      nextImage: "Imagen siguiente",
+      openDemo: "Abrir demo en vivo",
     },
     experience: {
       title: "Experiencia",

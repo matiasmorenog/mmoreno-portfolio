@@ -1,9 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects, type Locale, type UiCopy } from "@/content/site";
+import { ProjectPreviewCarousel } from "@/components/ProjectPreviewCarousel";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,6 +16,7 @@ type ProjectsProps = {
 export function Projects({ locale, copy }: ProjectsProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
+  const [openCaseStudyId, setOpenCaseStudyId] = useState<string | null>(null);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -92,6 +94,13 @@ export function Projects({ locale, copy }: ProjectsProps) {
       >
         {projects.map((project, index) => {
           const localized = project[locale];
+          const caseStudyOpen = openCaseStudyId === project.id;
+          const caseStudyPanelId = `${project.id}-case-study`;
+          const slides = project.previewImages.map((slide) => ({
+            src: slide.src,
+            alt: locale === "es" ? slide.altEs : slide.alt,
+          }));
+
           return (
             <article
               key={project.id}
@@ -99,6 +108,15 @@ export function Projects({ locale, copy }: ProjectsProps) {
               style={{ ["--i" as string]: index }}
               className="project-card trabajo-apilado flex w-full flex-col rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 lg:w-[min(56vw,820px,calc((100svh-430px)*1.6))] lg:min-h-[min(82svh,780px)] lg:p-6"
             >
+              <ProjectPreviewCarousel
+                title={project.title}
+                demoUrl={project.demoUrl}
+                slides={slides}
+                previousLabel={copy.projects.previousImage}
+                nextLabel={copy.projects.nextImage}
+                openDemoLabel={`${copy.projects.openDemo}: ${project.title}`}
+              />
+
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full border border-[var(--border-strong)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)]">
                   {localized.statusLabel}
@@ -109,7 +127,19 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 {project.title}
               </h3>
               {localized.productionSince ? (
-                <p className="mt-2 text-[13px] text-[var(--text-3)]">{localized.productionSince}</p>
+                project.productionUrl ? (
+                  <a
+                    href={project.productionUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 text-[13px] text-[var(--text-3)] underline underline-offset-2 transition-colors hover:text-[var(--accent-ink)]"
+                    aria-label={`${localized.productionSince} (production)`}
+                  >
+                    {localized.productionSince}
+                  </a>
+                ) : (
+                  <p className="mt-2 text-[13px] text-[var(--text-3)]">{localized.productionSince}</p>
+                )
               ) : null}
               <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-[var(--text-2)]">
                 {localized.summary}
@@ -128,6 +158,40 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 <span className="font-semibold text-[var(--accent-ink)]">{copy.projects.result}: </span>
                 {localized.result}
               </p>
+
+              <div className="mt-3">
+                <button
+                  type="button"
+                  aria-expanded={caseStudyOpen}
+                  aria-controls={caseStudyPanelId}
+                  onClick={() =>
+                    setOpenCaseStudyId((current) => (current === project.id ? null : project.id))
+                  }
+                  className="inline-flex min-h-[40px] items-center rounded-[9px] px-1 text-[13px] font-semibold text-[var(--accent-ink)] outline-none transition-colors hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+                >
+                  {caseStudyOpen ? copy.projects.hideCaseStudy : copy.projects.viewCaseStudy}
+                  <span aria-hidden="true" className="ml-1">
+                    {caseStudyOpen ? "▴" : "▾"}
+                  </span>
+                </button>
+                {caseStudyOpen ? (
+                  <div id={caseStudyPanelId} className="mt-3 space-y-3 border-t border-[var(--border)] pt-3">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-ink)]">
+                        {copy.projects.problem}
+                      </p>
+                      <p className="mt-1.5 max-w-[58ch] text-[14px] leading-relaxed text-[var(--text-2)]">
+                        {localized.problem}
+                      </p>
+                    </div>
+                    <p className="max-w-[58ch] text-[13px] leading-relaxed text-[var(--text-3)]">
+                      <span className="font-semibold text-[var(--text-2)]">{copy.projects.role}: </span>
+                      {localized.role}. {localized.usage}
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+
               <div className="mt-auto flex flex-wrap gap-3 pt-8">
                 <a
                   href={project.demoUrl}

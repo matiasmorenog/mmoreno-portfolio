@@ -1,0 +1,181 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
+
+export type PreviewSlide = {
+  src: string;
+  alt: string;
+};
+
+type ProjectPreviewCarouselProps = {
+  title: string;
+  demoUrl: string;
+  slides: PreviewSlide[];
+  previousLabel: string;
+  nextLabel: string;
+  openDemoLabel: string;
+};
+
+export function ProjectPreviewCarousel({
+  title,
+  demoUrl,
+  slides,
+  previousLabel,
+  nextLabel,
+  openDemoLabel,
+}: ProjectPreviewCarouselProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [preferReducedMotion, setPreferReducedMotion] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [hoveringControls, setHoveringControls] = useState(false);
+
+  const showCarousel = slides.length > 1;
+  const activeSlide = slides[activeIndex] ?? slides[0];
+  const autoplayActive = hovering && !hoveringControls && !preferReducedMotion;
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setPreferReducedMotion(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    setActiveIndex((current) => {
+      if (slides.length === 0) return 0;
+      return Math.min(current, slides.length - 1);
+    });
+  }, [slides.length]);
+
+  const goTo = useCallback(
+    (index: number) => {
+      if (slides.length < 2) return;
+      setActiveIndex((index + slides.length) % slides.length);
+    },
+    [slides.length],
+  );
+
+  const goPrev = useCallback(() => goTo(activeIndex - 1), [activeIndex, goTo]);
+  const goNext = useCallback(() => goTo(activeIndex + 1), [activeIndex, goTo]);
+
+  useEffect(() => {
+    if (!showCarousel || !autoplayActive) return undefined;
+    const id = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % slides.length);
+    }, 2200);
+    return () => window.clearInterval(id);
+  }, [autoplayActive, showCarousel, slides.length]);
+
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (!showCarousel) return;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goPrev();
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goNext();
+      }
+    },
+    [goNext, goPrev, showCarousel],
+  );
+
+  if (!activeSlide) return null;
+
+  if (!showCarousel) {
+    return (
+      <a
+        href={demoUrl}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={openDemoLabel}
+        className="relative mb-5 block aspect-[40/23] overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--blue)]"
+      >
+        <Image
+          src={activeSlide.src}
+          alt={activeSlide.alt}
+          fill
+          sizes="(max-width: 1024px) 100vw, 56vw"
+          className="object-cover object-top"
+        />
+      </a>
+    );
+  }
+
+  return (
+    <div
+      className="relative mb-5 aspect-[40/23] overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--blue)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+      tabIndex={0}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={`${title} previews`}
+      aria-live="polite"
+      onKeyDown={handleKeyDown}
+      onPointerEnter={() => setHovering(true)}
+      onPointerLeave={() => {
+        setHovering(false);
+        setHoveringControls(false);
+      }}
+    >
+      <a
+        key={activeSlide.src}
+        href={demoUrl}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`${openDemoLabel} (${activeIndex + 1} of ${slides.length})`}
+        className={`absolute inset-0 block ${preferReducedMotion ? "" : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"}`}
+      >
+        <Image
+          src={activeSlide.src}
+          alt={activeSlide.alt}
+          fill
+          sizes="(max-width: 1024px) 100vw, 56vw"
+          className="object-cover object-top"
+          priority={activeIndex === 0}
+        />
+      </a>
+
+      <button
+        type="button"
+        aria-label={previousLabel}
+        onClick={goPrev}
+        onPointerEnter={() => setHoveringControls(true)}
+        onPointerLeave={() => setHoveringControls(false)}
+        className="absolute left-2 top-1/2 z-[2] inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/80 text-[var(--text)] backdrop-blur-sm transition-colors hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+      >
+        <span aria-hidden="true">‹</span>
+      </button>
+      <button
+        type="button"
+        aria-label={nextLabel}
+        onClick={goNext}
+        onPointerEnter={() => setHoveringControls(true)}
+        onPointerLeave={() => setHoveringControls(false)}
+        className="absolute right-2 top-1/2 z-[2] inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/80 text-[var(--text)] backdrop-blur-sm transition-colors hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+      >
+        <span aria-hidden="true">›</span>
+      </button>
+
+      <div
+        className="absolute bottom-2 left-1/2 z-[2] flex -translate-x-1/2 gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)]/75 px-2 py-1.5 backdrop-blur-sm"
+        onPointerEnter={() => setHoveringControls(true)}
+        onPointerLeave={() => setHoveringControls(false)}
+      >
+        {slides.map((slide, index) => (
+          <button
+            key={slide.src}
+            type="button"
+            aria-label={`${index + 1} / ${slides.length}`}
+            aria-current={index === activeIndex ? "true" : undefined}
+            onClick={() => goTo(index)}
+            className={`h-2 w-2 rounded-full transition-colors ${
+              index === activeIndex ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

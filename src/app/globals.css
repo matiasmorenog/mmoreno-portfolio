@@ -120,6 +120,15 @@ body {
   }
 }
 
+@keyframes preview-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes wordIn {
   0% {
     opacity: 0;
