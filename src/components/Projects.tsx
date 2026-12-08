@@ -39,13 +39,34 @@ export function Projects({ locale, copy }: ProjectsProps) {
 
       if (desktop) {
         // Magui: CSS sticky stage + x scrub (no ST pin). Horizontal runway after hero crossfade.
-        // With few cards, start far right (pl + positive x) so travel stays noticeable.
-        const startX = () => Math.round(window.innerWidth * 0.28);
-        const getTravel = () => {
-          const overflow = Math.max(0, track.scrollWidth - window.innerWidth);
-          // End a bit past the last card; floor so 2-card sets still scrub ~0.85–1vw of travel.
-          return Math.max(Math.round(window.innerWidth * 0.85), overflow + startX() + 96);
+        // Start: first card centered. End: last card fully in view (prefer centered).
+        const cards = gsap.utils.toArray<HTMLElement>("[data-card]", track);
+
+        const getRange = () => {
+          const first = cards[0];
+          const last = cards[cards.length - 1];
+          if (!first || !last) return { start: 0, end: 0 };
+
+          const xNow = Number(gsap.getProperty(track, "x")) || 0;
+          const fr = first.getBoundingClientRect();
+          const lr = last.getBoundingClientRect();
+          const vw = window.innerWidth;
+          const edge = Math.round(Math.min(64, Math.max(32, vw * 0.04)));
+
+          const start = Math.round((vw - fr.width) / 2 - (fr.left - xNow));
+          const endCentered = Math.round((vw - lr.width) / 2 - (lr.left - xNow));
+          const endFlush = Math.round(vw - edge - (lr.right - xNow));
+          // More negative = further left; guarantees last card fully visible.
+          const end = Math.min(endCentered, endFlush);
+
+          return { start, end };
         };
+
+        const getTravel = () => {
+          const { start, end } = getRange();
+          return Math.max(0, start - end);
+        };
+
         const syncHeight = () => {
           section.style.height = `${window.innerHeight + getTravel()}px`;
         };
@@ -53,9 +74,9 @@ export function Projects({ locale, copy }: ProjectsProps) {
 
         gsap.fromTo(
           track,
-          { x: () => startX() },
+          { x: () => getRange().start },
           {
-            x: () => startX() - getTravel(),
+            x: () => getRange().end,
             ease: "none",
             scrollTrigger: {
               trigger: section,
@@ -126,7 +147,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
 
         <div
           ref={trackRef}
-          className="mt-8 flex flex-col gap-6 px-5 pb-2 motion-reduce:lg:mt-10 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2 motion-safe:lg:mt-10 motion-safe:lg:w-max motion-safe:lg:flex-row motion-safe:lg:gap-8 motion-safe:lg:pl-[min(48vw,620px)] motion-safe:lg:pr-[min(32vw,420px)] motion-safe:lg:will-change-transform"
+          className="mt-8 flex flex-col gap-6 px-5 pb-2 motion-reduce:lg:mt-10 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2 motion-safe:lg:mt-10 motion-safe:lg:w-max motion-safe:lg:flex-row motion-safe:lg:gap-8 motion-safe:lg:px-0 motion-safe:lg:will-change-transform"
         >
           {projects.map((project, index) => {
             const localized = project[locale];
