@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #182232;
+  --section: #1f2d42;
+  --surface: #263751;
+  --blue: #304565;
+  --border: #3d5170;
+  --border-strong: #62748f;
+  --text: #f1eacd;
+  --text-2: #cad2de;
+  --text-3: #9eadc2;
+  --text-4: #62748f;
+  --accent: #f1eacd;
+  --accent-hover: #fbf6e4;
+  --on-accent: #481719;
+  --accent-ink: #9eadc2;
+  --wine: #481719;
+  --wine-soft: #7a272a;
+  --background: var(--bg);
+  --foreground: var(--text);
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--accent-ink);
+  color: var(--bg);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 1rem;
+  z-index: 9999;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  padding: 0.65rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.stack-card {
+  box-shadow: 0 -8px 32px #00000059;
+}
+
+@media (min-width: 1024px) {
+  .stack-card {
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -12px 48px #00000073;
+  }
+}
+
+.text-mark {
+  background-image: linear-gradient(transparent 48%, var(--wine-soft) 48%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  color: var(--text);
+  transition: background-size 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.text-mark.is-on,
+.reveal.is-in .text-mark {
+  background-size: 100% 100%;
+}
+
+.card-tile {
+  position: relative;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s,
+    border-color 0.18s,
+    background-color 0.18s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-tile:hover {
+    border-color: var(--accent-ink);
+    transform: translateY(-6px);
+    box-shadow: 0 28px 60px -32px #000000a6;
+  }
+}
+
+@keyframes wordIn {
+  0% {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.word-in {
+  display: inline-block;
+  opacity: 0;
+  animation: 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards wordIn;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-in {
+    opacity: 1;
+    filter: none;
+    animation: none;
+    transform: none;
+  }
+}
+
+@keyframes logoFloat {
+  0%,
+  to {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-logo-float {
+    animation: 5.5s ease-in-out 1.6s infinite logoFloat;
+  }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translate3d(-28px, 0, 0);
+  transition:
+    opacity 700ms ease-out,
+    transform 700ms ease-out;
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .text-mark {
+    background-size: 100% 100%;
+  }
+}
+
+.photo-placeholder {
+  border: 1px dashed var(--border-strong);
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--surface) 80%, transparent),
+      color-mix(in oklab, var(--surface) 80%, transparent) 12px,
+      color-mix(in oklab, var(--blue) 55%, transparent) 12px,
+      color-mix(in oklab, var(--blue) 55%, transparent) 24px
+    );
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 1.25rem;
+}
+
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary:hover h3 {
+  color: var(--accent-ink);
+}
+
+.faq-item summary h3 {
+  transition: color 0.18s;
+}
+
+.seccion-bordo .text-mark {
+  background-image: linear-gradient(transparent 48%, var(--blue) 48%);
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 1023.98px) and (min-height: 560px) {
+  .trabajo-apilado {
+    top: calc(76px + var(--i, 0) * 10px);
+    position: sticky;
+  }
+}
