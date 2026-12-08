@@ -15,6 +15,8 @@ type ProjectPreviewCarouselProps = {
   previousLabel: string;
   nextLabel: string;
   openDemoLabel: string;
+  /** card = flush preview, no links/controls; modal = interactive */
+  variant?: "card" | "modal";
 };
 
 export function ProjectPreviewCarousel({
@@ -24,6 +26,7 @@ export function ProjectPreviewCarousel({
   previousLabel,
   nextLabel,
   openDemoLabel,
+  variant = "modal",
 }: ProjectPreviewCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [preferReducedMotion, setPreferReducedMotion] = useState(false);
@@ -32,7 +35,12 @@ export function ProjectPreviewCarousel({
 
   const showCarousel = slides.length > 1;
   const activeSlide = slides[activeIndex] ?? slides[0];
-  const autoplayActive = hovering && !hoveringControls && !preferReducedMotion;
+  const isCard = variant === "card";
+  const sizeClass = isCard
+    ? "aspect-[16/10] max-h-[min(32svh,280px)]"
+    : "aspect-[16/10] max-h-[min(42svh,420px)]";
+  const autoplayActive =
+    showCarousel && !preferReducedMotion && (isCard ? hovering : hovering && !hoveringControls);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -61,16 +69,16 @@ export function ProjectPreviewCarousel({
   const goNext = useCallback(() => goTo(activeIndex + 1), [activeIndex, goTo]);
 
   useEffect(() => {
-    if (!showCarousel || !autoplayActive) return undefined;
+    if (!autoplayActive) return undefined;
     const id = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % slides.length);
     }, 2200);
     return () => window.clearInterval(id);
-  }, [autoplayActive, showCarousel, slides.length]);
+  }, [autoplayActive, slides.length]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
-      if (!showCarousel) return;
+      if (!showCarousel || isCard) return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         goPrev();
@@ -79,34 +87,72 @@ export function ProjectPreviewCarousel({
         goNext();
       }
     },
-    [goNext, goPrev, showCarousel],
+    [goNext, goPrev, isCard, showCarousel],
   );
 
   if (!activeSlide) return null;
 
-  if (!showCarousel) {
+  if (isCard || !showCarousel) {
+    const media = (
+      <>
+        <Image
+          key={activeSlide.src}
+          src={activeSlide.src}
+          alt={activeSlide.alt}
+          fill
+          sizes={isCard ? "(max-width: 1024px) 100vw, 56vw" : "(max-width: 1024px) 100vw, 720px"}
+          className={`object-cover object-top ${
+            preferReducedMotion || isCard
+              ? ""
+              : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"
+          }`}
+          priority={isCard}
+        />
+        {isCard && showCarousel ? (
+          <div className="pointer-events-none absolute bottom-2 left-1/2 z-[1] flex -translate-x-1/2 gap-1.5">
+            {slides.map((slide, index) => (
+              <span
+                key={slide.src}
+                className={`h-1.5 w-1.5 rounded-full ${
+                  index === activeIndex ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"
+                }`}
+                aria-hidden
+              />
+            ))}
+          </div>
+        ) : null}
+      </>
+    );
+
+    if (isCard) {
+      return (
+        <div
+          className={`relative ${sizeClass} w-full overflow-hidden bg-[var(--blue)]`}
+          aria-hidden
+          onPointerEnter={() => setHovering(true)}
+          onPointerLeave={() => setHovering(false)}
+        >
+          {media}
+        </div>
+      );
+    }
+
     return (
       <a
         href={demoUrl}
         target="_blank"
         rel="noreferrer"
         aria-label={openDemoLabel}
-        className="relative block aspect-[16/10] max-h-[min(32svh,280px)] w-full overflow-hidden bg-[var(--blue)]"
+        className={`relative block ${sizeClass} w-full overflow-hidden bg-[var(--blue)]`}
       >
-        <Image
-          src={activeSlide.src}
-          alt={activeSlide.alt}
-          fill
-          sizes="(max-width: 1024px) 100vw, 56vw"
-          className="object-cover object-top"
-        />
+        {media}
       </a>
     );
   }
 
   return (
     <div
-      className="relative aspect-[16/10] max-h-[min(32svh,280px)] w-full overflow-hidden bg-[var(--blue)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+      className={`relative ${sizeClass} w-full overflow-hidden bg-[var(--blue)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]`}
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"
@@ -131,7 +177,7 @@ export function ProjectPreviewCarousel({
           src={activeSlide.src}
           alt={activeSlide.alt}
           fill
-          sizes="(max-width: 1024px) 100vw, 56vw"
+          sizes="(max-width: 1024px) 100vw, 720px"
           className="object-cover object-top"
           priority={activeIndex === 0}
         />
