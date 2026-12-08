@@ -130,7 +130,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 aria-label={`${copy.projects.openProject}: ${project.title}`}
                 onClick={openThis}
                 onKeyDown={onCardKeyDown}
-                className="project-card trabajo-apilado flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none transition-[border-color,transform] duration-200 hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] lg:w-[min(56vw,720px)] lg:max-h-[calc(100svh-140px)]"
+                className="project-card trabajo-apilado flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] lg:w-[min(56vw,720px)] lg:max-h-[calc(100svh-140px)]"
               >
                 <ProjectPreviewCarousel
                   title={project.title}
@@ -142,7 +142,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
                   variant="card"
                 />
 
-                <div className="flex flex-1 flex-col px-4 pb-4 pt-3 lg:px-5 lg:pb-5">
+                <div className="relative z-[1] flex flex-1 flex-col px-4 pb-4 pt-3 lg:px-5 lg:pb-5">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <h3 className="font-display text-[clamp(17px,1.7vw,22px)] font-semibold leading-tight tracking-[-0.02em] text-[var(--text)]">
                       {project.title}
@@ -156,12 +156,6 @@ export function Projects({ locale, copy }: ProjectsProps) {
                     {localized.summary}
                   </p>
                   <TechTags labels={project.stack} />
-                  <p className="mt-3 text-[12px] font-semibold text-[var(--accent-ink)]">
-                    {copy.projects.openProject}
-                    <span aria-hidden="true" className="ml-1">
-                      →
-                    </span>
-                  </p>
                 </div>
               </article>
             );
