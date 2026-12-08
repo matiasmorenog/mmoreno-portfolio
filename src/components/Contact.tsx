@@ -23,7 +23,7 @@ export function Contact({ copy }: ContactProps) {
   return (
     <section
       id="contacto"
-      style={{ zIndex: 16 }}
+      style={{ zIndex: 17 }}
       className="seccion-bordo stack-card relative scroll-mt-20 border border-[var(--wine-soft)] bg-[var(--wine)] py-[clamp(72px,10vw,130px)]"
       aria-labelledby="contacto-titulo"
     >

@@ -8,7 +8,7 @@ export function Faq({ copy }: FaqProps) {
   return (
     <section
       id="faq"
-      style={{ zIndex: 15 }}
+      style={{ zIndex: 16 }}
       className="stack-card relative scroll-mt-20 border border-[var(--border)] bg-[var(--section)] py-[clamp(72px,10vw,130px)]"
       aria-labelledby="faq-titulo"
     >

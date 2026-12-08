@@ -314,6 +314,7 @@ export const ui = {
     skipLink: "Skip to content",
     nav: {
       projects: "Projects",
+      process: "How I work",
       experience: "Experience",
       about: "About",
       faq: "FAQ",
@@ -344,6 +345,34 @@ export const ui = {
       previousImage: "Previous image",
       nextImage: "Next image",
       openDemo: "Open live demo",
+    },
+    process: {
+      title: "How I work",
+      titleMark: "work",
+      subtitle: "From your brief to a production-ready product — four clear steps.",
+      giantLabel: "Steps",
+      steps: [
+        {
+          side: "Your part",
+          title: "Tell me the problem",
+          body: "Share goals, users, constraints, and references. A short brief or a call is enough to start — logos, flows, or competitor links help when you have them.",
+        },
+        {
+          side: "My part",
+          title: "Shape the approach",
+          body: "I clarify scope, propose a technical and UX direction, and agree on milestones. You see how the product should feel before we commit to full build.",
+        },
+        {
+          side: "Together",
+          title: "Build and iterate",
+          body: "I ship in reviewable slices — frontend-strong, full-stack when needed — so you can click through demos, give feedback, and steer priorities as we go.",
+        },
+        {
+          side: "My part",
+          title: "Launch and hand off",
+          body: "We put it in production, cover the basics for handoff, and leave a clear path for follow-up work if you want ongoing changes.",
+        },
+      ],
     },
     experience: {
       title: "Experience",
@@ -407,6 +436,7 @@ export const ui = {
     skipLink: "Ir al contenido",
     nav: {
       projects: "Proyectos",
+      process: "Cómo trabajo",
       experience: "Experiencia",
       about: "Sobre mí",
       faq: "FAQ",
@@ -437,6 +467,34 @@ export const ui = {
       previousImage: "Imagen anterior",
       nextImage: "Imagen siguiente",
       openDemo: "Abrir demo en vivo",
+    },
+    process: {
+      title: "Cómo trabajo",
+      titleMark: "trabajo",
+      subtitle: "De tu brief a un producto en producción — cuatro pasos claros.",
+      giantLabel: "Pasos",
+      steps: [
+        {
+          side: "Tu parte",
+          title: "Contame el problema",
+          body: "Compartí objetivos, usuarios, restricciones y referencias. Un brief corto o una llamada alcanza para arrancar — logo, flujos o links de competencia ayudan si los tenés.",
+        },
+        {
+          side: "Mi parte",
+          title: "Armo el enfoque",
+          body: "Aclaro alcance, propongo dirección técnica y de UX, y acordamos hitos. Ves cómo debería sentirse el producto antes de comprometer el build completo.",
+        },
+        {
+          side: "Juntos",
+          title: "Construyo e itero",
+          body: "Entrego en cortes revisables — fuerte en frontend, full-stack cuando hace falta — para que puedas recorrer demos, dar feedback y ajustar prioridades sobre la marcha.",
+        },
+        {
+          side: "Mi parte",
+          title: "Lanzo y entrego",
+          body: "Lo llevamos a producción, dejo lo básico para el handoff y un camino claro si después querés cambios puntuales o seguimiento.",
+        },
+      ],
     },
     experience: {
       title: "Experiencia",

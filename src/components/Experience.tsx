@@ -52,7 +52,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
       id="experiencia"
       aria-labelledby="experiencia-titulo"
       className="relative scroll-mt-20 overflow-x-clip bg-[var(--section)]"
-      style={{ zIndex: 14 }}
+      style={{ zIndex: 15 }}
     >
       <div className="relative px-5 pt-24 lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pt-28">
         <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">

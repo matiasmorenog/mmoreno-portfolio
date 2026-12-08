@@ -50,7 +50,7 @@ export function About({ copy }: AboutProps) {
   return (
     <section
       id="quien-soy"
-      style={{ zIndex: 13 }}
+      style={{ zIndex: 14 }}
       className="stack-card relative scroll-mt-20 border border-[var(--border)] bg-[var(--section)] py-[clamp(72px,10vw,130px)]"
       aria-labelledby="quien-soy-titulo"
     >

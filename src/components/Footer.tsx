@@ -8,6 +8,7 @@ type FooterProps = {
 
 const sectionLinks = [
   { hash: "#proyectos", key: "projects" as const },
+  { hash: "#como-trabajo", key: "process" as const },
   { hash: "#quien-soy", key: "about" as const },
   { hash: "#experiencia", key: "experience" as const },
   { hash: "#faq", key: "faq" as const },
