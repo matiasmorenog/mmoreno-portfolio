@@ -21,24 +21,46 @@ export function Projects({ locale, copy }: ProjectsProps) {
     const track = trackRef.current;
     if (!section || !track) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (window.matchMedia("(max-width: 1023px)").matches) return;
 
     const ctx = gsap.context(() => {
-      const getScroll = () => Math.max(0, track.scrollWidth - window.innerWidth + 64);
+      const desktop = window.matchMedia("(min-width: 1024px)").matches;
 
-      gsap.to(track, {
-        x: () => -getScroll(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          start: "top top",
-          end: () => `+=${getScroll()}`,
-          scrub: 0.8,
-          pin: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
+      if (desktop) {
+        const getScroll = () => Math.max(0, track.scrollWidth - window.innerWidth + 64);
+        gsap.to(track, {
+          x: () => -getScroll(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: () => `+=${getScroll()}`,
+            scrub: 0.3,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+      } else {
+        const cards = gsap.utils.toArray<HTMLElement>(track.querySelectorAll("[data-card]"));
+        cards.forEach((card, index) => {
+          if (index === cards.length - 1) return;
+          gsap.fromTo(
+            card,
+            { scale: 1 },
+            {
+              scale: 0.93,
+              transformOrigin: "top center",
+              ease: "none",
+              scrollTrigger: {
+                trigger: cards[index + 1],
+                start: "top bottom",
+                end: "top 20%",
+                scrub: true,
+              },
+            },
+          );
+        });
+      }
     }, section);
 
     return () => ctx.revert();
@@ -68,13 +90,14 @@ export function Projects({ locale, copy }: ProjectsProps) {
         ref={trackRef}
         className="flex flex-col gap-6 px-5 pb-16 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2 motion-reduce:lg:py-28 motion-safe:lg:w-max motion-safe:lg:flex-row motion-safe:lg:gap-8 motion-safe:lg:px-[max(4vw,calc((100vw-1280px)/2))] motion-safe:lg:will-change-transform"
       >
-        {projects.map((project) => {
+        {projects.map((project, index) => {
           const localized = project[locale];
           return (
             <article
               key={project.id}
               data-card="true"
-              className="card-tile flex w-full flex-col rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 lg:w-[min(56vw,820px,calc((100svh-430px)*1.6))] lg:min-h-[min(82svh,780px)] lg:p-6"
+              style={{ ["--i" as string]: index }}
+              className="project-card trabajo-apilado flex w-full flex-col rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 lg:w-[min(56vw,820px,calc((100svh-430px)*1.6))] lg:min-h-[min(82svh,780px)] lg:p-6"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full border border-[var(--border-strong)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)]">

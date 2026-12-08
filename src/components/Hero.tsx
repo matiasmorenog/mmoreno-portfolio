@@ -16,11 +16,17 @@ export function Hero({ copy }: HeroProps) {
   const rootRef = useRef<HTMLElement | null>(null);
   const mediaRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const underlayRef = useRef<HTMLDivElement | null>(null);
+  const screenLabelRef = useRef<HTMLAnchorElement | null>(null);
+  const hintRef = useRef<HTMLDivElement | null>(null);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
     const media = mediaRef.current;
     const content = contentRef.current;
+    const underlay = underlayRef.current;
+    const screenLabel = screenLabelRef.current;
+    const hint = hintRef.current;
     if (!root || !media || !content) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -28,37 +34,38 @@ export function Hero({ copy }: HeroProps) {
     }
 
     const ctx = gsap.context(() => {
-      gsap.set(media, { scale: 1.18, transformOrigin: "50% 35%" });
+      gsap.set(media, { scale: 1, xPercent: 0, yPercent: 0, transformOrigin: "62% 38%" });
       gsap.set(content, { opacity: 1, y: 0 });
+      if (underlay) gsap.set(underlay, { autoAlpha: 1 });
+      if (screenLabel) gsap.set(screenLabel, { autoAlpha: 1 });
+      if (hint) gsap.set(hint, { autoAlpha: 1 });
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: root,
           start: "top top",
           end: "bottom bottom",
-          scrub: 0.65,
-          pin: false,
+          scrub: 0.3,
         },
       });
 
+      // Dive into the "laptop screen" region of the placeholder composition.
       tl.to(
         media,
         {
-          scale: 1,
-          ease: "none",
+          scale: 2.35,
+          xPercent: -18,
+          yPercent: -8,
+          ease: "power2.in",
           duration: 1,
         },
         0,
-      ).to(
-        content,
-        {
-          opacity: 0.15,
-          y: -48,
-          ease: "none",
-          duration: 0.7,
-        },
-        0.15,
-      );
+      ).to(content, { opacity: 0, y: -24, ease: "none", duration: 0.22 }, 0);
+
+      if (hint) tl.to(hint, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0);
+      if (screenLabel) tl.to(screenLabel, { autoAlpha: 0, ease: "none", duration: 0.2 }, 0.5);
+      tl.to(media, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
+      if (underlay) tl.to(underlay, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
     }, root);
 
     return () => ctx.revert();
@@ -70,8 +77,13 @@ export function Hero({ copy }: HeroProps) {
     <section
       ref={rootRef}
       aria-label="Presentación"
-      className="hero-zoom relative z-10 motion-safe:h-[calc(100lvh+120svh)]"
+      className="hero-zoom relative z-10 mb-[-100lvh] motion-safe:h-[calc(100lvh+120svh)]"
     >
+      <div
+        ref={underlayRef}
+        className="pointer-events-none absolute inset-0 bg-[var(--bg)]"
+        aria-hidden
+      />
       <div className="motion-safe:sticky motion-safe:top-0 motion-safe:h-lvh overflow-hidden">
         <div
           ref={mediaRef}
@@ -83,6 +95,18 @@ export function Hero({ copy }: HeroProps) {
               aspect="aspect-[4/5]"
               className="min-h-[min(64vw,420px)] border-[var(--border)] bg-[var(--surface)]"
             />
+            <a
+              ref={screenLabelRef}
+              href="#proyectos"
+              className="@container pointer-events-auto absolute left-1/2 top-[44%] z-[3] w-[62%] -translate-x-1/2 -rotate-[3deg] rounded-[12px] border border-[var(--border)] bg-[var(--section)]/95 px-3 py-4 text-center shadow-[0_18px_40px_-24px_#000000a6] backdrop-blur-sm"
+            >
+              <span className="font-display text-[clamp(18px,11cqw,34px)] font-extrabold leading-[1.15] tracking-[-0.02em] text-[var(--text)]">
+                {copy.hero.cta}
+              </span>
+              <span aria-hidden className="mt-1 block animate-bounce text-[var(--accent-ink)]">
+                ↓
+              </span>
+            </a>
           </div>
         </div>
 
@@ -115,15 +139,22 @@ export function Hero({ copy }: HeroProps) {
           </p>
           <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-3">
             <a
-              href="#proyectos"
+              href="#contacto"
               className="inline-flex min-h-[48px] items-center rounded-[11px] bg-[var(--accent)] px-7 py-[17px] text-[15px] font-semibold text-[var(--on-accent)] outline-none transition-colors duration-200 hover:bg-[var(--accent-hover)] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
             >
-              {copy.hero.cta}
+              {copy.nav.cta}
             </a>
-            <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[var(--text-3)]">
-              {copy.hero.scrollHint}
-            </span>
           </div>
+        </div>
+
+        <div
+          ref={hintRef}
+          className="pointer-events-none absolute bottom-6 left-1/2 z-[3] -translate-x-1/2 rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)] backdrop-blur-sm landscape:bottom-7"
+        >
+          {copy.hero.scrollHint}
+          <span aria-hidden className="ml-2 inline-block animate-bounce text-[var(--accent-ink)]">
+            ↓
+          </span>
         </div>
       </div>
     </section>

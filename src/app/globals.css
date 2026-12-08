@@ -206,6 +206,34 @@ body {
   padding: 1.25rem;
 }
 
+.about-cloud-mask {
+  --nube: 0px;
+  -webkit-mask-image: radial-gradient(
+    circle at 27% 56%,
+    #000 calc(var(--nube) * 0.72),
+    transparent var(--nube)
+  );
+  mask-image: radial-gradient(
+    circle at 27% 56%,
+    #000 calc(var(--nube) * 0.72),
+    transparent var(--nube)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-cloud-mask {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+.project-card a {
+  transition:
+    background-color 0.18s,
+    border-color 0.18s,
+    color 0.18s;
+}
+
 .faq-item summary {
   list-style: none;
   cursor: pointer;
