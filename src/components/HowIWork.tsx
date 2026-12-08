@@ -65,23 +65,15 @@ export function HowIWork({ copy }: HowIWorkProps) {
               autoAlpha: 0,
               duration: immediate || reduce ? 0 : 0.2,
               overwrite: "auto",
+              onComplete: () => {
+                gsap.set(layer, { visibility: "hidden" });
+              },
             });
           }
         };
 
-        const openLayer = () => {
-          sectionLive = true;
-          if (layer) {
-            gsap.to(layer, {
-              autoAlpha: 1,
-              duration: reduce ? 0 : 0.15,
-              overwrite: "auto",
-            });
-          }
-        };
-
-        // Magui: dogs start parked + invisible; fixed layer stays dead until #como-trabajo is live.
-        if (layer) gsap.set(layer, { autoAlpha: 0 });
+        // Magui: dogs start parked + invisible; fixed layer stays dead until process.
+        if (layer) gsap.set(layer, { autoAlpha: 0, visibility: "hidden" });
         dogs.forEach((dog) => {
           const side = parkOffset(dog);
           gsap.set(dog, {
@@ -120,15 +112,55 @@ export function HowIWork({ copy }: HowIWorkProps) {
           );
         };
 
-        // Gate: only while the process section itself occupies the viewport mid-band.
+        const projectsStillPinned = () => {
+          const projectsEl = document.querySelector<HTMLElement>("#proyectos");
+          if (!projectsEl) return false;
+          // Live restudy: no dog while Projects carousel still dominates the viewport.
+          return projectsEl.getBoundingClientRect().bottom > window.innerHeight * 0.62;
+        };
+
+        const openLayer = () => {
+          if (projectsStillPinned()) return;
+          if (!sectionLive) {
+            sectionLive = true;
+            if (layer) {
+              gsap.set(layer, { visibility: "visible" });
+              gsap.to(layer, {
+                autoAlpha: 1,
+                duration: reduce ? 0 : 0.15,
+                overwrite: "auto",
+              });
+            }
+          }
+          let best = 0;
+          scenes.forEach((scene, index) => {
+            const rect = scene.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.55 && rect.bottom > window.innerHeight * 0.45) {
+              best = index;
+            }
+          });
+          showDog(best);
+        };
+
+        // After Projects pin releases + title scene mid-band (Magui live restudy).
+        const titleScene = scenes[0];
+        if (titleScene) {
+          ScrollTrigger.create({
+            trigger: titleScene,
+            start: "top 55%",
+            endTrigger: section,
+            end: "bottom 20%",
+            onEnter: openLayer,
+            onEnterBack: openLayer,
+            onLeave: () => hideLayer(false),
+            onLeaveBack: () => hideLayer(true),
+          });
+        }
         ScrollTrigger.create({
-          trigger: section,
-          start: "top 70%",
-          end: "bottom 30%",
+          trigger: "#proyectos",
+          start: "bottom 62%",
           onEnter: openLayer,
-          onEnterBack: openLayer,
-          onLeave: () => hideLayer(false),
-          onLeaveBack: () => hideLayer(false),
+          onEnterBack: () => hideLayer(true),
         });
 
         // Magui timing: scene active when its mid crosses the viewport mid (top 55% → bottom 55%).

@@ -14,6 +14,7 @@ type HeroProps = {
 
 export function Hero({ copy }: HeroProps) {
   const rootRef = useRef<HTMLElement | null>(null);
+  const shellRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const underlayRef = useRef<HTMLDivElement | null>(null);
@@ -22,22 +23,54 @@ export function Hero({ copy }: HeroProps) {
 
   useLayoutEffect(() => {
     const root = rootRef.current;
+    const shell = shellRef.current;
     const media = mediaRef.current;
     const content = contentRef.current;
     const underlay = underlayRef.current;
     const screenLabel = screenLabelRef.current;
     const hint = hintRef.current;
-    if (!root || !media || !content) return;
+    if (!root || !shell || !media || !content) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
+
+    const clearShell = () => {
+      gsap.set(shell, {
+        autoAlpha: 0,
+        opacity: 0,
+        visibility: "hidden",
+        pointerEvents: "none",
+        zIndex: -1,
+      });
+      if (underlay) {
+        gsap.set(underlay, {
+          autoAlpha: 0,
+          opacity: 0,
+          visibility: "hidden",
+        });
+      }
+    };
+
+    const restoreShell = () => {
+      gsap.set(shell, {
+        visibility: "visible",
+        pointerEvents: "none",
+        zIndex: 2,
+      });
+      if (underlay) {
+        gsap.set(underlay, {
+          visibility: "visible",
+        });
+      }
+    };
 
     const ctx = gsap.context(() => {
       const projects = document.querySelector<HTMLElement>("#proyectos");
 
       gsap.set(media, { scale: 1, xPercent: 0, yPercent: 0, transformOrigin: "62% 38%" });
       gsap.set(content, { opacity: 1, y: 0 });
+      gsap.set(shell, { autoAlpha: 1, visibility: "visible", zIndex: 2 });
       if (underlay) gsap.set(underlay, { autoAlpha: 1 });
       if (screenLabel) gsap.set(screenLabel, { autoAlpha: 1 });
       if (hint) gsap.set(hint, { autoAlpha: 1 });
@@ -50,6 +83,13 @@ export function Hero({ copy }: HeroProps) {
           start: "top top",
           end: "bottom bottom",
           scrub: 0.3,
+          onUpdate: (self) => {
+            // Fully retire sticky shell (gradients included) once dive has cleared.
+            if (self.progress >= 0.98) clearShell();
+            else if (self.progress < 0.94) restoreShell();
+          },
+          onLeave: clearShell,
+          onEnterBack: restoreShell,
         },
       });
 
@@ -68,8 +108,8 @@ export function Hero({ copy }: HeroProps) {
 
       if (hint) tl.to(hint, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0);
       if (screenLabel) tl.to(screenLabel, { autoAlpha: 0, ease: "none", duration: 0.2 }, 0.5);
-      // .78–1: laptop layers clear; projects crossfade in underneath (Magui).
-      tl.to(media, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
+      // .78–1: entire sticky shell (media + gradients + underlay) clears; projects fade in.
+      tl.to(shell, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
       if (underlay) tl.to(underlay, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
       if (projects) tl.to(projects, { autoAlpha: 1, ease: "none", duration: 0.22 }, 0.78);
     }, root);
@@ -87,10 +127,13 @@ export function Hero({ copy }: HeroProps) {
     >
       <div
         ref={underlayRef}
-        className="pointer-events-none absolute inset-0 bg-[var(--bg)]"
+        className="pointer-events-none absolute inset-0 z-0 bg-[var(--bg)]"
         aria-hidden
       />
-      <div className="relative h-lvh overflow-hidden motion-safe:sticky motion-safe:top-0">
+      <div
+        ref={shellRef}
+        className="relative z-[2] h-lvh overflow-hidden motion-safe:sticky motion-safe:top-0"
+      >
         <div
           ref={mediaRef}
           className="hero-foto absolute inset-0 flex items-end justify-center px-5 pb-0 pt-24 lg:items-center lg:justify-end lg:px-[8vw] lg:pt-[72px]"
@@ -116,8 +159,14 @@ export function Hero({ copy }: HeroProps) {
           </div>
         </div>
 
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/65 to-transparent from-12% via-55%" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg)] via-[var(--bg)]/70 to-transparent from-30% via-45% lg:via-62%" />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/65 to-transparent from-12% via-55%"
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg)] via-[var(--bg)]/70 to-transparent from-30% via-45% lg:via-62%"
+          aria-hidden
+        />
 
         <div
           ref={contentRef}
