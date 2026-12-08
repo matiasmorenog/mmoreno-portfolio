@@ -33,8 +33,8 @@ export function SiteShell({ locale }: SiteShellProps) {
       <main id="main-content" tabIndex={-1} className="outline-none">
         <Hero copy={copy} />
         <Projects locale={locale} copy={copy} />
-        <Experience locale={locale} copy={copy} />
         <About copy={copy} />
+        <Experience locale={locale} copy={copy} />
         <Faq copy={copy} />
         <Contact copy={copy} />
       </main>
