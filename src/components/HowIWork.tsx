@@ -14,6 +14,7 @@ type HowIWorkProps = {
 
 export function HowIWork({ copy }: HowIWorkProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const layerRef = useRef<HTMLDivElement | null>(null);
   const { process: processCopy } = copy;
 
   const kumaCast = [
@@ -26,9 +27,10 @@ export function HowIWork({ copy }: HowIWorkProps) {
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
+    const layer = layerRef.current;
     if (!section) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
@@ -36,35 +38,79 @@ export function HowIWork({ copy }: HowIWorkProps) {
         const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
         const dogs = gsap.utils.toArray<HTMLElement>("[data-kuma-desktop]", section);
         let active = -1;
+        let sectionLive = false;
         let raf = 0;
 
+        const parkOffset = (dog: HTMLElement) => (dog.dataset.kumaSide === "left" ? -1 : 1);
+
         const parkDog = (dog: HTMLElement, immediate = false) => {
-          const side = dog.dataset.kumaSide === "left" ? -1 : 1;
+          const side = parkOffset(dog);
           gsap.to(dog, {
-            xPercent: side * 140,
+            xPercent: side * 145,
+            x: side * 48,
             rotate: side * 16,
-            duration: immediate ? 0 : 0.35,
+            autoAlpha: 0,
+            duration: immediate || reduce ? 0 : 0.35,
             ease: "power2.in",
             overwrite: "auto",
           });
         };
 
-        dogs.forEach((dog) => parkDog(dog, true));
+        const hideLayer = (immediate = false) => {
+          sectionLive = false;
+          active = -1;
+          dogs.forEach((dog) => parkDog(dog, immediate));
+          if (layer) {
+            gsap.to(layer, {
+              autoAlpha: 0,
+              duration: immediate || reduce ? 0 : 0.2,
+              overwrite: "auto",
+            });
+          }
+        };
+
+        const openLayer = () => {
+          sectionLive = true;
+          if (layer) {
+            gsap.to(layer, {
+              autoAlpha: 1,
+              duration: reduce ? 0 : 0.15,
+              overwrite: "auto",
+            });
+          }
+        };
+
+        // Magui: dogs start parked + invisible; fixed layer stays dead until #como-trabajo is live.
+        if (layer) gsap.set(layer, { autoAlpha: 0 });
+        dogs.forEach((dog) => {
+          const side = parkOffset(dog);
+          gsap.set(dog, {
+            xPercent: side * 145,
+            x: side * 48,
+            rotate: side * 16,
+            autoAlpha: 0,
+          });
+        });
 
         const showDog = (index: number) => {
-          if (index === active || index < 0 || index >= dogs.length) return;
+          if (!sectionLive || index < 0 || index >= dogs.length) return;
+          if (index === active) return;
           const prev = active;
           active = index;
           if (prev >= 0) parkDog(dogs[prev]);
+
           const nextDog = dogs[index];
+          const side = parkOffset(nextDog);
+          if (reduce) {
+            gsap.set(nextDog, { xPercent: 0, x: 0, rotate: 0, autoAlpha: 1 });
+            return;
+          }
           gsap.fromTo(
             nextDog,
-            {
-              xPercent: nextDog.dataset.kumaSide === "left" ? -140 : 140,
-              rotate: nextDog.dataset.kumaSide === "left" ? -16 : 16,
-            },
+            { xPercent: side * 145, x: side * 48, rotate: side * 16, autoAlpha: 1 },
             {
               xPercent: 0,
+              x: 0,
               rotate: 0,
               duration: 0.7,
               delay: 0.12,
@@ -74,19 +120,18 @@ export function HowIWork({ copy }: HowIWorkProps) {
           );
         };
 
-        const hideAll = () => {
-          active = -1;
-          dogs.forEach((dog) => parkDog(dog));
-        };
-
+        // Gate: only while the process section itself occupies the viewport mid-band.
         ScrollTrigger.create({
           trigger: section,
-          start: "top bottom",
-          end: "bottom top",
-          onLeave: hideAll,
-          onLeaveBack: hideAll,
+          start: "top 70%",
+          end: "bottom 30%",
+          onEnter: openLayer,
+          onEnterBack: openLayer,
+          onLeave: () => hideLayer(false),
+          onLeaveBack: () => hideLayer(false),
         });
 
+        // Magui timing: scene active when its mid crosses the viewport mid (top 55% → bottom 55%).
         scenes.forEach((scene, index) => {
           ScrollTrigger.create({
             trigger: scene,
@@ -99,6 +144,12 @@ export function HowIWork({ copy }: HowIWorkProps) {
             onEnterBack: () => {
               cancelAnimationFrame(raf);
               raf = requestAnimationFrame(() => showDog(index));
+            },
+            onLeave: () => {
+              if (active === index) parkDog(dogs[index]);
+            },
+            onLeaveBack: () => {
+              if (active === index) parkDog(dogs[index]);
             },
           });
         });
@@ -122,7 +173,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
                 xPercent: 0,
                 rotate: 0,
                 autoAlpha: 1,
-                duration: 0.65,
+                duration: reduce ? 0 : 0.65,
                 ease: "back.out(1.6)",
                 overwrite: "auto",
               });
@@ -132,7 +183,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
                 xPercent: side * 120,
                 rotate: side * 12,
                 autoAlpha: 0,
-                duration: 0.3,
+                duration: reduce ? 0 : 0.3,
                 ease: "power2.in",
                 overwrite: "auto",
               });
@@ -142,7 +193,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
                 xPercent: 0,
                 rotate: 0,
                 autoAlpha: 1,
-                duration: 0.65,
+                duration: reduce ? 0 : 0.65,
                 ease: "back.out(1.6)",
                 overwrite: "auto",
               });
@@ -152,7 +203,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
                 xPercent: side * 120,
                 rotate: side * 12,
                 autoAlpha: 0,
-                duration: 0.3,
+                duration: reduce ? 0 : 0.3,
                 ease: "power2.in",
                 overwrite: "auto",
               });
@@ -161,49 +212,51 @@ export function HowIWork({ copy }: HowIWorkProps) {
         });
       });
 
-      gsap.utils.toArray<HTMLElement>("[data-bloque]", section).forEach((block) => {
-        const label = block.querySelector("[data-etiqueta]");
-        const words = block.querySelectorAll("[data-palabra]");
-        const body = block.querySelector("[data-bajada]");
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: block,
-            start: "top 88%",
-            end: "bottom 8%",
-            toggleActions: "play reverse play reverse",
-          },
-        });
-        if (label) {
-          tl.from(label, { scale: 0, rotate: -12, duration: 0.55, ease: "back.out(3)" }, 0);
-        }
-        if (words.length) {
-          tl.from(
-            words,
-            { yPercent: 110, duration: 0.85, stagger: 0.07, ease: "power4.out" },
-            0.08,
-          );
-        }
-        if (body) {
-          tl.from(body, { y: 28, opacity: 0, duration: 0.6, ease: "power3.out" }, "-=0.45");
-        }
-      });
-
-      gsap.utils.toArray<HTMLElement>("[data-numero-gigante]", section).forEach((num) => {
-        gsap.fromTo(
-          num,
-          { yPercent: 45 },
-          {
-            yPercent: -45,
-            ease: "none",
+      if (!reduce) {
+        gsap.utils.toArray<HTMLElement>("[data-bloque]", section).forEach((block) => {
+          const label = block.querySelector("[data-etiqueta]");
+          const words = block.querySelectorAll("[data-palabra]");
+          const body = block.querySelector("[data-bajada]");
+          const tl = gsap.timeline({
             scrollTrigger: {
-              trigger: num.closest("[data-escena]"),
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true,
+              trigger: block,
+              start: "top 88%",
+              end: "bottom 8%",
+              toggleActions: "play reverse play reverse",
             },
-          },
-        );
-      });
+          });
+          if (label) {
+            tl.from(label, { scale: 0, rotate: -12, duration: 0.55, ease: "back.out(3)" }, 0);
+          }
+          if (words.length) {
+            tl.from(
+              words,
+              { yPercent: 110, duration: 0.85, stagger: 0.07, ease: "power4.out" },
+              0.08,
+            );
+          }
+          if (body) {
+            tl.from(body, { y: 28, opacity: 0, duration: 0.6, ease: "power3.out" }, "-=0.45");
+          }
+        });
+
+        gsap.utils.toArray<HTMLElement>("[data-numero-gigante]", section).forEach((num) => {
+          gsap.fromTo(
+            num,
+            { yPercent: 45 },
+            {
+              yPercent: -45,
+              ease: "none",
+              scrollTrigger: {
+                trigger: num.closest("[data-escena]"),
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            },
+          );
+        });
+      }
     }, section);
 
     return () => ctx.revert();
@@ -220,7 +273,6 @@ export function HowIWork({ copy }: HowIWorkProps) {
       className="relative scroll-mt-20 overflow-x-clip bg-[var(--section)]"
       style={{ zIndex: 13 }}
     >
-      {/* Title scene */}
       <div
         data-escena="true"
         className="relative flex min-h-[100svh] items-end px-5 pb-16 pt-28 lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-20"
@@ -228,7 +280,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
         <div
           data-kuma-mobile="true"
           data-kuma-side="right"
-          className="pointer-events-none absolute right-0 top-24 z-[1] w-[min(42vw,220px)] lg:hidden"
+          className="pointer-events-none absolute right-0 top-24 z-[1] w-[min(42vw,220px)] opacity-0 lg:hidden"
           aria-hidden
         >
           <PhotoPlaceholder label={processCopy.kumaIntroLabel} aspect="aspect-[3/5]" />
@@ -266,7 +318,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
               <div
                 data-kuma-mobile="true"
                 data-kuma-side={step.kumaSide}
-                className={`pointer-events-none absolute top-16 z-[1] w-[min(42vw,220px)] lg:hidden ${
+                className={`pointer-events-none absolute top-16 z-[1] w-[min(42vw,220px)] opacity-0 lg:hidden ${
                   dogLeft ? "left-0" : "right-0"
                 }`}
                 aria-hidden
@@ -328,15 +380,22 @@ export function HowIWork({ copy }: HowIWorkProps) {
         })}
       </ol>
 
-      {/* Desktop fixed Kuma cast — peeks from screen edges */}
-      <div className="pointer-events-none fixed inset-0 z-[5] hidden lg:block" aria-hidden>
-        {kumaCast.map((pose, index) => (
+      {/* Desktop fixed cast: CSS-hidden until GSAP opens the layer inside #como-trabajo */}
+      <div
+        ref={layerRef}
+        className="pointer-events-none fixed inset-0 z-[5] hidden opacity-0 lg:block"
+        aria-hidden
+        data-kuma-layer="true"
+      >
+        {kumaCast.map((pose) => (
           <div
             key={pose.label}
             data-kuma-desktop="true"
             data-kuma-side={pose.side}
-            className={`absolute bottom-0 w-[min(32vw,470px)] ${
-              pose.side === "left" ? "left-0 origin-bottom-left" : "right-0 origin-bottom-right"
+            className={`absolute bottom-0 w-[min(32vw,470px)] opacity-0 ${
+              pose.side === "left"
+                ? "left-0 origin-bottom-left -translate-x-[120%]"
+                : "right-0 origin-bottom-right translate-x-[120%]"
             }`}
             style={{ height: "min(82svh, 780px)" }}
           >
