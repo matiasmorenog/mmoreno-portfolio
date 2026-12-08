@@ -20,6 +20,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [openProjectId, setOpenProjectId] = useState<string | null>(null);
+  const [pausedCardId, setPausedCardId] = useState<string | null>(null);
 
   const openProject = projects.find((project) => project.id === openProjectId) ?? null;
   const closeModal = useCallback(() => setOpenProjectId(null), []);
@@ -143,6 +144,9 @@ export function Projects({ locale, copy }: ProjectsProps) {
             {copy.projects.titleBefore}{" "}
             <span className="text-mark">{copy.projects.titleMark}</span>
           </h2>
+          <p className="mt-3 max-w-[40ch] text-[15px] leading-snug text-[var(--text-2)] lg:mt-3.5 lg:text-[16px]">
+            {copy.projects.subtitle}
+          </p>
         </header>
 
         <div
@@ -175,6 +179,10 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 aria-label={`${copy.projects.openProject}: ${project.title}`}
                 onClick={openThis}
                 onKeyDown={onCardKeyDown}
+                onPointerEnter={() => setPausedCardId(project.id)}
+                onPointerLeave={() =>
+                  setPausedCardId((current) => (current === project.id ? null : current))
+                }
                 className="project-card trabajo-apilado flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] lg:w-[min(56vw,720px)] lg:max-h-[calc(100svh-140px)]"
               >
                 <ProjectPreviewCarousel
@@ -185,6 +193,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
                   nextLabel={copy.projects.nextImage}
                   openDemoLabel={`${copy.projects.openDemo}: ${project.title}`}
                   variant="card"
+                  paused={pausedCardId === project.id || openProjectId === project.id}
                 />
 
                 <div className="relative z-[1] flex flex-1 flex-col px-4 pb-4 pt-3 lg:px-5 lg:pb-5">

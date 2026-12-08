@@ -8,6 +8,8 @@ export type PreviewSlide = {
   alt: string;
 };
 
+const CARD_AUTOPLAY_MS = 3200;
+
 type ProjectPreviewCarouselProps = {
   title: string;
   demoUrl: string;
@@ -17,6 +19,8 @@ type ProjectPreviewCarouselProps = {
   openDemoLabel: string;
   /** card = flush preview, no links/controls; modal = interactive */
   variant?: "card" | "modal";
+  /** Pause autoplay (e.g. parent card hover / modal open). */
+  paused?: boolean;
 };
 
 export function ProjectPreviewCarousel({
@@ -27,6 +31,7 @@ export function ProjectPreviewCarousel({
   nextLabel,
   openDemoLabel,
   variant = "modal",
+  paused = false,
 }: ProjectPreviewCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [preferReducedMotion, setPreferReducedMotion] = useState(false);
@@ -39,8 +44,11 @@ export function ProjectPreviewCarousel({
   const sizeClass = isCard
     ? "aspect-[16/10] max-h-[min(48svh,420px)] w-full"
     : "aspect-[16/10] max-h-[min(42svh,420px)] w-full";
+  // Cards: autoplay by default, pause on hover / paused prop. Modal: autoplay while hovering media (not controls).
   const autoplayActive =
-    showCarousel && !preferReducedMotion && (isCard ? hovering : hovering && !hoveringControls);
+    showCarousel &&
+    !preferReducedMotion &&
+    (isCard ? !(paused || hovering) : hovering && !hoveringControls && !paused);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -72,7 +80,7 @@ export function ProjectPreviewCarousel({
     if (!autoplayActive) return undefined;
     const id = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % slides.length);
-    }, 2200);
+    }, CARD_AUTOPLAY_MS);
     return () => window.clearInterval(id);
   }, [autoplayActive, slides.length]);
 
@@ -102,7 +110,7 @@ export function ProjectPreviewCarousel({
           fill
           sizes={isCard ? "(max-width: 1024px) 100vw, 56vw" : "(max-width: 1024px) 100vw, 720px"}
           className={`object-cover object-top ${
-            preferReducedMotion || isCard
+            preferReducedMotion
               ? ""
               : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"
           }`}

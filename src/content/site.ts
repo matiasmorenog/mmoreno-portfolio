@@ -333,6 +333,7 @@ export const ui = {
     projects: {
       titleBefore: "Some of the products that are",
       titleMark: "already online",
+      subtitle: "A few builds already shipping — peek the screens.",
       live: "Live",
       demo: "Live Demo",
       production: "Production",
@@ -469,6 +470,7 @@ export const ui = {
     projects: {
       titleBefore: "Algunos de los productos que",
       titleMark: "ya están online",
+      subtitle: "Algunos builds ya en producción — mirá las pantallas.",
       live: "En vivo",
       demo: "Ver demo",
       production: "Producción",
