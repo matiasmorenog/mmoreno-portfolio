@@ -37,8 +37,8 @@ export function ProjectPreviewCarousel({
   const activeSlide = slides[activeIndex] ?? slides[0];
   const isCard = variant === "card";
   const sizeClass = isCard
-    ? "aspect-[16/10] max-h-[min(32svh,280px)]"
-    : "aspect-[16/10] max-h-[min(42svh,420px)]";
+    ? "h-full min-h-[220px] w-full"
+    : "aspect-[16/10] max-h-[min(42svh,420px)] w-full";
   const autoplayActive =
     showCarousel && !preferReducedMotion && (isCard ? hovering : hovering && !hoveringControls);
 

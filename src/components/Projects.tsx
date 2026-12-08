@@ -130,33 +130,35 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 aria-label={`${copy.projects.openProject}: ${project.title}`}
                 onClick={openThis}
                 onKeyDown={onCardKeyDown}
-                className="project-card trabajo-apilado flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none transition-[border-color,transform] duration-200 hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] lg:w-[min(42vw,560px,calc((100svh-280px)*1.45))] lg:max-h-[calc(100svh-160px)]"
+                className="project-card trabajo-apilado flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none transition-[border-color,transform] duration-200 hover:border-[var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] sm:flex-row sm:items-stretch lg:h-[min(56svh,500px)] lg:w-[min(78vw,980px)] lg:max-h-[calc(100svh-150px)]"
               >
-                <ProjectPreviewCarousel
-                  title={project.title}
-                  demoUrl={project.demoUrl}
-                  slides={slides}
-                  previousLabel={copy.projects.previousImage}
-                  nextLabel={copy.projects.nextImage}
-                  openDemoLabel={`${copy.projects.openDemo}: ${project.title}`}
-                  variant="card"
-                />
+                <div className="relative min-h-[min(38svh,300px)] w-full shrink-0 overflow-hidden sm:min-h-0 sm:w-auto sm:flex-[1.75]">
+                  <ProjectPreviewCarousel
+                    title={project.title}
+                    demoUrl={project.demoUrl}
+                    slides={slides}
+                    previousLabel={copy.projects.previousImage}
+                    nextLabel={copy.projects.nextImage}
+                    openDemoLabel={`${copy.projects.openDemo}: ${project.title}`}
+                    variant="card"
+                  />
+                </div>
 
-                <div className="flex flex-1 flex-col px-4 pb-4 pt-3 lg:px-5 lg:pb-5">
+                <div className="flex w-full flex-col justify-center px-4 py-4 sm:w-[min(38%,300px)] sm:flex-none sm:px-5 sm:py-5 lg:w-[min(34%,280px)]">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full border border-[var(--border-strong)] px-3 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)]">
                       {localized.statusLabel}
                     </span>
                     <span className="text-[12px] text-[var(--text-3)]">{localized.category}</span>
                   </div>
-                  <h3 className="mt-2 font-display text-[clamp(17px,1.7vw,21px)] font-semibold leading-tight tracking-[-0.02em] text-[var(--text)]">
+                  <h3 className="mt-2.5 font-display text-[clamp(18px,1.8vw,24px)] font-semibold leading-tight tracking-[-0.02em] text-[var(--text)]">
                     {project.title}
                   </h3>
-                  <p className="mt-1.5 max-w-[44ch] text-[13px] leading-snug text-[var(--text-2)]">
+                  <p className="mt-2 max-w-[36ch] text-[13px] leading-snug text-[var(--text-2)]">
                     {localized.summary}
                   </p>
                   <TechTags labels={project.stack} />
-                  <p className="mt-3 text-[12px] font-semibold text-[var(--accent-ink)]">
+                  <p className="mt-auto pt-4 text-[12px] font-semibold text-[var(--accent-ink)]">
                     {copy.projects.openProject}
                     <span aria-hidden="true" className="ml-1">
                       →
