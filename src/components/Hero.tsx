@@ -77,14 +77,14 @@ export function Hero({ copy }: HeroProps) {
     <section
       ref={rootRef}
       aria-label="Presentación"
-      className="hero-zoom relative z-10 mb-[-100lvh] motion-safe:h-[calc(100lvh+120svh)]"
+      className="hero-zoom pointer-events-none relative z-10 motion-safe:h-[calc(100lvh+120svh)]"
     >
       <div
         ref={underlayRef}
         className="pointer-events-none absolute inset-0 bg-[var(--bg)]"
         aria-hidden
       />
-      <div className="motion-safe:sticky motion-safe:top-0 motion-safe:h-lvh overflow-hidden">
+      <div className="relative h-lvh overflow-hidden motion-safe:sticky motion-safe:top-0">
         <div
           ref={mediaRef}
           className="hero-foto absolute inset-0 flex items-end justify-center px-5 pb-0 pt-24 lg:items-center lg:justify-end lg:px-[8vw] lg:pt-[72px]"
