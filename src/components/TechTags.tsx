@@ -9,7 +9,7 @@ export function TechTags({ labels }: TechTagsProps) {
   const items = resolveTechItems(labels);
 
   return (
-    <ul className="mt-5 flex flex-wrap gap-2" aria-label="Stack">
+    <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Stack">
       {items.map((item) => {
         const hasIcon = "icon" in item && Boolean(item.icon);
 
@@ -27,16 +27,16 @@ export function TechTags({ labels }: TechTagsProps) {
         return (
           <li key={item.label}>
             <span
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--border)] bg-[var(--bg)]/60"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--bg)]/60"
               title={item.label}
               aria-label={item.label}
             >
               <Image
                 src={item.icon}
                 alt=""
-                width={20}
-                height={20}
-                className="h-5 w-5 object-contain"
+                width={18}
+                height={18}
+                className="h-[18px] w-[18px] object-contain"
                 aria-hidden
               />
             </span>

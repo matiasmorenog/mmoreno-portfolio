@@ -91,7 +91,7 @@ export function ProjectPreviewCarousel({
         target="_blank"
         rel="noreferrer"
         aria-label={openDemoLabel}
-        className="relative mb-5 block aspect-[40/23] overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--blue)]"
+        className="relative block aspect-[16/10] max-h-[min(32svh,280px)] w-full overflow-hidden bg-[var(--blue)]"
       >
         <Image
           src={activeSlide.src}
@@ -106,7 +106,7 @@ export function ProjectPreviewCarousel({
 
   return (
     <div
-      className="relative mb-5 aspect-[40/23] overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--blue)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+      className="relative aspect-[16/10] max-h-[min(32svh,280px)] w-full overflow-hidden bg-[var(--blue)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"

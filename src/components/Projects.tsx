@@ -114,7 +114,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 key={project.id}
                 data-card="true"
                 style={{ ["--i" as string]: index }}
-                className="project-card trabajo-apilado flex w-full flex-col rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 lg:w-[min(56vw,820px,calc((100svh-430px)*1.6))] lg:min-h-[min(72svh,720px)] lg:p-6"
+                className="project-card trabajo-apilado flex w-full flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] lg:w-[min(52vw,760px,calc((100svh-260px)*1.55))] lg:max-h-[calc(100svh-132px)]"
               >
                 <ProjectPreviewCarousel
                   title={project.title}
@@ -125,102 +125,104 @@ export function Projects({ locale, copy }: ProjectsProps) {
                   openDemoLabel={`${copy.projects.openDemo}: ${project.title}`}
                 />
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-[var(--border-strong)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)]">
-                    {localized.statusLabel}
-                  </span>
-                  <span className="text-[13px] text-[var(--text-3)]">{localized.category}</span>
-                </div>
-                <h3 className="mt-5 font-display text-[clamp(19px,2vw,24px)] font-semibold leading-tight tracking-[-0.02em] text-[var(--text)]">
-                  {project.title}
-                </h3>
-                {localized.productionSince ? (
-                  project.productionUrl ? (
-                    <a
-                      href={project.productionUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-2 text-[13px] text-[var(--text-3)] underline underline-offset-2 transition-colors hover:text-[var(--accent-ink)]"
-                      aria-label={`${localized.productionSince} (production)`}
-                    >
-                      {localized.productionSince}
-                    </a>
-                  ) : (
-                    <p className="mt-2 text-[13px] text-[var(--text-3)]">{localized.productionSince}</p>
-                  )
-                ) : null}
-                <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-[var(--text-2)]">
-                  {localized.summary}
-                </p>
-                <TechTags labels={project.stack} />
-                <p className="mt-6 text-[14px] leading-relaxed text-[var(--text)]">
-                  <span className="font-semibold text-[var(--accent-ink)]">{copy.projects.result}: </span>
-                  {localized.result}
-                </p>
-
-                <div className="mt-3">
-                  <button
-                    type="button"
-                    aria-expanded={caseStudyOpen}
-                    aria-controls={caseStudyPanelId}
-                    onClick={() =>
-                      setOpenCaseStudyId((current) => (current === project.id ? null : project.id))
-                    }
-                    className="inline-flex min-h-[40px] items-center rounded-[9px] px-1 text-[13px] font-semibold text-[var(--accent-ink)] outline-none transition-colors hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
-                  >
-                    {caseStudyOpen ? copy.projects.hideCaseStudy : copy.projects.viewCaseStudy}
-                    <span aria-hidden="true" className="ml-1">
-                      {caseStudyOpen ? "▴" : "▾"}
+                <div className="flex flex-1 flex-col px-4 pb-4 pt-3 lg:px-5 lg:pb-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full border border-[var(--border-strong)] px-3 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)]">
+                      {localized.statusLabel}
                     </span>
-                  </button>
-                  {caseStudyOpen ? (
-                    <div
-                      id={caseStudyPanelId}
-                      className="mt-3 space-y-3 border-t border-[var(--border)] pt-3"
+                    <span className="text-[12px] text-[var(--text-3)]">{localized.category}</span>
+                    {localized.productionSince ? (
+                      project.productionUrl ? (
+                        <a
+                          href={project.productionUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[12px] text-[var(--text-3)] underline underline-offset-2 transition-colors hover:text-[var(--accent-ink)]"
+                          aria-label={`${localized.productionSince} (production)`}
+                        >
+                          {localized.productionSince}
+                        </a>
+                      ) : (
+                        <span className="text-[12px] text-[var(--text-3)]">{localized.productionSince}</span>
+                      )
+                    ) : null}
+                  </div>
+                  <h3 className="mt-2 font-display text-[clamp(17px,1.7vw,21px)] font-semibold leading-tight tracking-[-0.02em] text-[var(--text)]">
+                    {project.title}
+                  </h3>
+                  <p className="mt-1.5 max-w-[44ch] text-[13px] leading-snug text-[var(--text-2)]">
+                    {localized.summary}
+                  </p>
+                  <TechTags labels={project.stack} />
+
+                  <div className="mt-1.5">
+                    <button
+                      type="button"
+                      aria-expanded={caseStudyOpen}
+                      aria-controls={caseStudyPanelId}
+                      onClick={() =>
+                        setOpenCaseStudyId((current) => (current === project.id ? null : project.id))
+                      }
+                      className="inline-flex min-h-[32px] items-center rounded-[9px] px-0.5 text-[12px] font-semibold text-[var(--accent-ink)] outline-none transition-colors hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
                     >
-                      <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-ink)]">
-                          {copy.projects.problem}
+                      {caseStudyOpen ? copy.projects.hideCaseStudy : copy.projects.viewCaseStudy}
+                      <span aria-hidden="true" className="ml-1">
+                        {caseStudyOpen ? "▴" : "▾"}
+                      </span>
+                    </button>
+                    {caseStudyOpen ? (
+                      <div
+                        id={caseStudyPanelId}
+                        className="mt-2 max-h-[22svh] space-y-2 overflow-y-auto border-t border-[var(--border)] pt-2"
+                      >
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-ink)]">
+                            {copy.projects.problem}
+                          </p>
+                          <p className="mt-1 max-w-[58ch] text-[13px] leading-relaxed text-[var(--text-2)]">
+                            {localized.problem}
+                          </p>
+                        </div>
+                        <p className="max-w-[58ch] text-[13px] leading-relaxed text-[var(--text)]">
+                          <span className="font-semibold text-[var(--accent-ink)]">{copy.projects.result}: </span>
+                          {localized.result}
                         </p>
-                        <p className="mt-1.5 max-w-[58ch] text-[14px] leading-relaxed text-[var(--text-2)]">
-                          {localized.problem}
+                        <p className="max-w-[58ch] text-[12px] leading-relaxed text-[var(--text-3)]">
+                          <span className="font-semibold text-[var(--text-2)]">{copy.projects.role}: </span>
+                          {localized.role}. {localized.usage}
                         </p>
                       </div>
-                      <p className="max-w-[58ch] text-[13px] leading-relaxed text-[var(--text-3)]">
-                        <span className="font-semibold text-[var(--text-2)]">{copy.projects.role}: </span>
-                        {localized.role}. {localized.usage}
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
+                    ) : null}
+                  </div>
 
-                <div className="mt-auto flex flex-wrap gap-3 pt-8">
-                  <a
-                    href={project.demoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[var(--border-strong)] px-4 text-[14px] font-semibold text-[var(--accent-ink)] outline-none transition-colors duration-200 hover:border-[var(--text)] hover:bg-[var(--wine)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
-                  >
-                    {copy.projects.demo}
-                  </a>
-                  {project.productionUrl ? (
+                  <div className="mt-auto flex flex-wrap gap-2 pt-3">
                     <a
-                      href={project.productionUrl}
+                      href={project.demoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[var(--border-strong)] px-4 text-[14px] font-semibold text-[var(--accent-ink)] outline-none transition-colors duration-200 hover:border-[var(--text)] hover:bg-[var(--wine)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+                      className="inline-flex min-h-[36px] items-center rounded-[10px] border border-[var(--border-strong)] px-3 text-[13px] font-semibold text-[var(--accent-ink)] outline-none transition-colors duration-200 hover:border-[var(--text)] hover:bg-[var(--wine)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
                     >
-                      {copy.projects.production}
+                      {copy.projects.demo}
                     </a>
-                  ) : null}
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[var(--border-strong)] px-4 text-[14px] font-semibold text-[var(--accent-ink)] outline-none transition-colors duration-200 hover:border-[var(--text)] hover:bg-[var(--wine)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
-                  >
-                    {copy.projects.repo}
-                  </a>
+                    {project.productionUrl ? (
+                      <a
+                        href={project.productionUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-[36px] items-center rounded-[10px] border border-[var(--border-strong)] px-3 text-[13px] font-semibold text-[var(--accent-ink)] outline-none transition-colors duration-200 hover:border-[var(--text)] hover:bg-[var(--wine)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+                      >
+                        {copy.projects.production}
+                      </a>
+                    ) : null}
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[36px] items-center rounded-[10px] border border-[var(--border-strong)] px-3 text-[13px] font-semibold text-[var(--accent-ink)] outline-none transition-colors duration-200 hover:border-[var(--text)] hover:bg-[var(--wine)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+                    >
+                      {copy.projects.repo}
+                    </a>
+                  </div>
                 </div>
               </article>
             );
