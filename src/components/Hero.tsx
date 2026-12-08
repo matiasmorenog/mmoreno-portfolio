@@ -34,11 +34,15 @@ export function Hero({ copy }: HeroProps) {
     }
 
     const ctx = gsap.context(() => {
+      const projects = document.querySelector<HTMLElement>("#proyectos");
+
       gsap.set(media, { scale: 1, xPercent: 0, yPercent: 0, transformOrigin: "62% 38%" });
       gsap.set(content, { opacity: 1, y: 0 });
       if (underlay) gsap.set(underlay, { autoAlpha: 1 });
       if (screenLabel) gsap.set(screenLabel, { autoAlpha: 1 });
       if (hint) gsap.set(hint, { autoAlpha: 1 });
+      // Magui: projects sit under the sticky hero and fade in as the dive clears — no rise-from-below.
+      if (projects) gsap.set(projects, { autoAlpha: 0 });
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -64,8 +68,10 @@ export function Hero({ copy }: HeroProps) {
 
       if (hint) tl.to(hint, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0);
       if (screenLabel) tl.to(screenLabel, { autoAlpha: 0, ease: "none", duration: 0.2 }, 0.5);
+      // .78–1: laptop layers clear; projects crossfade in underneath (Magui).
       tl.to(media, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
       if (underlay) tl.to(underlay, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
+      if (projects) tl.to(projects, { autoAlpha: 1, ease: "none", duration: 0.22 }, 0.78);
     }, root);
 
     return () => ctx.revert();
@@ -77,7 +83,7 @@ export function Hero({ copy }: HeroProps) {
     <section
       ref={rootRef}
       aria-label="Presentación"
-      className="hero-zoom pointer-events-none relative z-10 motion-safe:h-[calc(100lvh+120svh)]"
+      className="hero-zoom pointer-events-none relative z-10 motion-safe:mb-[-100lvh] motion-safe:h-[calc(100lvh+120svh)]"
     >
       <div
         ref={underlayRef}

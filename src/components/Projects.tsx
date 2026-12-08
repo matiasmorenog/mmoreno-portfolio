@@ -18,7 +18,7 @@ type ProjectsProps = {
 export function Projects({ locale, copy }: ProjectsProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
-  const pinRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const [openProjectId, setOpenProjectId] = useState<string | null>(null);
 
   const openProject = projects.find((project) => project.id === openProjectId) ?? null;
@@ -27,49 +27,64 @@ export function Projects({ locale, copy }: ProjectsProps) {
   useLayoutEffect(() => {
     const section = sectionRef.current;
     const track = trackRef.current;
-    const pin = pinRef.current;
-    if (!section || !track || !pin) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const stage = stageRef.current;
+    if (!section || !track || !stage) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.set(section, { clearProps: "autoAlpha" });
+      return;
+    }
 
     const ctx = gsap.context(() => {
       const desktop = window.matchMedia("(min-width: 1024px)").matches;
 
       if (desktop) {
+        // Magui: CSS sticky stage + x scrub (no ST pin). Horizontal runway after hero crossfade.
         const getScroll = () => Math.max(0, track.scrollWidth - window.innerWidth + 64);
+        const syncHeight = () => {
+          section.style.height = `${window.innerHeight + getScroll()}px`;
+        };
+        syncHeight();
+
         gsap.to(track, {
           x: () => -getScroll(),
           ease: "none",
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: () => `+=${getScroll()}`,
+            end: "bottom bottom",
             scrub: 0.3,
-            pin,
-            anticipatePin: 1,
             invalidateOnRefresh: true,
+            onRefreshInit: syncHeight,
           },
         });
-      } else {
-        const cards = gsap.utils.toArray<HTMLElement>(track.querySelectorAll("[data-card]"));
-        cards.forEach((card, index) => {
-          if (index === cards.length - 1) return;
-          gsap.fromTo(
-            card,
-            { scale: 1 },
-            {
-              scale: 0.93,
-              transformOrigin: "top center",
-              ease: "none",
-              scrollTrigger: {
-                trigger: cards[index + 1],
-                start: "top bottom",
-                end: "top 20%",
-                scrub: true,
-              },
-            },
-          );
-        });
+
+        const onResize = () => {
+          syncHeight();
+          ScrollTrigger.refresh();
+        };
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
       }
+
+      const cards = gsap.utils.toArray<HTMLElement>(track.querySelectorAll("[data-card]"));
+      cards.forEach((card, index) => {
+        if (index === cards.length - 1) return;
+        gsap.fromTo(
+          card,
+          { scale: 1 },
+          {
+            scale: 0.93,
+            transformOrigin: "top center",
+            ease: "none",
+            scrollTrigger: {
+              trigger: cards[index + 1],
+              start: "top bottom",
+              end: "top 20%",
+              scrub: true,
+            },
+          },
+        );
+      });
     }, section);
 
     return () => ctx.revert();
@@ -80,12 +95,11 @@ export function Projects({ locale, copy }: ProjectsProps) {
       ref={sectionRef}
       id="proyectos"
       aria-labelledby="proyectos-titulo"
-      className="relative scroll-mt-20 bg-[var(--section)]"
-      style={{ zIndex: 12 }}
+      className="relative z-[1] scroll-mt-20 bg-[var(--section)]"
     >
       <div
-        ref={pinRef}
-        className="pb-16 pt-24 lg:flex lg:flex-col lg:justify-center lg:py-0 lg:pt-[72px] motion-safe:lg:h-svh motion-reduce:lg:py-28"
+        ref={stageRef}
+        className="pb-16 pt-24 lg:flex lg:flex-col lg:justify-center lg:py-0 lg:pt-[72px] motion-safe:lg:sticky motion-safe:lg:top-0 motion-safe:lg:h-svh motion-reduce:lg:py-28"
       >
         <header className="px-5 lg:px-[max(4vw,calc((100vw-1280px)/2))]">
           <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
