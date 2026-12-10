@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { getUi, type Locale } from "@/content/site";
 import { useReveal } from "@/hooks/useReveal";
 import { Header } from "@/components/Header";
@@ -20,10 +19,6 @@ type SiteShellProps = {
 export function SiteShell({ locale }: SiteShellProps) {
   const copy = getUi(locale);
   useReveal();
-
-  useEffect(() => {
-    document.documentElement.lang = locale === "es" ? "es-AR" : "en";
-  }, [locale]);
 
   return (
     <>

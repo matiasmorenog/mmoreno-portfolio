@@ -1,0 +1,94 @@
+import type { Metadata } from "next";
+import { Bricolage_Grotesque, Geist } from "next/font/google";
+import { notFound } from "next/navigation";
+import { profile, SITE_URL, ui, type Locale } from "@/content/site";
+import {
+  isLocale,
+  localeAbsoluteUrl,
+  localeHref,
+  localeHtmlLang,
+  localeLanguageAlternates,
+} from "@/lib/i18n";
+import "../globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+  weight: ["600", "800"],
+  display: "swap",
+});
+
+type LayoutProps = {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+};
+
+function siteTitle(locale: Locale): string {
+  return `${profile.name} | ${profile.headline[locale].replace(/\s*\|\s*/g, " — ")}`;
+}
+
+function siteDescription(locale: Locale): string {
+  return ui[locale].about.body[0];
+}
+
+export function generateStaticParams() {
+  return [{ locale: "en" }, { locale: "es" }];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) return {};
+
+  const locale = raw;
+  const title = siteTitle(locale);
+  const description = siteDescription(locale);
+  const canonical = localeHref(locale);
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title,
+    description,
+    authors: [{ name: profile.name, url: profile.githubUrl }],
+    alternates: {
+      canonical,
+      languages: localeLanguageAlternates(),
+    },
+    openGraph: {
+      title,
+      description,
+      url: localeAbsoluteUrl(locale),
+      siteName: "Matías Moreno Portfolio",
+      locale: locale === "es" ? "es_AR" : "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+  };
+}
+
+export default async function LocaleLayout({ children, params }: LayoutProps) {
+  const { locale: raw } = await params;
+  if (!isLocale(raw)) notFound();
+
+  return (
+    <html
+      lang={localeHtmlLang(raw)}
+      className={`${geistSans.variable} ${bricolage.variable} h-full antialiased`}
+    >
+      <body className="min-h-full bg-[var(--bg)] text-[var(--text)]">{children}</body>
+    </html>
+  );
+}

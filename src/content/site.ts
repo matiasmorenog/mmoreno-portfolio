@@ -3,6 +3,9 @@ export type Locale = "en" | "es";
 export const LOCALES: Locale[] = ["en", "es"];
 export const DEFAULT_LOCALE: Locale = "en";
 
+/** Canonical production host until cutover (also used for metadata/hreflang). */
+export const SITE_URL = "https://mmoreno-portfolio.vercel.app";
+
 export const profile = {
   name: "Matías Moreno",
   legalName: "Matias Adrian Moreno Gallo",

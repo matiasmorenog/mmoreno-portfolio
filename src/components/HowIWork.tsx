@@ -1,12 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type HowIWorkProps = {
   copy: UiCopy;
@@ -25,13 +26,13 @@ export function HowIWork({ copy }: HowIWorkProps) {
     })),
   ];
 
-  useLayoutEffect(() => {
-    const section = sectionRef.current;
-    const layer = layerRef.current;
-    if (!section) return;
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      const layer = layerRef.current;
+      if (!section) return;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ctx = gsap.context(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const mm = gsap.matchMedia();
 
       mm.add("(min-width: 1024px)", () => {
@@ -289,10 +290,11 @@ export function HowIWork({ copy }: HowIWorkProps) {
           );
         });
       }
-    }, section);
 
-    return () => ctx.revert();
-  }, []);
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
 
   const mark = processCopy.titleMark;
   const titleBefore = processCopy.title.replace(new RegExp(`${mark}$`, "i"), "").trimEnd();
