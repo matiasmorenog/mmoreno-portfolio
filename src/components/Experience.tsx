@@ -1,11 +1,12 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experience, type Locale, type UiCopy } from "@/content/site";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type ExperienceProps = {
   locale: Locale;
@@ -15,36 +16,40 @@ type ExperienceProps = {
 export function Experience({ locale, copy }: ExperienceProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
 
-  useLayoutEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section) return;
 
-    const ctx = gsap.context(() => {
-      const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]");
-      scenes.forEach((scene) => {
-        const words = scene.querySelectorAll("[data-palabra]");
-        gsap.fromTo(
-          words,
-          { yPercent: 110, opacity: 0 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            stagger: 0.06,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: scene,
-              start: "top 72%",
-              end: "top 35%",
-              scrub: true,
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
+        scenes.forEach((scene) => {
+          const words = scene.querySelectorAll("[data-palabra]");
+          gsap.fromTo(
+            words,
+            { yPercent: 110, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              stagger: 0.06,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: scene,
+                start: "top 72%",
+                end: "top 35%",
+                scrub: true,
+              },
             },
-          },
-        );
+          );
+        });
       });
-    }, section);
 
-    return () => ctx.revert();
-  }, []);
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
 
   return (
     <section

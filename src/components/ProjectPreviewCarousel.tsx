@@ -39,7 +39,9 @@ export function ProjectPreviewCarousel({
   const [hoveringControls, setHoveringControls] = useState(false);
 
   const showCarousel = slides.length > 1;
-  const activeSlide = slides[activeIndex] ?? slides[0];
+  const safeIndex =
+    slides.length === 0 ? 0 : Math.min(activeIndex, slides.length - 1);
+  const activeSlide = slides[safeIndex] ?? slides[0];
   const isCard = variant === "card";
   const sizeClass = isCard
     ? "aspect-[16/10] max-h-[min(48svh,420px)] w-full"
@@ -58,13 +60,6 @@ export function ProjectPreviewCarousel({
     return () => media.removeEventListener("change", sync);
   }, []);
 
-  useEffect(() => {
-    setActiveIndex((current) => {
-      if (slides.length === 0) return 0;
-      return Math.min(current, slides.length - 1);
-    });
-  }, [slides.length]);
-
   const goTo = useCallback(
     (index: number) => {
       if (slides.length < 2) return;
@@ -73,8 +68,8 @@ export function ProjectPreviewCarousel({
     [slides.length],
   );
 
-  const goPrev = useCallback(() => goTo(activeIndex - 1), [activeIndex, goTo]);
-  const goNext = useCallback(() => goTo(activeIndex + 1), [activeIndex, goTo]);
+  const goPrev = useCallback(() => goTo(safeIndex - 1), [goTo, safeIndex]);
+  const goNext = useCallback(() => goTo(safeIndex + 1), [goTo, safeIndex]);
 
   useEffect(() => {
     if (!autoplayActive) return undefined;
@@ -122,7 +117,7 @@ export function ProjectPreviewCarousel({
               <span
                 key={slide.src}
                 className={`h-1.5 w-1.5 rounded-full ${
-                  index === activeIndex ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"
+                  index === safeIndex ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"
                 }`}
                 aria-hidden
               />
@@ -178,7 +173,7 @@ export function ProjectPreviewCarousel({
         href={demoUrl}
         target="_blank"
         rel="noreferrer"
-        aria-label={`${openDemoLabel} (${activeIndex + 1} of ${slides.length})`}
+        aria-label={`${openDemoLabel} (${safeIndex + 1} of ${slides.length})`}
         className={`absolute inset-0 block ${preferReducedMotion ? "" : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"}`}
       >
         <Image
@@ -187,7 +182,7 @@ export function ProjectPreviewCarousel({
           fill
           sizes="(max-width: 1024px) 100vw, 720px"
           className="object-cover object-top"
-          priority={activeIndex === 0}
+          priority={safeIndex === 0}
         />
       </a>
 
@@ -222,10 +217,10 @@ export function ProjectPreviewCarousel({
             key={slide.src}
             type="button"
             aria-label={`${index + 1} / ${slides.length}`}
-            aria-current={index === activeIndex ? "true" : undefined}
+            aria-current={index === safeIndex ? "true" : undefined}
             onClick={() => goTo(index)}
             className={`h-2 w-2 rounded-full transition-colors ${
-              index === activeIndex ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"
+              index === safeIndex ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"
             }`}
           />
         ))}
