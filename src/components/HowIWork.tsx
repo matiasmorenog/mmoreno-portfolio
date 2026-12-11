@@ -1,0 +1,446 @@
+"use client";
+
+import { useRef } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { UiCopy } from "@/content/site";
+import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+type HowIWorkProps = {
+  copy: UiCopy;
+};
+
+export function HowIWork({ copy }: HowIWorkProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const layerRef = useRef<HTMLDivElement | null>(null);
+  const { process: processCopy } = copy;
+
+  const kumaCast = [
+    { side: "right" as const, label: processCopy.kumaIntroLabel },
+    ...processCopy.steps.map((step) => ({
+      side: step.kumaSide,
+      label: step.kumaLabel,
+    })),
+  ];
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      const layer = layerRef.current;
+      if (!section) return;
+
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const mm = gsap.matchMedia();
+
+      mm.add("(min-width: 1024px)", () => {
+        const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
+        const dogs = gsap.utils.toArray<HTMLElement>("[data-kuma-desktop]", section);
+        let active = -1;
+        let sectionLive = false;
+        let raf = 0;
+
+        const parkOffset = (dog: HTMLElement) => (dog.dataset.kumaSide === "left" ? -1 : 1);
+
+        const parkDog = (dog: HTMLElement, immediate = false) => {
+          const side = parkOffset(dog);
+          gsap.to(dog, {
+            xPercent: side * 145,
+            x: side * 48,
+            rotate: side * 16,
+            autoAlpha: 0,
+            duration: immediate || reduce ? 0 : 0.35,
+            ease: "power2.in",
+            overwrite: "auto",
+          });
+        };
+
+        const hideLayer = (immediate = false) => {
+          sectionLive = false;
+          active = -1;
+          dogs.forEach((dog) => parkDog(dog, immediate));
+          if (layer) {
+            gsap.to(layer, {
+              autoAlpha: 0,
+              duration: immediate || reduce ? 0 : 0.2,
+              overwrite: "auto",
+              onComplete: () => {
+                gsap.set(layer, { visibility: "hidden" });
+              },
+            });
+          }
+        };
+
+        // Magui: dogs start parked + invisible; fixed layer stays dead until process.
+        if (layer) gsap.set(layer, { autoAlpha: 0, visibility: "hidden" });
+        dogs.forEach((dog) => {
+          const side = parkOffset(dog);
+          gsap.set(dog, {
+            xPercent: side * 145,
+            x: side * 48,
+            rotate: side * 16,
+            autoAlpha: 0,
+          });
+        });
+
+        const showDog = (index: number) => {
+          if (!sectionLive || index < 0 || index >= dogs.length) return;
+          if (index === active) return;
+          const prev = active;
+          active = index;
+          if (prev >= 0) parkDog(dogs[prev]);
+
+          const nextDog = dogs[index];
+          const side = parkOffset(nextDog);
+          if (reduce) {
+            gsap.set(nextDog, { xPercent: 0, x: 0, rotate: 0, autoAlpha: 1 });
+            return;
+          }
+          gsap.fromTo(
+            nextDog,
+            { xPercent: side * 145, x: side * 48, rotate: side * 16, autoAlpha: 1 },
+            {
+              xPercent: 0,
+              x: 0,
+              rotate: 0,
+              duration: 0.7,
+              delay: 0.12,
+              ease: "back.out(1.6)",
+              overwrite: "auto",
+            },
+          );
+        };
+
+        const projectsStillPinned = () => {
+          const projectsEl = document.querySelector<HTMLElement>("#proyectos");
+          if (!projectsEl) return false;
+          // Live restudy: no dog while Projects carousel still dominates the viewport.
+          return projectsEl.getBoundingClientRect().bottom > window.innerHeight * 0.62;
+        };
+
+        const openLayer = () => {
+          if (projectsStillPinned()) return;
+          if (!sectionLive) {
+            sectionLive = true;
+            if (layer) {
+              gsap.set(layer, { visibility: "visible" });
+              gsap.to(layer, {
+                autoAlpha: 1,
+                duration: reduce ? 0 : 0.15,
+                overwrite: "auto",
+              });
+            }
+          }
+          let best = 0;
+          scenes.forEach((scene, index) => {
+            const rect = scene.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.55 && rect.bottom > window.innerHeight * 0.45) {
+              best = index;
+            }
+          });
+          showDog(best);
+        };
+
+        // After Projects pin releases + title scene mid-band (Magui live restudy).
+        const titleScene = scenes[0];
+        if (titleScene) {
+          ScrollTrigger.create({
+            trigger: titleScene,
+            start: "top 55%",
+            endTrigger: section,
+            end: "bottom 20%",
+            onEnter: openLayer,
+            onEnterBack: openLayer,
+            onLeave: () => hideLayer(false),
+            onLeaveBack: () => hideLayer(true),
+          });
+        }
+        ScrollTrigger.create({
+          trigger: "#proyectos",
+          start: "bottom 62%",
+          onEnter: openLayer,
+          onEnterBack: () => hideLayer(true),
+        });
+
+        // Magui timing: scene active when its mid crosses the viewport mid (top 55% → bottom 55%).
+        scenes.forEach((scene, index) => {
+          ScrollTrigger.create({
+            trigger: scene,
+            start: "top 55%",
+            end: "bottom 55%",
+            onEnter: () => {
+              cancelAnimationFrame(raf);
+              raf = requestAnimationFrame(() => showDog(index));
+            },
+            onEnterBack: () => {
+              cancelAnimationFrame(raf);
+              raf = requestAnimationFrame(() => showDog(index));
+            },
+            onLeave: () => {
+              if (active === index) parkDog(dogs[index]);
+            },
+            onLeaveBack: () => {
+              if (active === index) parkDog(dogs[index]);
+            },
+          });
+        });
+
+        return () => cancelAnimationFrame(raf);
+      });
+
+      mm.add("(max-width: 1023.98px)", () => {
+        const mobileDogs = gsap.utils.toArray<HTMLElement>("[data-kuma-mobile]", section);
+        mobileDogs.forEach((dog) => {
+          const side = dog.dataset.kumaSide === "left" ? -1 : 1;
+          gsap.set(dog, { xPercent: side * 120, rotate: side * 12, autoAlpha: 0 });
+          const scene = dog.closest("[data-escena]");
+          if (!scene) return;
+          ScrollTrigger.create({
+            trigger: scene,
+            start: "top 72%",
+            end: "bottom 28%",
+            onEnter: () => {
+              gsap.to(dog, {
+                xPercent: 0,
+                rotate: 0,
+                autoAlpha: 1,
+                duration: reduce ? 0 : 0.65,
+                ease: "back.out(1.6)",
+                overwrite: "auto",
+              });
+            },
+            onLeave: () => {
+              gsap.to(dog, {
+                xPercent: side * 120,
+                rotate: side * 12,
+                autoAlpha: 0,
+                duration: reduce ? 0 : 0.3,
+                ease: "power2.in",
+                overwrite: "auto",
+              });
+            },
+            onEnterBack: () => {
+              gsap.to(dog, {
+                xPercent: 0,
+                rotate: 0,
+                autoAlpha: 1,
+                duration: reduce ? 0 : 0.65,
+                ease: "back.out(1.6)",
+                overwrite: "auto",
+              });
+            },
+            onLeaveBack: () => {
+              gsap.to(dog, {
+                xPercent: side * 120,
+                rotate: side * 12,
+                autoAlpha: 0,
+                duration: reduce ? 0 : 0.3,
+                ease: "power2.in",
+                overwrite: "auto",
+              });
+            },
+          });
+        });
+      });
+
+      if (!reduce) {
+        gsap.utils.toArray<HTMLElement>("[data-bloque]", section).forEach((block) => {
+          const label = block.querySelector("[data-etiqueta]");
+          const words = block.querySelectorAll("[data-palabra]");
+          const body = block.querySelector("[data-bajada]");
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: block,
+              start: "top 88%",
+              end: "bottom 8%",
+              toggleActions: "play reverse play reverse",
+            },
+          });
+          if (label) {
+            tl.from(label, { scale: 0, rotate: -12, duration: 0.55, ease: "back.out(3)" }, 0);
+          }
+          if (words.length) {
+            tl.from(
+              words,
+              { yPercent: 110, duration: 0.85, stagger: 0.07, ease: "power4.out" },
+              0.08,
+            );
+          }
+          if (body) {
+            tl.from(body, { y: 28, opacity: 0, duration: 0.6, ease: "power3.out" }, "-=0.45");
+          }
+        });
+
+        gsap.utils.toArray<HTMLElement>("[data-numero-gigante]", section).forEach((num) => {
+          gsap.fromTo(
+            num,
+            { yPercent: 45 },
+            {
+              yPercent: -45,
+              ease: "none",
+              scrollTrigger: {
+                trigger: num.closest("[data-escena]"),
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            },
+          );
+        });
+      }
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
+
+  const mark = processCopy.titleMark;
+  const titleBefore = processCopy.title.replace(new RegExp(`${mark}$`, "i"), "").trimEnd();
+
+  return (
+    <section
+      ref={sectionRef}
+      id="como-trabajo"
+      aria-labelledby="como-trabajo-titulo"
+      className="relative scroll-mt-20 overflow-x-clip bg-[var(--section)]"
+      style={{ zIndex: 13 }}
+    >
+      <div
+        data-escena="true"
+        className="relative flex min-h-[100svh] items-end px-5 pb-16 pt-28 lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-20"
+      >
+        <div
+          data-kuma-mobile="true"
+          data-kuma-side="right"
+          className="pointer-events-none absolute right-0 top-24 z-[1] w-[min(42vw,220px)] opacity-0 lg:hidden"
+          aria-hidden
+        >
+          <PhotoPlaceholder label={processCopy.kumaIntroLabel} aspect="aspect-[3/5]" />
+        </div>
+        <div data-bloque="true" className="relative z-10 max-w-[920px] pr-[38%] lg:pr-0">
+          <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
+            {copy.nav.process}
+          </p>
+          <h2
+            id="como-trabajo-titulo"
+            className="font-display text-[clamp(44px,12.5vw,168px)] font-extrabold leading-[0.88] tracking-[-0.045em] text-[var(--text)]"
+          >
+            {titleBefore}
+            <br className="hidden lg:block" />{" "}
+            <span className="text-mark">{mark}</span>
+          </h2>
+          <p data-bajada="true" className="mt-6 max-w-[40ch] text-[clamp(16px,1.8vw,20px)] text-[var(--text-2)]">
+            {processCopy.subtitle}
+          </p>
+        </div>
+      </div>
+
+      <ol>
+        {processCopy.steps.map((step, index) => {
+          const words = step.title.split(" ");
+          const dogLeft = step.kumaSide === "left";
+          return (
+            <li
+              key={step.title}
+              data-escena="true"
+              className={`relative flex min-h-[100svh] items-center px-5 py-16 lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
+                dogLeft ? "justify-end" : "justify-start"
+              }`}
+            >
+              <div
+                data-kuma-mobile="true"
+                data-kuma-side={step.kumaSide}
+                className={`pointer-events-none absolute top-16 z-[1] w-[min(42vw,220px)] opacity-0 lg:hidden ${
+                  dogLeft ? "left-0" : "right-0"
+                }`}
+                aria-hidden
+              >
+                <PhotoPlaceholder label={step.kumaLabel} aspect="aspect-[3/5]" />
+              </div>
+
+              <div
+                data-bloque="true"
+                className={`relative z-10 w-full max-w-[560px] ${
+                  dogLeft ? "pl-[38%] lg:pl-0 lg:pr-[8%]" : "pr-[38%] lg:pr-0 lg:pl-[8%]"
+                }`}
+              >
+                <span
+                  data-numero-gigante="true"
+                  aria-hidden
+                  className="pointer-events-none absolute -left-4 top-1/2 -z-10 -translate-y-1/2 font-display text-[clamp(160px,28vw,420px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)] lg:-left-16"
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+
+                <span
+                  data-etiqueta="true"
+                  className={`inline-flex rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                    step.mine
+                      ? "bg-[var(--wine)] text-[var(--text)]"
+                      : "border border-[var(--border-strong)] text-[var(--text-2)]"
+                  }`}
+                >
+                  {processCopy.stepWord} {index + 1} · {step.side}
+                </span>
+
+                <h3 className="mt-6 font-display text-[clamp(28px,5vw,64px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text)]">
+                  {words.map((word, wordIndex) => (
+                    <span
+                      key={`${step.title}-${word}-${wordIndex}`}
+                      className="mr-[0.25em] inline-block overflow-hidden pb-[0.08em] align-bottom last:mr-0"
+                    >
+                      <span
+                        data-palabra="true"
+                        className={`inline-block ${
+                          wordIndex >= words.length - 2 ? "text-[var(--accent-ink)]" : ""
+                        }`}
+                      >
+                        {word}
+                      </span>
+                    </span>
+                  ))}
+                </h3>
+                <p
+                  data-bajada="true"
+                  className="mt-5 max-w-[48ch] text-[clamp(15px,1.5vw,18px)] leading-relaxed text-[var(--text-2)]"
+                >
+                  {step.body}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      {/* Desktop fixed cast: CSS-hidden until GSAP opens the layer inside #como-trabajo */}
+      <div
+        ref={layerRef}
+        className="pointer-events-none fixed inset-0 z-[5] hidden opacity-0 lg:block"
+        aria-hidden
+        data-kuma-layer="true"
+      >
+        {kumaCast.map((pose) => (
+          <div
+            key={pose.label}
+            data-kuma-desktop="true"
+            data-kuma-side={pose.side}
+            className={`absolute bottom-0 w-[min(32vw,470px)] opacity-0 ${
+              pose.side === "left"
+                ? "left-0 origin-bottom-left -translate-x-[120%]"
+                : "right-0 origin-bottom-right translate-x-[120%]"
+            }`}
+            style={{ height: "min(82svh, 780px)" }}
+          >
+            <PhotoPlaceholder
+              label={pose.label}
+              aspect="aspect-auto"
+              className="!h-full min-h-full rounded-[28px] rounded-b-none border-b-0"
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

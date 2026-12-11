@@ -1,0 +1,230 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
+
+export type PreviewSlide = {
+  src: string;
+  alt: string;
+};
+
+const CARD_AUTOPLAY_MS = 3200;
+
+type ProjectPreviewCarouselProps = {
+  title: string;
+  demoUrl: string;
+  slides: PreviewSlide[];
+  previousLabel: string;
+  nextLabel: string;
+  openDemoLabel: string;
+  /** card = flush preview, no links/controls; modal = interactive */
+  variant?: "card" | "modal";
+  /** Pause autoplay (e.g. parent card hover / modal open). */
+  paused?: boolean;
+};
+
+export function ProjectPreviewCarousel({
+  title,
+  demoUrl,
+  slides,
+  previousLabel,
+  nextLabel,
+  openDemoLabel,
+  variant = "modal",
+  paused = false,
+}: ProjectPreviewCarouselProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [preferReducedMotion, setPreferReducedMotion] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [hoveringControls, setHoveringControls] = useState(false);
+
+  const showCarousel = slides.length > 1;
+  const safeIndex =
+    slides.length === 0 ? 0 : Math.min(activeIndex, slides.length - 1);
+  const activeSlide = slides[safeIndex] ?? slides[0];
+  const isCard = variant === "card";
+  const sizeClass = isCard
+    ? "aspect-[16/10] max-h-[min(48svh,420px)] w-full"
+    : "aspect-[16/10] max-h-[min(42svh,420px)] w-full";
+  // Cards: autoplay by default, pause on hover / paused prop. Modal: autoplay while hovering media (not controls).
+  const autoplayActive =
+    showCarousel &&
+    !preferReducedMotion &&
+    (isCard ? !(paused || hovering) : hovering && !hoveringControls && !paused);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setPreferReducedMotion(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  const goTo = useCallback(
+    (index: number) => {
+      if (slides.length < 2) return;
+      setActiveIndex((index + slides.length) % slides.length);
+    },
+    [slides.length],
+  );
+
+  const goPrev = useCallback(() => goTo(safeIndex - 1), [goTo, safeIndex]);
+  const goNext = useCallback(() => goTo(safeIndex + 1), [goTo, safeIndex]);
+
+  useEffect(() => {
+    if (!autoplayActive) return undefined;
+    const id = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % slides.length);
+    }, CARD_AUTOPLAY_MS);
+    return () => window.clearInterval(id);
+  }, [autoplayActive, slides.length]);
+
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (!showCarousel || isCard) return;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goPrev();
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goNext();
+      }
+    },
+    [goNext, goPrev, isCard, showCarousel],
+  );
+
+  if (!activeSlide) return null;
+
+  if (isCard || !showCarousel) {
+    const media = (
+      <>
+        <Image
+          key={activeSlide.src}
+          src={activeSlide.src}
+          alt={activeSlide.alt}
+          fill
+          sizes={isCard ? "(max-width: 1024px) 100vw, 56vw" : "(max-width: 1024px) 100vw, 720px"}
+          className={`object-cover object-top ${
+            preferReducedMotion
+              ? ""
+              : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"
+          }`}
+          priority={isCard}
+        />
+        {isCard && showCarousel ? (
+          <div className="pointer-events-none absolute bottom-2 left-1/2 z-[1] flex -translate-x-1/2 gap-1.5">
+            {slides.map((slide, index) => (
+              <span
+                key={slide.src}
+                className={`h-1.5 w-1.5 rounded-full ${
+                  index === safeIndex ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"
+                }`}
+                aria-hidden
+              />
+            ))}
+          </div>
+        ) : null}
+      </>
+    );
+
+    if (isCard) {
+      return (
+        <div
+          className={`relative ${sizeClass} w-full overflow-hidden bg-[var(--blue)]`}
+          aria-hidden
+          onPointerEnter={() => setHovering(true)}
+          onPointerLeave={() => setHovering(false)}
+        >
+          {media}
+        </div>
+      );
+    }
+
+    return (
+      <a
+        href={demoUrl}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={openDemoLabel}
+        className={`relative block ${sizeClass} w-full overflow-hidden bg-[var(--blue)]`}
+      >
+        {media}
+      </a>
+    );
+  }
+
+  return (
+    <div
+      className={`relative ${sizeClass} w-full overflow-hidden bg-[var(--blue)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]`}
+      tabIndex={0}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={`${title} previews`}
+      aria-live="polite"
+      onKeyDown={handleKeyDown}
+      onPointerEnter={() => setHovering(true)}
+      onPointerLeave={() => {
+        setHovering(false);
+        setHoveringControls(false);
+      }}
+    >
+      <a
+        key={activeSlide.src}
+        href={demoUrl}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`${openDemoLabel} (${safeIndex + 1} of ${slides.length})`}
+        className={`absolute inset-0 block ${preferReducedMotion ? "" : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"}`}
+      >
+        <Image
+          src={activeSlide.src}
+          alt={activeSlide.alt}
+          fill
+          sizes="(max-width: 1024px) 100vw, 720px"
+          className="object-cover object-top"
+          priority={safeIndex === 0}
+        />
+      </a>
+
+      <button
+        type="button"
+        aria-label={previousLabel}
+        onClick={goPrev}
+        onPointerEnter={() => setHoveringControls(true)}
+        onPointerLeave={() => setHoveringControls(false)}
+        className="absolute left-2 top-1/2 z-[2] inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/80 text-[var(--text)] backdrop-blur-sm transition-colors hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+      >
+        <span aria-hidden="true">‹</span>
+      </button>
+      <button
+        type="button"
+        aria-label={nextLabel}
+        onClick={goNext}
+        onPointerEnter={() => setHoveringControls(true)}
+        onPointerLeave={() => setHoveringControls(false)}
+        className="absolute right-2 top-1/2 z-[2] inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/80 text-[var(--text)] backdrop-blur-sm transition-colors hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+      >
+        <span aria-hidden="true">›</span>
+      </button>
+
+      <div
+        className="absolute bottom-2 left-1/2 z-[2] flex -translate-x-1/2 gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)]/75 px-2 py-1.5 backdrop-blur-sm"
+        onPointerEnter={() => setHoveringControls(true)}
+        onPointerLeave={() => setHoveringControls(false)}
+      >
+        {slides.map((slide, index) => (
+          <button
+            key={slide.src}
+            type="button"
+            aria-label={`${index + 1} / ${slides.length}`}
+            aria-current={index === safeIndex ? "true" : undefined}
+            onClick={() => goTo(index)}
+            className={`h-2 w-2 rounded-full transition-colors ${
+              index === safeIndex ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
