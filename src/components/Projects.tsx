@@ -187,7 +187,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 onPointerLeave={() =>
                   setPausedCardId((current) => (current === project.id ? null : current))
                 }
-                className="project-card trabajo-apilado flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] lg:w-[min(56vw,720px)] lg:max-h-[calc(100svh-140px)]"
+                className="project-card trabajo-apilado flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] motion-safe:lg:w-[min(56vw,720px)] motion-safe:lg:max-h-[calc(100svh-140px)] motion-reduce:lg:w-auto"
               >
                 <ProjectPreviewCarousel
                   title={project.title}
