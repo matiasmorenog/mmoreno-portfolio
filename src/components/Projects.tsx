@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useRef, useState, type KeyboardEvent } from "react";
 import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { projects, type Locale, type UiCopy } from "@/content/site";
 import { ProjectPreviewCarousel } from "@/components/ProjectPreviewCarousel";
 import { ProjectModal } from "@/components/ProjectModal";
 import { TechTags } from "@/components/TechTags";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type ProjectsProps = {
   locale: Locale;
@@ -25,20 +26,20 @@ export function Projects({ locale, copy }: ProjectsProps) {
   const openProject = projects.find((project) => project.id === openProjectId) ?? null;
   const closeModal = useCallback(() => setOpenProjectId(null), []);
 
-  useLayoutEffect(() => {
-    const section = sectionRef.current;
-    const track = trackRef.current;
-    const stage = stageRef.current;
-    if (!section || !track || !stage) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      gsap.set(section, { clearProps: "autoAlpha" });
-      return;
-    }
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      const track = trackRef.current;
+      const stage = stageRef.current;
+      if (!section || !track || !stage) return;
 
-    const ctx = gsap.context(() => {
-      const desktop = window.matchMedia("(min-width: 1024px)").matches;
+      const mm = gsap.matchMedia();
 
-      if (desktop) {
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        gsap.set(section, { clearProps: "autoAlpha" });
+      });
+
+      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px)", () => {
         // Magui: CSS sticky stage + x scrub (no ST pin). Horizontal runway after hero crossfade.
         // Start: first card centered. End: last card fully in view (prefer centered).
         const cards = gsap.utils.toArray<HTMLElement>("[data-card]", track);
@@ -96,38 +97,41 @@ export function Projects({ locale, copy }: ProjectsProps) {
         };
         window.addEventListener("resize", onResize);
         return () => window.removeEventListener("resize", onResize);
-      }
-
-      const cards = gsap.utils.toArray<HTMLElement>(track.querySelectorAll("[data-card]"));
-      cards.forEach((card, index) => {
-        if (index === cards.length - 1) return;
-        gsap.fromTo(
-          card,
-          { scale: 1 },
-          {
-            scale: 0.93,
-            transformOrigin: "top center",
-            ease: "none",
-            scrollTrigger: {
-              trigger: cards[index + 1],
-              start: "top bottom",
-              end: "top 20%",
-              scrub: true,
-            },
-          },
-        );
       });
-    }, section);
 
-    return () => ctx.revert();
-  }, []);
+      mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023.98px)", () => {
+        const cards = gsap.utils.toArray<HTMLElement>(track.querySelectorAll("[data-card]"));
+        cards.forEach((card, index) => {
+          if (index === cards.length - 1) return;
+          gsap.fromTo(
+            card,
+            { scale: 1 },
+            {
+              scale: 0.93,
+              transformOrigin: "top center",
+              ease: "none",
+              scrollTrigger: {
+                trigger: cards[index + 1],
+                start: "top bottom",
+                end: "top 20%",
+                scrub: true,
+              },
+            },
+          );
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
 
   return (
     <section
       ref={sectionRef}
       id="proyectos"
       aria-labelledby="proyectos-titulo"
-      className="relative z-[1] scroll-mt-20 bg-[var(--section)]"
+      className="relative z-[1] scroll-mt-20 overflow-x-clip bg-[var(--section)]"
     >
       <div
         ref={stageRef}

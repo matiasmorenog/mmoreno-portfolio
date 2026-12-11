@@ -1,12 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type AboutProps = {
   copy: UiCopy;
@@ -15,37 +16,42 @@ type AboutProps = {
 export function About({ copy }: AboutProps) {
   const portraitRef = useRef<HTMLDivElement | null>(null);
 
-  useLayoutEffect(() => {
-    const portrait = portraitRef.current;
-    if (!portrait) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      portrait.style.setProperty("--nube", "200%");
-      return;
-    }
+  useGSAP(
+    () => {
+      const portrait = portraitRef.current;
+      if (!portrait) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        portrait,
-        { "--nube": "0px" },
-        {
-          "--nube": () => {
-            const w = portrait.offsetWidth;
-            const h = portrait.offsetHeight;
-            return `${1.25 * Math.hypot(0.73 * w, 0.56 * h)}px`;
-          },
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: portrait,
-            start: "top 85%",
-            end: "center 50%",
-            scrub: 0.5,
-          },
-        },
-      );
-    }, portrait);
+      const mm = gsap.matchMedia();
 
-    return () => ctx.revert();
-  }, []);
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        portrait.style.setProperty("--nube", "200%");
+      });
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          portrait,
+          { "--nube": "0px" },
+          {
+            "--nube": () => {
+              const w = portrait.offsetWidth;
+              const h = portrait.offsetHeight;
+              return `${1.25 * Math.hypot(0.73 * w, 0.56 * h)}px`;
+            },
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: portrait,
+              start: "top 85%",
+              end: "center 50%",
+              scrub: 0.5,
+            },
+          },
+        );
+      });
+
+      return () => mm.revert();
+    },
+    { scope: portraitRef },
+  );
 
   return (
     <section

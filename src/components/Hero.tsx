@@ -1,12 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type HeroProps = {
   copy: UiCopy;
@@ -21,101 +22,106 @@ export function Hero({ copy }: HeroProps) {
   const screenLabelRef = useRef<HTMLAnchorElement | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
 
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    const shell = shellRef.current;
-    const media = mediaRef.current;
-    const content = contentRef.current;
-    const underlay = underlayRef.current;
-    const screenLabel = screenLabelRef.current;
-    const hint = hintRef.current;
-    if (!root || !shell || !media || !content) return;
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      const shell = shellRef.current;
+      const media = mediaRef.current;
+      const content = contentRef.current;
+      const underlay = underlayRef.current;
+      const screenLabel = screenLabelRef.current;
+      const hint = hintRef.current;
+      if (!root || !shell || !media || !content) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
+      const mm = gsap.matchMedia();
 
-    const clearShell = () => {
-      gsap.set(shell, {
-        autoAlpha: 0,
-        opacity: 0,
-        visibility: "hidden",
-        pointerEvents: "none",
-        zIndex: -1,
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        // Keep static hero; no dive / scrub when motion is reduced.
       });
-      if (underlay) {
-        gsap.set(underlay, {
-          autoAlpha: 0,
-          opacity: 0,
-          visibility: "hidden",
-        });
-      }
-    };
 
-    const restoreShell = () => {
-      gsap.set(shell, {
-        visibility: "visible",
-        pointerEvents: "none",
-        zIndex: 2,
-      });
-      if (underlay) {
-        gsap.set(underlay, {
-          visibility: "visible",
-        });
-      }
-    };
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const clearShell = () => {
+          gsap.set(shell, {
+            autoAlpha: 0,
+            opacity: 0,
+            visibility: "hidden",
+            pointerEvents: "none",
+            zIndex: -1,
+          });
+          if (underlay) {
+            gsap.set(underlay, {
+              autoAlpha: 0,
+              opacity: 0,
+              visibility: "hidden",
+            });
+          }
+        };
 
-    const ctx = gsap.context(() => {
-      const projects = document.querySelector<HTMLElement>("#proyectos");
+        const restoreShell = () => {
+          gsap.set(shell, {
+            visibility: "visible",
+            pointerEvents: "none",
+            zIndex: 2,
+          });
+          if (underlay) {
+            gsap.set(underlay, {
+              visibility: "visible",
+            });
+          }
+        };
 
-      gsap.set(media, { scale: 1, xPercent: 0, yPercent: 0, transformOrigin: "62% 38%" });
-      gsap.set(content, { opacity: 1, y: 0 });
-      gsap.set(shell, { autoAlpha: 1, visibility: "visible", zIndex: 2 });
-      if (underlay) gsap.set(underlay, { autoAlpha: 1 });
-      if (screenLabel) gsap.set(screenLabel, { autoAlpha: 1 });
-      if (hint) gsap.set(hint, { autoAlpha: 1 });
-      // Magui: projects sit under the sticky hero and fade in as the dive clears — no rise-from-below.
-      if (projects) gsap.set(projects, { autoAlpha: 0 });
+        const projects = document.querySelector<HTMLElement>("#proyectos");
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: root,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 0.3,
-          onUpdate: (self) => {
-            // Fully retire sticky shell (gradients included) once dive has cleared.
-            if (self.progress >= 0.98) clearShell();
-            else if (self.progress < 0.94) restoreShell();
+        gsap.set(media, { scale: 1, xPercent: 0, yPercent: 0, transformOrigin: "62% 38%" });
+        gsap.set(content, { opacity: 1, y: 0 });
+        gsap.set(shell, { autoAlpha: 1, visibility: "visible", zIndex: 2 });
+        if (underlay) gsap.set(underlay, { autoAlpha: 1 });
+        if (screenLabel) gsap.set(screenLabel, { autoAlpha: 1 });
+        if (hint) gsap.set(hint, { autoAlpha: 1 });
+        // Magui: projects sit under the sticky hero and fade in as the dive clears — no rise-from-below.
+        if (projects) gsap.set(projects, { autoAlpha: 0 });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.3,
+            onUpdate: (self) => {
+              // Fully retire sticky shell (gradients included) once dive has cleared.
+              if (self.progress >= 0.98) clearShell();
+              else if (self.progress < 0.94) restoreShell();
+            },
+            onLeave: clearShell,
+            onEnterBack: restoreShell,
           },
-          onLeave: clearShell,
-          onEnterBack: restoreShell,
-        },
+        });
+
+        // Dive into the "laptop screen" region of the placeholder composition.
+        tl.to(
+          media,
+          {
+            scale: 2.35,
+            xPercent: -18,
+            yPercent: -8,
+            ease: "power2.in",
+            duration: 1,
+          },
+          0,
+        ).to(content, { opacity: 0, y: -24, ease: "none", duration: 0.22 }, 0);
+
+        if (hint) tl.to(hint, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0);
+        if (screenLabel) tl.to(screenLabel, { autoAlpha: 0, ease: "none", duration: 0.2 }, 0.5);
+        // .78–1: entire sticky shell (media + gradients + underlay) clears; projects fade in.
+        tl.to(shell, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
+        if (underlay) tl.to(underlay, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
+        if (projects) tl.to(projects, { autoAlpha: 1, ease: "none", duration: 0.22 }, 0.78);
       });
 
-      // Dive into the "laptop screen" region of the placeholder composition.
-      tl.to(
-        media,
-        {
-          scale: 2.35,
-          xPercent: -18,
-          yPercent: -8,
-          ease: "power2.in",
-          duration: 1,
-        },
-        0,
-      ).to(content, { opacity: 0, y: -24, ease: "none", duration: 0.22 }, 0);
-
-      if (hint) tl.to(hint, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0);
-      if (screenLabel) tl.to(screenLabel, { autoAlpha: 0, ease: "none", duration: 0.2 }, 0.5);
-      // .78–1: entire sticky shell (media + gradients + underlay) clears; projects fade in.
-      tl.to(shell, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
-      if (underlay) tl.to(underlay, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
-      if (projects) tl.to(projects, { autoAlpha: 1, ease: "none", duration: 0.22 }, 0.78);
-    }, root);
-
-    return () => ctx.revert();
-  }, []);
+      return () => mm.revert();
+    },
+    { scope: rootRef },
+  );
 
   const titleWords = copy.hero.title.split(" ");
 
