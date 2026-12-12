@@ -371,7 +371,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
             <li
               key={step.title}
               data-escena="true"
-              className={`relative grid min-h-[100svh] items-center gap-x-3 px-5 py-16 lg:flex lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
+              className={`relative grid items-center gap-x-3 px-5 py-12 lg:flex lg:min-h-[100svh] lg:py-16 lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
                 dogLeft
                   ? "grid-cols-[minmax(0,38%)_minmax(0,1fr)] lg:justify-end"
                   : "grid-cols-[minmax(0,1fr)_minmax(0,38%)] lg:justify-start"
