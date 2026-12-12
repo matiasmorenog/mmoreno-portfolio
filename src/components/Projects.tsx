@@ -40,7 +40,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
       });
 
       mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px)", () => {
-        // Magui: CSS sticky stage + x scrub (no ST pin). Horizontal runway after hero crossfade.
+        // CSS sticky stage + x scrub (no ST pin). Horizontal runway after hero crossfade.
         // Start: first card centered. End: last card fully in view (prefer centered).
         const cards = gsap.utils.toArray<HTMLElement>("[data-card]", track);
 

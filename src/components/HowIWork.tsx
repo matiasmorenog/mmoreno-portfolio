@@ -5,7 +5,28 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
-import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
+
+const KUMA_POSES = [
+  "/kuma/kuma-1-brief-r20261212.webp",
+  "/kuma/kuma-2-notebook-r20261212.webp",
+  "/kuma/kuma-3-demo-r20261212.webp",
+  "/kuma/kuma-4-launch-r20261212.webp",
+] as const;
+
+function KumaPose({ src, mirrored = false }: { src: string; mirrored?: boolean }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      width={720}
+      height={720}
+      loading="lazy"
+      className={`block aspect-square w-full rounded-[24px] border-2 border-[var(--accent)] bg-[var(--hero-bg)] object-cover ${
+        mirrored ? "-scale-x-100" : ""
+      }`}
+    />
+  );
+}
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -18,11 +39,14 @@ export function HowIWork({ copy }: HowIWorkProps) {
   const layerRef = useRef<HTMLDivElement | null>(null);
   const { process: processCopy } = copy;
 
+  // Intro reuses the brief pose, mirrored, until a dedicated intro illustration exists.
   const kumaCast = [
-    { side: "right" as const, label: processCopy.kumaIntroLabel },
-    ...processCopy.steps.map((step) => ({
+    { side: "right" as const, label: processCopy.kumaIntroLabel, src: KUMA_POSES[0], mirrored: true },
+    ...processCopy.steps.map((step, index) => ({
       side: step.kumaSide,
       label: step.kumaLabel,
+      src: KUMA_POSES[index] ?? KUMA_POSES[0],
+      mirrored: false,
     })),
   ];
 
@@ -73,7 +97,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
           }
         };
 
-        // Magui: dogs start parked + invisible; fixed layer stays dead until process.
+        // Dogs start parked + invisible; fixed layer stays dead until process.
         if (layer) gsap.set(layer, { autoAlpha: 0, visibility: "hidden" });
         dogs.forEach((dog) => {
           const side = parkOffset(dog);
@@ -143,7 +167,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
           showDog(best);
         };
 
-        // After Projects pin releases + title scene mid-band (Magui live restudy).
+        // After Projects pin releases + title scene mid-band.
         const titleScene = scenes[0];
         if (titleScene) {
           ScrollTrigger.create({
@@ -164,7 +188,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
           onEnterBack: () => hideLayer(true),
         });
 
-        // Magui timing: scene active when its mid crosses the viewport mid (top 55% → bottom 55%).
+        // Timing: scene active when its mid crosses the viewport mid (top 55% → bottom 55%).
         scenes.forEach((scene, index) => {
           ScrollTrigger.create({
             trigger: scene,
@@ -317,7 +341,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
           className="pointer-events-none absolute right-0 top-24 z-[1] w-[min(42vw,220px)] opacity-0 lg:hidden"
           aria-hidden
         >
-          <PhotoPlaceholder label={processCopy.kumaIntroLabel} aspect="aspect-[3/5]" />
+          <KumaPose src={KUMA_POSES[0]} mirrored />
         </div>
         <div data-bloque="true" className="relative z-10 max-w-[920px] pr-[38%] lg:pr-0">
           <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
@@ -357,7 +381,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
                 }`}
                 aria-hidden
               >
-                <PhotoPlaceholder label={step.kumaLabel} aspect="aspect-[3/5]" />
+                <KumaPose src={KUMA_POSES[index] ?? KUMA_POSES[0]} />
               </div>
 
               <div
@@ -426,18 +450,13 @@ export function HowIWork({ copy }: HowIWorkProps) {
             key={pose.label}
             data-kuma-desktop="true"
             data-kuma-side={pose.side}
-            className={`absolute bottom-0 w-[min(32vw,470px)] opacity-0 ${
+            className={`absolute bottom-[8svh] w-[min(32vw,min(70svh,470px))] opacity-0 ${
               pose.side === "left"
-                ? "left-0 origin-bottom-left -translate-x-[120%]"
-                : "right-0 origin-bottom-right translate-x-[120%]"
+                ? "left-[4vw] origin-bottom-left -translate-x-[120%]"
+                : "right-[4vw] origin-bottom-right translate-x-[120%]"
             }`}
-            style={{ height: "min(82svh, 780px)" }}
           >
-            <PhotoPlaceholder
-              label={pose.label}
-              aspect="aspect-auto"
-              className="!h-full min-h-full rounded-[28px] rounded-b-none border-b-0"
-            />
+            <KumaPose src={pose.src} mirrored={pose.mirrored} />
           </div>
         ))}
       </div>
