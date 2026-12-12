@@ -69,8 +69,27 @@ export function Hero({ copy }: HeroProps) {
 
         const projects = document.querySelector<HTMLElement>("#proyectos");
 
-        // Origin sits on the desk monitor in the hero illustration.
-        gsap.set(media, { scale: 1, xPercent: 0, yPercent: 0, transformOrigin: "61.4% 41%" });
+        // The desk monitor in the illustration, as a fraction of the media box.
+        // Mobile uses a crop of the desktop scene (x 330–1280 of 1280), so its x differs.
+        const monitor = () =>
+          window.matchMedia("(min-width: 1024px)").matches ? { x: 0.614, y: 0.41 } : { x: 0.48, y: 0.41 };
+        const setOrigin = () => {
+          const m = monitor();
+          gsap.set(media, { transformOrigin: `${m.x * 100}% ${m.y * 100}%` });
+        };
+        // Distance that brings the monitor to the centre of the screen while zooming.
+        const shiftToCenter = (axis: "x" | "y") => {
+          const m = monitor();
+          if (axis === "x") {
+            const left = shell.clientWidth - media.offsetWidth;
+            return shell.clientWidth / 2 - (left + m.x * media.offsetWidth);
+          }
+          const top = shell.clientHeight - media.offsetHeight;
+          return shell.clientHeight / 2 - (top + m.y * media.offsetHeight);
+        };
+
+        gsap.set(media, { scale: 1, x: 0, y: 0, xPercent: 0, yPercent: 0 });
+        setOrigin();
         gsap.set(content, { opacity: 1, y: 0 });
         gsap.set(shell, { autoAlpha: 1, visibility: "visible", zIndex: 2 });
         if (underlay) gsap.set(underlay, { autoAlpha: 1 });
@@ -91,6 +110,8 @@ export function Hero({ copy }: HeroProps) {
             },
             onLeave: clearShell,
             onEnterBack: restoreShell,
+            onRefresh: setOrigin,
+            invalidateOnRefresh: true,
           },
         });
 
@@ -99,6 +120,8 @@ export function Hero({ copy }: HeroProps) {
           media,
           {
             scale: 5.6,
+            x: () => shiftToCenter("x"),
+            y: () => shiftToCenter("y"),
             ease: "power2.in",
             duration: 1,
           },
@@ -136,7 +159,7 @@ export function Hero({ copy }: HeroProps) {
       >
         <div
           ref={mediaRef}
-          className="hero-escena absolute bottom-0 right-0 w-full max-lg:aspect-[950/720] lg:aspect-[16/9] lg:w-[93vw] lg:[mask-image:linear-gradient(to_bottom,transparent,#000_70px)]"
+          className="hero-escena absolute bottom-0 right-0 w-full max-lg:aspect-[950/720] lg:aspect-[16/9] lg:w-[93vw] [mask-image:linear-gradient(to_bottom,transparent,#000_70px)]"
         >
           <picture>
             <source media="(min-width: 1024px)" srcSet="/hero/escena-r20261212.webp" />
@@ -151,10 +174,6 @@ export function Hero({ copy }: HeroProps) {
           </picture>
         </div>
 
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--hero-bg)] via-[var(--hero-bg)]/50 to-transparent from-0% via-20% lg:hidden"
-          aria-hidden
-        />
         <div
           className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[var(--hero-bg)] via-[var(--hero-bg)]/60 to-transparent from-0% via-12% to-30% lg:block"
           aria-hidden

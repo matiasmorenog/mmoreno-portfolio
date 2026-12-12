@@ -217,7 +217,8 @@ export function HowIWork({ copy }: HowIWorkProps) {
       mm.add("(max-width: 1023.98px)", () => {
         const mobileDogs = gsap.utils.toArray<HTMLElement>("[data-kuma-mobile]", section);
         mobileDogs.forEach((dog) => {
-          const side = dog.dataset.kumaSide === "left" ? -1 : 1;
+          // On mobile every pose sits above its text, aligned left, so all slide in from the left.
+          const side = -1;
           gsap.set(dog, { xPercent: side * 120, rotate: side * 12, autoAlpha: 0 });
           const scene = dog.closest("[data-escena]");
           if (!scene) return;
@@ -333,17 +334,17 @@ export function HowIWork({ copy }: HowIWorkProps) {
     >
       <div
         data-escena="true"
-        className="relative flex min-h-[100svh] items-end px-5 pb-16 pt-28 lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-20"
+        className="relative flex min-h-[100svh] flex-col justify-end px-5 pb-16 pt-28 lg:flex-row lg:items-end lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-20"
       >
         <div
           data-kuma-mobile="true"
           data-kuma-side="right"
-          className="pointer-events-none absolute right-0 top-24 z-[1] w-[min(42vw,220px)] opacity-0 lg:hidden"
+          className="pointer-events-none relative z-[1] mb-8 w-[min(56vw,240px)] opacity-0 lg:hidden"
           aria-hidden
         >
           <KumaPose src={KUMA_POSES[0]} mirrored />
         </div>
-        <div data-bloque="true" className="relative z-10 max-w-[920px] pr-[38%] lg:pr-0">
+        <div data-bloque="true" className="relative z-10 max-w-[920px]">
           <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
             {copy.nav.process}
           </p>
@@ -369,16 +370,14 @@ export function HowIWork({ copy }: HowIWorkProps) {
             <li
               key={step.title}
               data-escena="true"
-              className={`relative flex min-h-[100svh] items-center px-5 py-16 lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
-                dogLeft ? "justify-end" : "justify-start"
+              className={`relative flex min-h-[100svh] flex-col justify-center px-5 py-16 lg:flex-row lg:items-center lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
+                dogLeft ? "lg:justify-end" : "lg:justify-start"
               }`}
             >
               <div
                 data-kuma-mobile="true"
                 data-kuma-side={step.kumaSide}
-                className={`pointer-events-none absolute top-16 z-[1] w-[min(42vw,220px)] opacity-0 lg:hidden ${
-                  dogLeft ? "left-0" : "right-0"
-                }`}
+                className="pointer-events-none relative z-[1] mb-8 w-[min(56vw,240px)] opacity-0 lg:hidden"
                 aria-hidden
               >
                 <KumaPose src={KUMA_POSES[index] ?? KUMA_POSES[0]} />
@@ -387,7 +386,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
               <div
                 data-bloque="true"
                 className={`relative z-10 w-full max-w-[560px] ${
-                  dogLeft ? "pl-[38%] lg:pl-0 lg:pr-[8%]" : "pr-[38%] lg:pr-0 lg:pl-[8%]"
+                  dogLeft ? "lg:pr-[8%]" : "lg:pl-[8%]"
                 }`}
               >
                 <span
