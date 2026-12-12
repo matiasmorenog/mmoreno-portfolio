@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
+import { scramble } from "@/lib/scramble";
 
 // One pose per step, each holding something from that step:
 // the brief, the layout on screen, the laptop while building, the launch.
@@ -276,26 +277,51 @@ export function HowIWork({ copy }: HowIWorkProps) {
           const label = block.querySelector("[data-etiqueta]");
           const words = block.querySelectorAll("[data-palabra]");
           const body = block.querySelector("[data-bajada]");
+          const decode = () => {
+            if (label instanceof HTMLElement) scramble(label, { duration: 520 });
+            words.forEach((w, i) => {
+              if (w instanceof HTMLElement) scramble(w, { duration: 620, delay: 120 + i * 90 });
+            });
+          };
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: block,
               start: "top 88%",
               end: "bottom 8%",
               toggleActions: "play reverse play reverse",
+              onEnter: decode,
+              onEnterBack: decode,
             },
           });
+          // Scan-line reveal: a slanted mask wipes the title in while it sharpens.
           if (label) {
-            tl.from(label, { scale: 0, rotate: -12, duration: 0.55, ease: "back.out(3)" }, 0);
+            tl.from(
+              label,
+              { clipPath: "inset(0 100% 0 0)", opacity: 0, duration: 0.45, ease: "steps(8)" },
+              0,
+            );
           }
           if (words.length) {
-            tl.from(
+            tl.fromTo(
               words,
-              { yPercent: 110, duration: 0.85, stagger: 0.07, ease: "power4.out" },
-              0.08,
+              { clipPath: "polygon(0 0, 0 0, -20% 100%, -20% 100%)", filter: "blur(10px)", opacity: 0.4 },
+              {
+                clipPath: "polygon(0 0, 120% 0, 100% 100%, -20% 100%)",
+                filter: "blur(0px)",
+                opacity: 1,
+                duration: 0.75,
+                stagger: 0.09,
+                ease: "power3.out",
+              },
+              0.1,
             );
           }
           if (body) {
-            tl.from(body, { y: 28, opacity: 0, duration: 0.6, ease: "power3.out" }, "-=0.45");
+            tl.from(
+              body,
+              { opacity: 0, filter: "blur(8px)", y: 12, duration: 0.6, ease: "power2.out" },
+              "-=0.35",
+            );
           }
         });
 
@@ -404,7 +430,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
 
                 <span
                   data-etiqueta="true"
-                  className={`inline-flex rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${
+                  className={`inline-flex rounded-full px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] ${
                     step.mine
                       ? "bg-[var(--wine)] text-[var(--text)]"
                       : "border border-[var(--border-strong)] text-[var(--text-2)]"

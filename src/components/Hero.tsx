@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
+import { scramble } from "@/lib/scramble";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -19,6 +20,15 @@ export function Hero({ copy }: HeroProps) {
   const contentRef = useRef<HTMLDivElement | null>(null);
   const underlayRef = useRef<HTMLDivElement | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
+  const roleRef = useRef<HTMLParagraphElement | null>(null);
+  const chipRef = useRef<HTMLSpanElement | null>(null);
+
+  // Role line and chip "decode" in after the title appears.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (chipRef.current) scramble(chipRef.current, { duration: 650, delay: 80 });
+    if (roleRef.current) scramble(roleRef.current, { duration: 900, delay: 520 });
+  }, []);
 
   useGSAP(
     () => {
@@ -185,7 +195,8 @@ export function Hero({ copy }: HeroProps) {
         >
           <p className="mb-4 font-mono text-[12px] uppercase tracking-[0.18em] text-[var(--accent-ink)]">
             <span aria-hidden className="mr-2 text-[var(--accent)]">●</span>
-            {copy.hero.chips[0]}
+            <span ref={chipRef}>{copy.hero.chips[0]}</span>
+            <span aria-hidden className="caret ml-1 inline-block h-[1em] w-[0.5em] translate-y-[2px] bg-[var(--accent-ink)]" />
           </p>
           <h1 className="font-display text-[clamp(44px,12vw,100px)] font-bold leading-[0.95] tracking-[-0.03em] text-[var(--text)] lg:text-[clamp(56px,min(7vw,11svh),100px)]">
             {titleWords.map((word, index) => (
@@ -198,7 +209,9 @@ export function Hero({ copy }: HeroProps) {
               </span>
             ))}
           </h1>
-          <p className="mt-5 text-[clamp(20px,5vw,28px)] font-semibold leading-[1.15] tracking-[-0.01em] text-[var(--text)]">
+          <p
+            ref={roleRef}
+            className="mt-5 text-[clamp(20px,5vw,28px)] font-semibold leading-[1.15] tracking-[-0.01em] text-[var(--text)]">
             {copy.hero.role}
           </p>
           <p className="mt-4 max-w-[40ch] text-[clamp(15px,1.6vw,17px)] leading-relaxed text-[var(--text-2)]">
