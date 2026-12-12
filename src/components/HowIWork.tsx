@@ -335,12 +335,12 @@ export function HowIWork({ copy }: HowIWorkProps) {
     >
       <div
         data-escena="true"
-        className="relative flex min-h-[100svh] flex-col justify-end px-5 pb-16 pt-28 lg:flex-row lg:items-end lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-20"
+        className="relative grid min-h-[100svh] grid-cols-[minmax(0,1fr)_minmax(0,38%)] content-end items-end gap-x-3 px-5 pb-16 pt-28 lg:flex lg:items-end lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-20"
       >
         <div
           data-kuma-mobile="true"
           data-kuma-side="right"
-          className="pointer-events-none relative z-[1] mb-8 w-[min(56vw,240px)] opacity-0 lg:hidden"
+          className="pointer-events-none relative z-[1] order-2 -mr-5 opacity-0 lg:hidden"
           aria-hidden
         >
           <KumaPose src={KUMA_POSES[0]} mirrored />
