@@ -20,7 +20,7 @@ export const profile = {
   githubUrl: "https://github.com/matiasmorenog",
   headline: {
     en: "Software Engineer | React, TypeScript, Next.js & Node.js",
-    es: "Ingeniero de Software | React, TypeScript, Next.js y Node.js",
+    es: "Desarrollador de Software | React, TypeScript, Next.js y Node.js",
   },
 };
 
@@ -88,7 +88,7 @@ export const projects = [
       category: "Comercial / Producción",
       statusLabel: "En producción",
       productionSince: "En producción desde jul 2026",
-      role: "Ingeniero de Software Independiente — trabajo comercial en producción",
+      role: "Desarrollador de Software Independiente — trabajo comercial en producción",
       summary: "Pedidos y cotizaciones B2B para panadería multi-sucursal — en producción.",
       usage:
         "La demo pública usa su propia base de desarrollo y no contiene datos reales de clientes. Incluye autenticación demo para explorar cuentas de cliente y administrador con distintos roles y permisos.",
@@ -211,7 +211,7 @@ export const experience = [
       ],
     },
     es: {
-      role: "Ingeniero de Software Independiente",
+      role: "Desarrollador de Software Independiente",
       company: "Freelance y proyectos propios",
       periodDisplay: "Jun 2026 – Actualidad",
       highlights: [
@@ -330,6 +330,12 @@ export const ui = {
       scrollHint: "Scroll to enter the monitor",
       imageAlt: "Illustration of Matías at his desk in Tigre, coding, with his dog Kuma lying beside him",
       chips: ["Tigre, Buenos Aires", "Frontend-focused · Full-stack experienced"],
+      intro: {
+        label: "Loading portfolio",
+        lines: ["loading projects", "setting up the desk", "kuma: ready"],
+        enter: "Tap to enter",
+        orKey: "or press",
+      },
     },
     projects: {
       titleBefore: "Some of the products that are",
@@ -461,12 +467,18 @@ export const ui = {
     },
     hero: {
       title: "Matías Moreno.",
-      role: "Ingeniero de Software",
+      role: "Desarrollador de Software",
       pitch: "Construyo productos web en producción con React, TypeScript, Next.js y Node.js.",
       cta: "Ver trabajos",
       scrollHint: "Deslizá para entrar al monitor",
       imageAlt: "Ilustración de Matías programando en su escritorio en Tigre, con su perra Kuma echada al lado",
       chips: ["Tigre, Buenos Aires", "Foco frontend · Experiencia full-stack"],
+      intro: {
+        label: "Cargando portfolio",
+        lines: ["cargando proyectos", "preparando el escritorio", "kuma: lista"],
+        enter: "Tocá para entrar",
+        orKey: "o apretá",
+      },
     },
     projects: {
       titleBefore: "Algunos de los productos que",
@@ -535,7 +547,7 @@ export const ui = {
     about: {
       title: "Quién soy",
       body: [
-        "Ingeniero de Software con más de 10 años de experiencia desarrollando aplicaciones web en producción para plataformas SaaS, B2B, salud, banca y sector industrial.",
+        "Desarrollador de Software con más de 10 años de experiencia desarrollando aplicaciones web en producción para plataformas SaaS, B2B, salud, banca y sector industrial.",
         "Sólida experiencia frontend con React, TypeScript, Vue.js y optimización de rendimiento web, combinada con experiencia full-stack en Next.js, Node.js, APIs REST y PostgreSQL.",
         "Basado en Tigre, Buenos Aires. Disponible freelance y full-time. Abierto a remoto.",
       ],

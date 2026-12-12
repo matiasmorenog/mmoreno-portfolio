@@ -3,6 +3,7 @@
 import { getUi, type Locale } from "@/content/site";
 import { useReveal } from "@/hooks/useReveal";
 import { Header } from "@/components/Header";
+import { IntroLoader } from "@/components/IntroLoader";
 import { Hero } from "@/components/Hero";
 import { Projects } from "@/components/Projects";
 import { HowIWork } from "@/components/HowIWork";
@@ -22,6 +23,10 @@ export function SiteShell({ locale }: SiteShellProps) {
 
   return (
     <>
+      <IntroLoader copy={copy} />
+      <noscript>
+        <style>{".intro-loader{display:none!important}"}</style>
+      </noscript>
       <a href="#main-content" className="skip-link">
         {copy.skipLink}
       </a>

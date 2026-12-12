@@ -459,3 +459,160 @@ body {
     animation: none;
   }
 }
+
+/* ---- Intro + hero typing (terminal style) ---- */
+.intro-loader {
+  transition:
+    transform 850ms cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 850ms ease;
+}
+
+.intro-leaving {
+  transform: translate3d(0, -100%, 0);
+}
+
+.intro-line {
+  animation: 0.35s ease-out both introLine;
+}
+
+@keyframes introLine {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+.intro-enter {
+  animation: 1.4s ease-in-out infinite introPulse;
+}
+
+@keyframes introPulse {
+  0%,
+  to {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.type-ch {
+  opacity: 0;
+}
+
+.hero-go .type-ch {
+  animation: 170ms linear var(--d, 0ms) forwards typeCh;
+}
+
+@keyframes typeCh {
+  0%,
+  99% {
+    opacity: 1;
+    background-color: var(--accent);
+  }
+  to {
+    opacity: 1;
+    background-color: transparent;
+  }
+}
+
+.hero-go .caret-prompt {
+  animation:
+    1s steps(1) 0s infinite caretBlink,
+    1ms linear var(--d, 0ms) forwards caretOff;
+}
+
+.caret-end {
+  visibility: hidden;
+}
+
+.hero-go .caret-end {
+  animation:
+    1ms linear var(--d, 0ms) forwards caretOn,
+    1s steps(1) var(--d, 0ms) infinite caretBlink;
+}
+
+@keyframes caretOff {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes caretOn {
+  to {
+    visibility: visible;
+  }
+}
+
+.hero-after {
+  opacity: 0;
+}
+
+.hero-go .hero-after {
+  animation: 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) forwards heroAfter;
+}
+
+@keyframes heroAfter {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+.hint-in {
+  clip-path: inset(0 50% 0 50% round 999px);
+}
+
+.hero-go .hint-in {
+  animation: 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both hintIn;
+}
+
+@keyframes hintIn {
+  from {
+    clip-path: inset(0 50% 0 50% round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-loader {
+    transition: opacity 250ms ease;
+  }
+  .intro-leaving {
+    transform: none;
+    opacity: 0;
+  }
+  .intro-line,
+  .intro-enter {
+    animation: none;
+  }
+  .type-ch,
+  .hero-after {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .caret-prompt {
+    display: none;
+  }
+  .caret-end {
+    visibility: visible;
+  }
+  .hint-in {
+    clip-path: none !important;
+    animation: none !important;
+  }
+}

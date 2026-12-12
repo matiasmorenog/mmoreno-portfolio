@@ -1,13 +1,27 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 import { scramble } from "@/lib/scramble";
+import { onIntroDone } from "@/lib/intro";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+const PROMPT = "whoami";
+const PROMPT_START = 250;
+const PROMPT_STEP = 70;
+const NAME_STEP = 62;
+
+// Times after the curtain lifts, in ms. The name is short and the same in
+// both languages, so fixed values line up with the end of the typing.
+const T = { role: 1850, chip: 2150, pitch: 2350, buttons: 2550, hint: 2900 };
+
+function typeDelay(ms: number): CSSProperties {
+  return { ["--d" as string]: `${ms}ms` };
+}
 
 type HeroProps = {
   copy: UiCopy;
@@ -23,12 +37,16 @@ export function Hero({ copy }: HeroProps) {
   const roleRef = useRef<HTMLParagraphElement | null>(null);
   const chipRef = useRef<HTMLSpanElement | null>(null);
 
-  // Role line and chip "decode" in after the title appears.
+  const [go, setGo] = useState(false);
+
+  // Everything waits for the intro: then "$ whoami" and the name type out,
+  // and the role and location decode right after.
+  useEffect(() => onIntroDone(() => setGo(true)), []);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (chipRef.current) scramble(chipRef.current, { duration: 650, delay: 80 });
-    if (roleRef.current) scramble(roleRef.current, { duration: 900, delay: 520 });
-  }, []);
+    if (!go || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (roleRef.current) scramble(roleRef.current, { duration: 800, delay: T.role });
+    if (chipRef.current) scramble(chipRef.current, { duration: 650, delay: T.chip });
+  }, [go]);
 
   useGSAP(
     () => {
@@ -151,12 +169,19 @@ export function Hero({ copy }: HeroProps) {
   );
 
   const titleWords = copy.hero.title.split(" ");
+  const promptEnd = PROMPT_START + PROMPT.length * PROMPT_STEP;
+  const nameStart = promptEnd + 320;
+  let charIndex = 0;
+  const typedWords = titleWords.map((word) =>
+    Array.from(word).map((ch) => ({ ch, d: nameStart + charIndex++ * NAME_STEP })),
+  );
+  const nameEnd = nameStart + charIndex * NAME_STEP;
 
   return (
     <section
       ref={rootRef}
       aria-label="Presentación"
-      className="hero-zoom pointer-events-none relative z-10 motion-safe:mb-[-100lvh] motion-safe:h-[calc(100lvh+120svh)]"
+      className={`hero-zoom ${go ? "hero-go" : ""} pointer-events-none relative z-10 motion-safe:mb-[-100lvh] motion-safe:h-[calc(100lvh+120svh)]`}
     >
       <div
         ref={underlayRef}
@@ -193,31 +218,65 @@ export function Hero({ copy }: HeroProps) {
           ref={contentRef}
           className="relative z-[2] flex h-full flex-col justify-start px-5 pt-24 lg:max-w-[34rem] lg:justify-start lg:pl-[4.5vw] lg:pr-0 lg:pt-[19svh]"
         >
-          <p className="mb-4 font-mono text-[12px] uppercase tracking-[0.18em] text-[var(--accent-ink)]">
-            <span aria-hidden className="mr-2 text-[var(--accent)]">●</span>
-            <span ref={chipRef}>{copy.hero.chips[0]}</span>
-            <span aria-hidden className="caret ml-1 inline-block h-[1em] w-[0.5em] translate-y-[2px] bg-[var(--accent-ink)]" />
-          </p>
-          <h1 className="font-display text-[clamp(44px,12vw,100px)] font-bold leading-[0.95] tracking-[-0.03em] text-[var(--text)] lg:text-[clamp(56px,min(7vw,11svh),100px)]">
-            {titleWords.map((word, index) => (
-              <span
-                key={`${word}-${index}`}
-                className="word-in block"
-                style={{ animationDelay: `${120 + index * 90}ms` }}
-              >
-                {word}
+          <p
+            aria-hidden
+            className="mb-4 font-mono text-[13px] tracking-[0.06em] text-[var(--accent-ink)]"
+          >
+            <span className="mr-2 text-[var(--accent)]">$</span>
+            {Array.from(PROMPT).map((ch, i) => (
+              <span key={i} className="type-ch" style={typeDelay(PROMPT_START + i * PROMPT_STEP)}>
+                {ch}
               </span>
             ))}
+            <span
+              className="caret caret-prompt ml-1 inline-block h-[1em] w-[0.5em] translate-y-[2px] bg-[var(--accent-ink)]"
+              style={typeDelay(nameStart)}
+            />
+          </p>
+          <h1 className="font-display text-[clamp(44px,12vw,100px)] font-bold leading-[0.95] tracking-[-0.03em] text-[var(--text)] lg:text-[clamp(56px,min(7vw,11svh),100px)]">
+            <span className="sr-only">{copy.hero.title}</span>
+            <span aria-hidden>
+              {typedWords.map((chars, wi) => (
+                <span key={`${titleWords[wi]}-${wi}`} className="block whitespace-nowrap">
+                  {chars.map(({ ch, d }, ci) => (
+                    <span key={ci} className="type-ch" style={typeDelay(d)}>
+                      {ch}
+                    </span>
+                  ))}
+                  {wi === typedWords.length - 1 ? (
+                    <span
+                      className="caret caret-end ml-[0.06em] inline-block h-[0.78em] w-[0.38em] bg-[var(--accent)]"
+                      style={typeDelay(nameEnd)}
+                    />
+                  ) : null}
+                </span>
+              ))}
+            </span>
           </h1>
           <p
             ref={roleRef}
-            className="mt-5 text-[clamp(20px,5vw,28px)] font-semibold leading-[1.15] tracking-[-0.01em] text-[var(--text)]">
+            className="hero-after mt-5 text-[clamp(20px,5vw,28px)] font-semibold leading-[1.15] tracking-[-0.01em] text-[var(--text)]"
+            style={typeDelay(T.role)}
+          >
             {copy.hero.role}
           </p>
-          <p className="mt-4 max-w-[40ch] text-[clamp(15px,1.6vw,17px)] leading-relaxed text-[var(--text-2)]">
+          <p
+            className="hero-after mt-3 font-mono text-[12px] uppercase tracking-[0.18em] text-[var(--accent-ink)]"
+            style={typeDelay(T.chip)}
+          >
+            <span aria-hidden className="mr-2 text-[var(--accent)]">●</span>
+            <span ref={chipRef}>{copy.hero.chips[0]}</span>
+          </p>
+          <p
+            className="hero-after mt-4 max-w-[40ch] text-[clamp(15px,1.6vw,17px)] leading-relaxed text-[var(--text-2)]"
+            style={typeDelay(T.pitch)}
+          >
             {copy.hero.pitch}
           </p>
-          <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-3">
+          <div
+            className="hero-after pointer-events-auto mt-8 flex flex-wrap items-center gap-3"
+            style={typeDelay(T.buttons)}
+          >
             <a
               href="#contacto"
               className="inline-flex min-h-[48px] items-center rounded-[11px] bg-[var(--accent)] px-7 py-[17px] text-[15px] font-semibold text-[var(--on-accent)] outline-none transition-colors duration-200 hover:bg-[var(--accent-hover)] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--hero-bg)]"
@@ -235,7 +294,8 @@ export function Hero({ copy }: HeroProps) {
 
         <div
           ref={hintRef}
-          className="pointer-events-none absolute bottom-6 left-1/2 z-[3] -translate-x-1/2 rounded-full border border-[var(--border-strong)] bg-[var(--hero-bg)]/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)] backdrop-blur-sm landscape:bottom-7"
+          style={typeDelay(T.hint)}
+          className="hint-in pointer-events-none absolute bottom-6 left-1/2 z-[3] -translate-x-1/2 rounded-full border border-[var(--border-strong)] bg-[var(--hero-bg)]/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)] backdrop-blur-sm landscape:bottom-7"
         >
           {copy.hero.scrollHint}
           <span aria-hidden className="ml-2 inline-block animate-bounce text-[var(--accent-ink)]">
