@@ -204,9 +204,8 @@ export const experience = [
     en: {
       role: "Independent Software Engineer",
       company: "Freelance & personal projects",
-      periodDisplay: "Aug 2025 – Present",
+      periodDisplay: "Jun 2026 – Present",
       highlights: [
-        "Freelance and personal product work since Aug 2025 — no employment gap after INE.",
         "Rocha (freelance B2B platform) and Nexus (personal multi-tenant SaaS e-commerce) — see Projects for detail.",
         "Also: Coach app (Expo, on-device pose training), this portfolio, and Moreno Hub (job-application automation/tracking).",
       ],
@@ -214,9 +213,8 @@ export const experience = [
     es: {
       role: "Ingeniero de Software Independiente",
       company: "Freelance y proyectos propios",
-      periodDisplay: "Ago 2025 – Actualidad",
+      periodDisplay: "Jun 2026 – Actualidad",
       highlights: [
-        "Freelance y productos propios desde ago 2025 — sin hueco laboral luego de INE.",
         "Rocha (freelance B2B) y Nexus (SaaS e-commerce multi-tenant personal) — detalle en Proyectos.",
         "También: Coach app (Expo, pose on-device), este portfolio y Moreno Hub (automatizar/trackear postulaciones).",
       ],
