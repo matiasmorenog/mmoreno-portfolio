@@ -6,11 +6,13 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 
+// One pose per step, each holding something from that step:
+// the brief, the layout on screen, the laptop while building, the launch.
 const KUMA_POSES = [
-  "/kuma/kuma-1-brief-r20261212.webp",
-  "/kuma/kuma-2-notebook-r20261212.webp",
-  "/kuma/kuma-3-demo-r20261212.webp",
-  "/kuma/kuma-4-launch-r20261212.webp",
+  "/kuma/kuma-1-brief-cut-r20261212.webp",
+  "/kuma/kuma-3-demo-cut-r20261212.webp",
+  "/kuma/kuma-2-notebook-cut-r20261212.webp",
+  "/kuma/kuma-4-launch-cut-r20261212.webp",
 ] as const;
 
 function KumaPose({ src, mirrored = false }: { src: string; mirrored?: boolean }) {
@@ -21,7 +23,7 @@ function KumaPose({ src, mirrored = false }: { src: string; mirrored?: boolean }
       width={720}
       height={720}
       loading="lazy"
-      className={`block aspect-square w-full rounded-[24px] border-2 border-[var(--accent)] bg-[var(--hero-bg)] object-cover ${
+      className={`block aspect-square w-full object-contain object-bottom drop-shadow-[0_18px_30px_rgba(0,0,0,0.35)] ${
         mirrored ? "-scale-x-100" : ""
       }`}
     />
@@ -217,8 +219,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
       mm.add("(max-width: 1023.98px)", () => {
         const mobileDogs = gsap.utils.toArray<HTMLElement>("[data-kuma-mobile]", section);
         mobileDogs.forEach((dog) => {
-          // On mobile every pose sits above its text, aligned left, so all slide in from the left.
-          const side = -1;
+          const side = dog.dataset.kumaSide === "left" ? -1 : 1;
           gsap.set(dog, { xPercent: side * 120, rotate: side * 12, autoAlpha: 0 });
           const scene = dog.closest("[data-escena]");
           if (!scene) return;
@@ -370,14 +371,18 @@ export function HowIWork({ copy }: HowIWorkProps) {
             <li
               key={step.title}
               data-escena="true"
-              className={`relative flex min-h-[100svh] flex-col justify-center px-5 py-16 lg:flex-row lg:items-center lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
-                dogLeft ? "lg:justify-end" : "lg:justify-start"
+              className={`relative grid min-h-[100svh] items-center gap-x-3 px-5 py-16 lg:flex lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
+                dogLeft
+                  ? "grid-cols-[minmax(0,38%)_minmax(0,1fr)] lg:justify-end"
+                  : "grid-cols-[minmax(0,1fr)_minmax(0,38%)] lg:justify-start"
               }`}
             >
               <div
                 data-kuma-mobile="true"
                 data-kuma-side={step.kumaSide}
-                className="pointer-events-none relative z-[1] mb-8 w-[min(56vw,240px)] opacity-0 lg:hidden"
+                className={`pointer-events-none relative z-[1] opacity-0 lg:hidden ${
+                  dogLeft ? "-ml-5" : "order-2 -mr-5"
+                }`}
                 aria-hidden
               >
                 <KumaPose src={KUMA_POSES[index] ?? KUMA_POSES[0]} />
