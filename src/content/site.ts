@@ -323,13 +323,13 @@ export const ui = {
       cta: "Say hello",
     },
     hero: {
-      title: "Soy Matías.",
-      role: "Software Engineer for 10+ years.",
-      pitch:
-        "I build production web applications with a strong frontend focus and full-stack experience across SaaS, B2B, and modern web products.",
-      cta: "Enter my universe",
-      scrollHint: "Scroll",
-      chips: ["10+ years of experience", "Frontend-focused · Full-stack experienced"],
+      title: "Matías Moreno.",
+      role: "Software Engineer",
+      pitch: "I build production web products with React, TypeScript, Next.js and Node.js.",
+      cta: "See my work",
+      scrollHint: "Scroll to enter the monitor",
+      imageAlt: "Illustration of Matías at his desk in Tigre, coding, with his dog Kuma lying beside him",
+      chips: ["Tigre, Buenos Aires", "Frontend-focused · Full-stack experienced"],
     },
     projects: {
       titleBefore: "Some of the products that are",
@@ -460,13 +460,13 @@ export const ui = {
       cta: "Hablemos",
     },
     hero: {
-      title: "Soy Matías.",
-      role: "Ingeniero de Software hace más de 10 años.",
-      pitch:
-        "Desarrollo aplicaciones web en producción con una fuerte especialización frontend y experiencia full-stack en productos SaaS, B2B y aplicaciones web modernas.",
-      cta: "Entrá a mi universo",
-      scrollHint: "Scroll",
-      chips: ["Más de 10 años de experiencia", "Foco frontend · Experiencia full-stack"],
+      title: "Matías Moreno.",
+      role: "Ingeniero de Software",
+      pitch: "Construyo productos web en producción con React, TypeScript, Next.js y Node.js.",
+      cta: "Ver trabajos",
+      scrollHint: "Deslizá para entrar al monitor",
+      imageAlt: "Ilustración de Matías programando en su escritorio en Tigre, con su perra Kuma echada al lado",
+      chips: ["Tigre, Buenos Aires", "Foco frontend · Experiencia full-stack"],
     },
     projects: {
       titleBefore: "Algunos de los productos que",
