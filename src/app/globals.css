@@ -1,25 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #182232;
-  --section: #1f2d42;
-  --surface: #263751;
-  --blue: #304565;
-  --border: #3d5170;
-  --border-strong: #62748f;
-  --text: #f1eacd;
-  --text-2: #cad2de;
-  --text-3: #9eadc2;
-  --text-4: #62748f;
-  --accent: #f1eacd;
-  --accent-hover: #fbf6e4;
-  --on-accent: #481719;
-  --accent-ink: #9eadc2;
-  --wine: #481719;
-  --wine-soft: #7a272a;
+  /* Atardecer en el Delta */
+  --bg: #10262a;
+  --section: #16343a;
+  --surface: #1b3d44;
+  --blue: #22474e;
+  --border: #2a4a50;
+  --border-strong: #4a6e72;
+  --text: #f4ecdd;
+  --text-2: #d6ddd6;
+  --text-3: #9fb4ae;
+  --text-4: #6e8a86;
+  --accent: #f58a55;
+  --accent-hover: #f8a077;
+  --on-accent: #1b1410;
+  --accent-ink: #7fd1b9;
+  --wine: #0b1d20;
+  --wine-soft: #2a4a50;
+  --hero-bg: #213b30;
   --background: var(--bg);
   --foreground: var(--text);
-  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
 }
 
 @theme inline {
@@ -42,10 +44,12 @@
   --color-accent-ink: var(--accent-ink);
   --color-wine: var(--wine);
   --color-wine-soft: var(--wine-soft);
+  --color-hero-bg: var(--hero-bg);
 
   /* Typography */
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   /* Radii */
   --radius-sm: 0.5rem;
@@ -74,7 +78,7 @@ body {
   min-height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
