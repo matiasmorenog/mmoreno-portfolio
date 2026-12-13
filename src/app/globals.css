@@ -24,6 +24,32 @@
   --font-display: var(--font-fraunces), Georgia, serif;
 }
 
+/* Terminal cálida: near-black, warm paper text, amber accent, teal ink.
+   Switch back to the Delta palette by removing data-theme from <body>. */
+[data-theme="terminal"] {
+  --bg: #121417;
+  --section: #16191d;
+  --surface: #1d2126;
+  --blue: #23282e;
+  --border: #2a2f36;
+  --border-strong: #464d56;
+  --text: #edebe6;
+  --text-2: #cbc8c1;
+  --text-3: #9c998f;
+  --text-4: #6f6c66;
+  --accent: #ffb547;
+  --accent-hover: #ffc773;
+  --on-accent: #1a1206;
+  --accent-ink: #3dd6c1;
+  --wine: #0c0d0f;
+  --wine-soft: #3a2f1c;
+  --hero-bg: #121417;
+  --font-fraunces: var(--font-space-grotesk);
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --background: var(--bg);
+  --foreground: var(--text);
+}
+
 @theme inline {
   /* Surfaces / ink — restyle later via CSS variables only */
   --color-background: var(--background);
