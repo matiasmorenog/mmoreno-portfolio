@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale, UiCopy } from "@/content/site";
 import { alternateLocale, localeHref } from "@/lib/i18n";
 
@@ -24,12 +24,42 @@ export function Header({ locale, copy }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const other = alternateLocale(locale);
 
+  const [active, setActive] = useState(-1);
+  const barRef = useRef<HTMLDivElement | null>(null);
+
+  // Scroll state, reading progress bar and which section is on screen.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (barRef.current) {
+        barRef.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+      }
+      const line = window.innerHeight * 0.4;
+      let current = -1;
+      links.forEach((link, i) => {
+        const el = document.querySelector(link.hash);
+        if (el && el.getBoundingClientRect().top <= line) current = i;
+      });
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
+
+  const pad = (n: number) => String(n).padStart(2, "0");
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -46,6 +76,16 @@ export function Header({ locale, copy }: HeaderProps) {
           : "border-transparent bg-transparent lg:border-[var(--border)] lg:bg-[var(--bg)]/90 lg:backdrop-blur-[14px]"
       }`}
     >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-[2px] bg-transparent"
+      >
+        <div
+          ref={barRef}
+          className="h-full origin-left bg-[var(--accent)]"
+          style={{ transform: "scaleX(0)" }}
+        />
+      </div>
       <nav
         className="relative z-[2] mx-auto flex max-w-[1280px] items-center justify-between px-5 py-3 lg:px-[4vw] xl:px-0"
         aria-label="Principal"
@@ -56,6 +96,20 @@ export function Header({ locale, copy }: HeaderProps) {
         >
           Matías Moreno
         </Link>
+        <span
+          aria-hidden
+          className={`section-counter mr-auto ml-3 flex items-baseline gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-3)] transition-opacity duration-300 lg:ml-5 ${
+            active >= 0 ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <span key={active} className="counter-tick text-[var(--accent-ink)]">
+            {pad(Math.max(active, 0) + 1)}
+          </span>
+          <span>/ {pad(links.length)}</span>
+          <span className="hidden text-[var(--text-2)] xl:inline">
+            · {active >= 0 ? copy.nav[links[active].key] : ""}
+          </span>
+        </span>
 
         <div className="hidden items-center gap-6 md:flex">
           {links.map((link) => (

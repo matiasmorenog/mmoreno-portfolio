@@ -39,81 +39,24 @@ export function Projects({ locale, copy }: ProjectsProps) {
         gsap.set(section, { clearProps: "autoAlpha" });
       });
 
-      mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px)", () => {
-        // CSS sticky stage + x scrub (no ST pin). Horizontal runway after hero crossfade.
-        // Start: first card centered. End: last card fully in view (prefer centered).
-        const cards = gsap.utils.toArray<HTMLElement>("[data-card]", track);
-
-        const getRange = () => {
-          const first = cards[0];
-          const last = cards[cards.length - 1];
-          if (!first || !last) return { start: 0, end: 0 };
-
-          const xNow = Number(gsap.getProperty(track, "x")) || 0;
-          const fr = first.getBoundingClientRect();
-          const lr = last.getBoundingClientRect();
-          const vw = window.innerWidth;
-          const edge = Math.round(Math.min(64, Math.max(32, vw * 0.04)));
-
-          const start = Math.round((vw - fr.width) / 2 - (fr.left - xNow));
-          const endCentered = Math.round((vw - lr.width) / 2 - (lr.left - xNow));
-          const endFlush = Math.round(vw - edge - (lr.right - xNow));
-          // More negative = further left; guarantees last card fully visible.
-          const end = Math.min(endCentered, endFlush);
-
-          return { start, end };
-        };
-
-        const getTravel = () => {
-          const { start, end } = getRange();
-          return Math.max(0, start - end);
-        };
-
-        const syncHeight = () => {
-          section.style.height = `${window.innerHeight + getTravel()}px`;
-        };
-        syncHeight();
-
-        gsap.fromTo(
-          track,
-          { x: () => getRange().start },
-          {
-            x: () => getRange().end,
-            ease: "none",
-            scrollTrigger: {
-              trigger: section,
-              start: "top top",
-              end: "bottom bottom",
-              scrub: 0.3,
-              invalidateOnRefresh: true,
-              onRefreshInit: syncHeight,
-            },
-          },
-        );
-
-        const onResize = () => {
-          syncHeight();
-          ScrollTrigger.refresh();
-        };
-        window.addEventListener("resize", onResize);
-        return () => window.removeEventListener("resize", onResize);
-      });
-
-      mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023.98px)", () => {
+      // Stacked cards: each card sticks a little lower than the previous one and
+      // covers it; the one underneath shrinks and dims as the next arrives.
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
         const cards = gsap.utils.toArray<HTMLElement>(track.querySelectorAll("[data-card]"));
         cards.forEach((card, index) => {
           if (index === cards.length - 1) return;
           gsap.fromTo(
             card,
-            { scale: 1 },
+            { scale: 1, filter: "brightness(1)" },
             {
-              scale: 0.93,
+              scale: 0.92,
+              filter: "brightness(0.55)",
               transformOrigin: "top center",
               ease: "none",
               scrollTrigger: {
                 trigger: cards[index + 1],
                 start: "top bottom",
-                end: "top 20%",
+                end: "top 25%",
                 scrub: true,
               },
             },
@@ -135,7 +78,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
     >
       <div
         ref={stageRef}
-        className="pb-16 pt-24 lg:flex lg:flex-col lg:justify-start lg:gap-0 lg:py-0 lg:pt-[88px] motion-safe:lg:sticky motion-safe:lg:top-0 motion-safe:lg:h-svh motion-reduce:lg:py-28"
+        className="pb-[18vh] pt-24 lg:pt-28 motion-reduce:pb-16 motion-reduce:lg:py-28"
       >
         <header className="px-5 lg:px-[max(4vw,calc((100vw-1280px)/2))]">
           <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
@@ -155,7 +98,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
 
         <div
           ref={trackRef}
-          className="mt-8 flex flex-col gap-6 px-5 pb-2 motion-reduce:lg:mt-10 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2 motion-safe:lg:mt-6 motion-safe:lg:w-max motion-safe:lg:flex-row motion-safe:lg:gap-8 motion-safe:lg:px-0 motion-safe:lg:will-change-transform"
+          className="mx-auto mt-8 flex max-w-[1040px] flex-col gap-[12vh] px-5 lg:mt-12 lg:px-[4vw] xl:px-0 motion-reduce:gap-6 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2"
         >
           {projects.map((project, index) => {
             const localized = project[locale];
@@ -187,7 +130,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 onPointerLeave={() =>
                   setPausedCardId((current) => (current === project.id ? null : current))
                 }
-                className="project-card trabajo-apilado flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] lg:w-[min(56vw,720px)] lg:max-h-[calc(100svh-140px)]"
+                className="project-card trabajo-apilado flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] motion-safe:sticky motion-safe:top-[calc(84px+var(--i)*16px)] lg:max-h-[calc(100svh-150px)] motion-safe:lg:top-[calc(104px+var(--i)*20px)]"
               >
                 <ProjectPreviewCarousel
                   title={project.title}
@@ -202,6 +145,9 @@ export function Projects({ locale, copy }: ProjectsProps) {
 
                 <div className="relative z-[1] flex flex-1 flex-col px-4 pb-4 pt-3 lg:px-5 lg:pb-5">
                   <div className="flex flex-wrap items-center gap-2.5">
+                    <span aria-hidden className="font-mono text-[12px] tracking-[0.1em] text-[var(--accent-ink)]">
+                      {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+                    </span>
                     <h3 className="font-display text-[clamp(17px,1.7vw,22px)] font-semibold leading-tight tracking-[-0.02em] text-[var(--text)]">
                       {project.title}
                     </h3>

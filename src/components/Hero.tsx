@@ -218,6 +218,13 @@ export function Hero({ copy }: HeroProps) {
           ref={contentRef}
           className="relative z-[2] flex h-full flex-col justify-start px-5 pt-24 lg:max-w-[34rem] lg:justify-start lg:pl-[4.5vw] lg:pr-0 lg:pt-[19svh]"
         >
+          <span
+            aria-hidden
+            className="hero-outline pointer-events-none absolute left-2 top-[4.5rem] -z-10 select-none whitespace-nowrap font-display text-[clamp(96px,26vw,340px)] lg:text-[min(21vw,300px)] font-extrabold uppercase leading-none tracking-[-0.05em] lg:left-[2vw] lg:top-[11svh]"
+            style={typeDelay(150)}
+          >
+            {titleWords[0]}
+          </span>
           <p
             aria-hidden
             className="mb-4 font-mono text-[13px] tracking-[0.06em] text-[var(--accent-ink)]"

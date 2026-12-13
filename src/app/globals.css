@@ -616,3 +616,64 @@ body {
     animation: none !important;
   }
 }
+
+/* ---- Header section counter ---- */
+.counter-tick {
+  display: inline-block;
+  animation: 0.4s cubic-bezier(0.22, 1, 0.36, 1) both counterTick;
+}
+
+@keyframes counterTick {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(70%);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+/* ---- Hero giant outline name ---- */
+.hero-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--accent-ink) 45%, transparent);
+  opacity: 0;
+}
+
+.hero-go .hero-outline {
+  animation: 1.4s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) forwards heroOutline;
+}
+
+@keyframes heroOutline {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .counter-tick {
+    animation: none;
+  }
+  .hero-outline {
+    opacity: 1;
+    animation: none !important;
+  }
+}
+
+/* Stacked project cards are scaled by scroll; skip the transform transition
+   so the shrink follows the finger without lag. */
+@media (prefers-reduced-motion: no-preference) {
+  .project-card[data-card] {
+    transition-property: border-color, box-shadow, background-color, backdrop-filter;
+  }
+}
