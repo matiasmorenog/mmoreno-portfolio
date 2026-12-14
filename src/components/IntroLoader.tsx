@@ -8,6 +8,10 @@ type Phase = "loading" | "ready" | "leaving" | "gone";
 
 const LOAD_MS = 2200;
 
+// The page uses smooth scrolling, so a plain scrollTo would animate the jump
+// back to the hero. "instant" overrides that.
+const toTop = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+
 export function IntroLoader({ copy }: { copy: UiCopy }) {
   const [phase, setPhase] = useState<Phase>("loading");
   const [pct, setPct] = useState(0);
@@ -30,7 +34,7 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
     }
     // Always start at the hero: stop the browser from restoring the old scroll.
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    window.scrollTo(0, 0);
+    toTop();
     if (reduce.current) {
       raf = requestAnimationFrame(() => {
         setPct(100);
@@ -51,21 +55,36 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
     return () => cancelAnimationFrame(rafRef.current);
   }, []);
 
-  // Lock scroll while the intro is up.
+  // Lock scroll while the intro is up. overflow: hidden alone doesn't stop a
+  // finger on iOS from moving the page behind the curtain, so wheel and touch
+  // moves are blocked too, and the page is put back at the hero, without any
+  // animation, before the lock comes off.
+  const locked = phase !== "gone";
   useEffect(() => {
-    if (phase === "gone") {
-      document.documentElement.style.overflow = "";
+    const root = document.documentElement;
+    if (!locked) {
+      toTop();
+      root.style.overflow = "";
+      document.body.style.overflow = "";
       return;
     }
-    document.documentElement.style.overflow = "hidden";
-  }, [phase]);
+    root.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    const block = (e: Event) => e.preventDefault();
+    window.addEventListener("wheel", block, { passive: false });
+    window.addEventListener("touchmove", block, { passive: false });
+    return () => {
+      window.removeEventListener("wheel", block);
+      window.removeEventListener("touchmove", block);
+    };
+  }, [locked]);
 
   // Enter when the count is done, or skip it any time while it runs.
   const enter = () => {
     if (phase !== "ready" && phase !== "loading") return;
     cancelAnimationFrame(rafRef.current);
     if (phase === "loading") setPct(100);
-    window.scrollTo(0, 0);
+    toTop();
     setPhase("leaving");
     markIntroDone();
     window.setTimeout(() => setPhase("gone"), reduce.current ? 250 : 900);
@@ -78,6 +97,8 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
       if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
         e.preventDefault();
         enter();
+      } else if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "End", "Home"].includes(e.key)) {
+        e.preventDefault();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -92,7 +113,7 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
 
   return (
     <div
-      className={`intro-loader fixed inset-0 z-[100] flex flex-col bg-[var(--hero-bg)] text-[var(--text)] ${
+      className={`intro-loader fixed inset-0 z-[100] flex touch-none overscroll-none flex-col bg-[var(--hero-bg)] text-[var(--text)] ${
         phase === "leaving" ? "intro-leaving" : ""
       }`}
       aria-live="polite"
