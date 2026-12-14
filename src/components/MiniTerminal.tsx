@@ -128,12 +128,14 @@ function scrollTiltTerminals(root: HTMLElement): () => void {
     const glares = term.querySelectorAll<HTMLElement>("[data-glare]");
     const win = term.querySelector<HTMLElement>("[data-window]");
     const side = index % 2 === 0 ? 1 : -1;
-    gsap.set(term, { transformPerspective: 700, transformOrigin: "50% 50%" });
+    // A gentle lean: on a phone the window spans the whole width, so anything
+    // stronger pushes its edge out of the screen.
+    gsap.set(term, { transformPerspective: 1400, transformOrigin: "50% 50%" });
 
     // Two waves with different lengths, so the sway never looks mechanical.
     const pose = { x: 0, y: 0 };
     const paint = () => {
-      gsap.set(term, { rotationX: pose.x * 7, rotationY: pose.y * 11 });
+      gsap.set(term, { rotationX: pose.x * 2, rotationY: pose.y * 3 });
       if (win) {
         win.style.setProperty("--gx", `${50 + pose.y * 45}%`);
         win.style.setProperty("--gy", `${50 - pose.x * 45}%`);
