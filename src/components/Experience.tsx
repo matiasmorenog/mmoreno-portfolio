@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { scramble } from "@/lib/scramble";
+import { resetScramble, typeWords } from "@/lib/scramble";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experience, type Locale, type UiCopy } from "@/content/site";
 
@@ -28,26 +28,19 @@ export function Experience({ locale, copy }: ExperienceProps) {
         const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
         scenes.forEach((scene) => {
           const words = scene.querySelectorAll<HTMLElement>("[data-palabra]");
-          const decode = () =>
-            words.forEach((w, i) => scramble(w, { duration: 600, delay: i * 80 }));
-          gsap.fromTo(
-            words,
-            { clipPath: "polygon(0 0, 0 0, -20% 100%, -20% 100%)", filter: "blur(10px)", opacity: 0.4 },
-            {
-              clipPath: "polygon(0 0, 120% 0, 100% 100%, -20% 100%)",
-              filter: "blur(0px)",
-              opacity: 1,
-              stagger: 0.08,
-              duration: 0.75,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: scene,
-                start: "top 78%",
-                toggleActions: "play none none reverse",
-                onEnter: decode,
-              },
+          gsap.set(words, { opacity: 0 });
+          ScrollTrigger.create({
+            trigger: scene,
+            start: "top 78%",
+            onEnter: () => {
+              gsap.set(words, { opacity: 1 });
+              typeWords(words, { msPerChar: 45 });
             },
-          );
+            onLeaveBack: () => {
+              words.forEach((w) => resetScramble(w));
+              gsap.set(words, { opacity: 0 });
+            },
+          });
         });
       });
 

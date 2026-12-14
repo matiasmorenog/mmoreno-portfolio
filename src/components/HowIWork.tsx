@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
-import { scramble } from "@/lib/scramble";
+import { scramble, typeWords } from "@/lib/scramble";
 import { animateTerminals, DoneTerminal, StepTerminal } from "@/components/MiniTerminal";
 
 // One pose per step, each holding something from that step:
@@ -284,11 +284,10 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           const label = block.querySelector("[data-etiqueta]");
           const words = block.querySelectorAll("[data-palabra]");
           const body = block.querySelector("[data-bajada]");
+          const wordEls = Array.from(words).filter((w): w is HTMLElement => w instanceof HTMLElement);
           const decode = () => {
-            if (label instanceof HTMLElement) scramble(label, { duration: 520 });
-            words.forEach((w, i) => {
-              if (w instanceof HTMLElement) scramble(w, { duration: 620, delay: 120 + i * 90 });
-            });
+            if (label instanceof HTMLElement) scramble(label, { duration: 520, caret: false });
+            typeWords(wordEls, { msPerChar: 45, delay: 300 });
           };
           const tl = gsap.timeline({
             scrollTrigger: {
@@ -300,34 +299,13 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
               onEnterBack: decode,
             },
           });
-          // Scan-line reveal: a slanted mask wipes the title in while it sharpens.
-          if (label) {
-            tl.from(
-              label,
-              { clipPath: "inset(0 100% 0 0)", opacity: 0, duration: 0.45, ease: "steps(8)" },
-              0,
-            );
-          }
-          if (words.length) {
-            tl.fromTo(
-              words,
-              { clipPath: "polygon(0 0, 0 0, -20% 100%, -20% 100%)", filter: "blur(10px)", opacity: 0.4 },
-              {
-                clipPath: "polygon(0 0, 120% 0, 100% 100%, -20% 100%)",
-                filter: "blur(0px)",
-                opacity: 1,
-                duration: 0.75,
-                stagger: 0.09,
-                ease: "power3.out",
-              },
-              0.1,
-            );
-          }
+          // The pill label and the title type themselves (see decode above).
+          if (label) tl.from(label, { opacity: 0, duration: 0.2 }, 0);
           if (body) {
             tl.from(
               body,
               { opacity: 0, filter: "blur(8px)", y: 12, duration: 0.6, ease: "power2.out" },
-              "-=0.35",
+              0.5,
             );
           }
         });
