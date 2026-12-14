@@ -194,7 +194,7 @@ export function Hero({ copy }: HeroProps) {
       >
         <div
           ref={mediaRef}
-          className="hero-escena absolute bottom-0 right-0 w-full max-lg:aspect-[950/720] lg:aspect-[16/9] lg:w-[93vw] [mask-image:linear-gradient(to_bottom,transparent,#000_70px)]"
+          className="hero-escena absolute bottom-0 right-0 w-full max-lg:bottom-[calc(100lvh-100svh+40px)] max-lg:aspect-[950/720] lg:aspect-[16/9] lg:w-[93vw] [mask-image:linear-gradient(to_bottom,transparent,#000_70px)]"
         >
           <picture>
             <source media="(min-width: 1024px)" srcSet="/hero/escena-r20261212.webp" />
