@@ -296,6 +296,13 @@ export function Hero({ copy }: HeroProps) {
             >
               {copy.hero.cta} ↓
             </a>
+            <a
+              href={copy.cv.href}
+              download
+              className="inline-flex min-h-[48px] items-center rounded-[11px] px-3 font-mono text-[13px] uppercase tracking-[0.1em] text-[var(--accent-ink)] underline-offset-4 outline-none transition-colors duration-200 hover:underline focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+            >
+              {copy.cv.label}
+            </a>
           </div>
         </div>
 

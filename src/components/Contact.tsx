@@ -71,6 +71,14 @@ export function Contact({ copy }: ContactProps) {
           >
             {copy.contact.github}
           </a>
+          <a
+            href={copy.cv.href}
+            download
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+          >
+            <span aria-hidden>↓</span>
+            {copy.cv.label}
+          </a>
         </div>
       </div>
     </section>

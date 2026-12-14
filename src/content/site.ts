@@ -207,7 +207,7 @@ export const experience = [
       periodDisplay: "Jun 2026 – Present",
       highlights: [
         "Rocha (freelance B2B platform) and Nexus (personal multi-tenant SaaS e-commerce) — see Projects for detail.",
-        "Also: Coach app (Expo, on-device pose training), this portfolio, and Moreno Hub (job-application automation/tracking).",
+        "Also: Coach app (Expo, on-device pose training) and this portfolio.",
       ],
     },
     es: {
@@ -216,7 +216,7 @@ export const experience = [
       periodDisplay: "Jun 2026 – Actualidad",
       highlights: [
         "Rocha (freelance B2B) y Nexus (SaaS e-commerce multi-tenant personal) — detalle en Proyectos.",
-        "También: Coach app (Expo, pose on-device), este portfolio y Moreno Hub (automatizar/trackear postulaciones).",
+        "También: Coach app (Expo, pose on-device) y este portfolio.",
       ],
     },
   },
@@ -447,6 +447,10 @@ export const ui = {
       linkedin: "LinkedIn",
       github: "GitHub",
     },
+    cv: {
+      label: "Download CV",
+      href: "/cv/Matias_Moreno_CV_ATS_EN.pdf",
+    },
     footer: {
       note: "Rewrite in progress — production still serves v1 until cutover.",
       sections: "Sections",
@@ -589,6 +593,10 @@ export const ui = {
       whatsapp: "WhatsApp",
       linkedin: "LinkedIn",
       github: "GitHub",
+    },
+    cv: {
+      label: "Descargar CV",
+      href: "/cv/Matias_Moreno_CV_ATS_ES.pdf",
     },
     footer: {
       note: "Rewrite en curso — producción sigue en v1 hasta el cutover.",
