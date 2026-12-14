@@ -205,6 +205,7 @@ export const experience = [
       role: "Independent Software Engineer",
       company: "Freelance & personal projects",
       periodDisplay: "Jun 2026 – Present",
+      durationDisplay: "ongoing",
       highlights: [
         "Rocha (freelance B2B platform) and Nexus (personal multi-tenant SaaS e-commerce) — see Projects for detail.",
         "Also: Coach app (Expo, on-device pose training) and this portfolio.",
@@ -214,6 +215,7 @@ export const experience = [
       role: "Desarrollador de Software Independiente",
       company: "Freelance y proyectos propios",
       periodDisplay: "Jun 2026 – Actualidad",
+      durationDisplay: "en curso",
       highlights: [
         "Rocha (freelance B2B) y Nexus (SaaS e-commerce multi-tenant personal) — detalle en Proyectos.",
         "También: Coach app (Expo, pose on-device) y este portfolio.",
@@ -227,6 +229,7 @@ export const experience = [
       role: "Frontend Developer",
       company: "INE",
       periodDisplay: "Mar 2022 – Jul 2025",
+      durationDisplay: "3 yrs 5 mos",
       highlights: [
         "Built production React, Vue.js, and TypeScript apps for an online learning platform serving 150,000+ users.",
         "Delivered about a year of B2B frontend work — responsive UIs and REST API integrations.",
@@ -237,6 +240,7 @@ export const experience = [
       role: "Desarrollador Frontend",
       company: "INE",
       periodDisplay: "Mar 2022 – Jul 2025",
+      durationDisplay: "3 años y 5 meses",
       highlights: [
         "Desarrollé apps en producción con React, Vue.js y TypeScript para una plataforma de formación online con más de 150.000 usuarios.",
         "Aporté cerca de un año de frontend B2B — interfaces responsive e integración con APIs REST.",
@@ -251,6 +255,7 @@ export const experience = [
       role: "Software Developer",
       company: "Santander",
       periodDisplay: "Dec 2021 – Feb 2022",
+      durationDisplay: "3 months",
       highlights: [
         "Supported SQL stored-procedure maintenance while completing technical onboarding and training in Santander's development environment.",
       ],
@@ -259,6 +264,7 @@ export const experience = [
       role: "Desarrollador de Software",
       company: "Santander",
       periodDisplay: "Dic 2021 – Feb 2022",
+      durationDisplay: "3 meses",
       highlights: [
         "Tareas de mantenimiento sobre stored procedures SQL mientras completaba el onboarding técnico y las capacitaciones en el entorno de desarrollo de Santander.",
       ],
@@ -271,6 +277,7 @@ export const experience = [
       role: "Software Developer",
       company: "Genetrics",
       periodDisplay: "Jul 2021 – Sep 2021",
+      durationDisplay: "3 months",
       highlights: [
         "React and Material UI healthcare apps from scratch, including patient registration with Argentine DNI/barcode scanning and a Hospital Austral COVID-19 reporting frontend.",
       ],
@@ -279,6 +286,7 @@ export const experience = [
       role: "Desarrollador de Software",
       company: "Genetrics",
       periodDisplay: "Jul 2021 – Sep 2021",
+      durationDisplay: "3 meses",
       highlights: [
         "Aplicaciones de salud con React y Material UI desde cero, incluyendo registro de pacientes con DNI/código de barras y el frontend de reporte COVID-19 de Hospital Austral.",
       ],
@@ -291,6 +299,7 @@ export const experience = [
       role: "Full-Stack Developer",
       company: "Envone",
       periodDisplay: "Jul 2015 – Jun 2021",
+      durationDisplay: "6 years",
       highlights: [
         "Spent six years building and maintaining a multi-module B2B industrial machinery platform across Vue.js, Node.js, Express, Sequelize, MySQL, and later PostgreSQL.",
         "Co-designed a role- and record-based permissions system controlling read, edit, and sharing between users.",
@@ -301,6 +310,7 @@ export const experience = [
       role: "Desarrollador Full-Stack",
       company: "Envone",
       periodDisplay: "Jul 2015 – Jun 2021",
+      durationDisplay: "6 años",
       highlights: [
         "Seis años construyendo y manteniendo una plataforma B2B multi-módulo de maquinaria industrial con Vue.js, Node.js, Express, Sequelize, MySQL y luego PostgreSQL.",
         "Co-diseñé un sistema de permisos por roles y registros (lectura, edición y compartición entre usuarios).",

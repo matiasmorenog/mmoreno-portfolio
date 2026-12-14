@@ -51,6 +51,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
         section.querySelectorAll<HTMLElement>("[data-ring]").forEach((ring) => {
           ring.dataset.on = "true";
           ring.dataset.done = "true";
+          if (ring.parentElement) ring.parentElement.dataset.reached = "true";
         });
       });
 
@@ -74,8 +75,14 @@ export function Experience({ locale, copy }: ExperienceProps) {
             const lead = 90;
             const p = gsap.utils.clamp(0, 1, (tip - (r.top - lead)) / (r.height + lead));
             arc.style.strokeDashoffset = String(1 - p);
-            if (p > 0) ring.dataset.on = "true";
-            else delete ring.dataset.on;
+            const job = ring.parentElement;
+            if (p > 0) {
+              ring.dataset.on = "true";
+              if (job) job.dataset.reached = "true";
+            } else {
+              delete ring.dataset.on;
+              if (job) delete job.dataset.reached;
+            }
             if (p >= 1) ring.dataset.done = "true";
             else delete ring.dataset.done;
           });
@@ -182,7 +189,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
       </div>
 
       <div className="mt-10 px-5 pb-16 lg:px-[max(4vw,calc((100vw-1280px)/2))]">
-      <ol data-timeline="true" className="relative space-y-5 pl-8 sm:pl-14">
+      <ol data-timeline="true" className="relative space-y-5 pl-8 sm:pl-14 lg:pl-[200px]">
         {/* The timeline: a thin rail beside the jobs that fills as you scroll. */}
         <span
           aria-hidden
@@ -202,14 +209,14 @@ export function Experience({ locale, copy }: ExperienceProps) {
               key={job.id}
               data-escena="true"
               style={{ ["--i" as string]: index }}
-              className="trabajo-apilado relative"
+              className="trabajo-apilado group/job relative"
             >
               {/* Its ring on the timeline, level with the job's first line: it fills while you
                   read this job and ends in a tick. */}
               <span
                 aria-hidden
                 data-ring="true"
-                className="group/ring pointer-events-none absolute -left-[36px] top-[50px] z-[1] block h-7 w-7 rounded-full bg-[var(--wine)] sm:-left-[52px] sm:top-[54px] sm:h-8 sm:w-8"
+                className="group/ring pointer-events-none absolute -left-[36px] top-[50px] z-[1] block h-7 w-7 rounded-full bg-[var(--wine)] sm:-left-[52px] sm:top-[54px] sm:h-8 sm:w-8 lg:-left-[196px]"
               >
                 <svg viewBox="0 0 32 32" className="h-full w-full -rotate-90 overflow-visible">
                   <circle cx="16" cy="16" r="12" fill="none" strokeWidth="3" style={{ stroke: "var(--border-strong)" }} />
@@ -241,13 +248,27 @@ export function Experience({ locale, copy }: ExperienceProps) {
                   />
                 </svg>
               </span>
-              <div data-term>
+              {/* On wide screens the dates live on the timeline, beside the ring: the
+                  start year, how long it lasted and the full period. */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -left-[150px] top-[46px] hidden w-[132px] lg:block"
+              >
+                <p className="font-display text-[44px] font-extrabold leading-none tracking-[-0.03em] text-[var(--text-4)] transition-colors duration-500 group-data-[reached=true]/job:text-[var(--text)]">
+                  {localized.periodDisplay.match(/\d{4}/)?.[0]}
+                </p>
+                <p className="mt-2 font-mono text-[13px] text-[var(--accent-ink)]">{localized.durationDisplay}</p>
+                <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-3)]">
+                  {localized.periodDisplay}
+                </p>
+              </div>
+              <div data-term className="lg:max-w-[920px]">
                 <TerminalWindow title={`${copy.experience.folder}/${job.id}`}>
                   <div className="flex flex-wrap items-baseline justify-between gap-3 font-mono text-[12px] sm:text-[13px]">
                     <span className="text-[var(--accent-ink)]">
                       {String(index + 1).padStart(2, "0")} / {String(experience.length).padStart(2, "0")}
                     </span>
-                    <span data-etiqueta="true" className="uppercase tracking-[0.12em] text-[var(--text-3)]">
+                    <span data-etiqueta="true" className="uppercase tracking-[0.12em] text-[var(--text-3)] lg:hidden">
                       {localized.periodDisplay}
                     </span>
                   </div>
