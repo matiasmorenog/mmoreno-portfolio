@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 
 type ProcessCopy = UiCopy["process"];
@@ -248,8 +249,83 @@ export function animateTerminals(root: HTMLElement): () => void {
     gsap.set(ticks, { opacity: 0 });
     if (finalCaret) gsap.set(finalCaret, { opacity: 0 });
 
+    // The window opens once its top is well inside the screen. Each line then
+    // types only when it is on screen and the line before it has finished, so
+    // nothing gets typed out of sight on a tall terminal or a phone.
+    const lineTls = typers.map(({ el, html, hasMark, full, speed, shown, caret, rest }) => {
+      const lt = gsap.timeline({ paused: true });
+      const counter = { n: 0 };
+      const tick = shown.parentElement?.previousElementSibling;
+      if (tick instanceof HTMLElement && tick.hasAttribute("data-tick")) {
+        lt.to(tick, { opacity: 1, duration: 0.15 });
+      }
+      lt.set(caret, { visibility: "visible" }).to(counter, {
+        n: full.length,
+        duration: Math.min(1.6, Math.max(0.3, full.length * speed)),
+        ease: "none",
+        onUpdate() {
+          const i = Math.round(counter.n);
+          shown.textContent = full.slice(0, i);
+          rest.textContent = full.slice(i);
+        },
+      });
+      lt.set(caret, { visibility: "hidden" }, "+=0.08");
+      if (hasMark) {
+        // The highlighter sweeps across the marked words, left to right.
+        lt.call(() => {
+          el.innerHTML = html;
+          el.querySelectorAll<HTMLElement>(".resaltado").forEach((mark) => {
+            gsap.fromTo(
+              mark,
+              { backgroundSize: "0% 100%" },
+              { backgroundSize: "100% 100%", duration: 0.6, ease: "power2.out" },
+            );
+          });
+        });
+      }
+      return lt;
+    });
+
+    const seen = typers.map(() => false);
+    let introDone = false;
+    let busy = false;
+    let next = 0;
+    const playNext = () => {
+      if (!introDone || busy) return;
+      if (next >= lineTls.length) {
+        if (finalCaret) gsap.to(finalCaret, { opacity: 1, duration: 0.2 });
+        next += 1; // only once
+        return;
+      }
+      if (!seen[next]) return;
+      busy = true;
+      const lt = lineTls[next];
+      lt.eventCallback("onComplete", () => {
+        busy = false;
+        next += 1;
+        playNext();
+      });
+      lt.play();
+    };
+
+    typers.forEach(({ el }, i) => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: "bottom 92%",
+        once: true,
+        onEnter: () => {
+          seen[i] = true;
+          playNext();
+        },
+      });
+    });
+
     const tl = gsap.timeline({
-      scrollTrigger: { trigger: term, start: "top 80%", once: true },
+      scrollTrigger: { trigger: term, start: "top 70%", once: true },
+      onComplete: () => {
+        introDone = true;
+        playNext();
+      },
     });
 
     // The window pops in, the dots light up, then the body unrolls.
@@ -263,40 +339,6 @@ export function animateTerminals(root: HTMLElement): () => void {
       .to(dots, { scale: 1, duration: 0.25, stagger: 0.06, ease: "back.out(3)" }, "-=0.2")
       .to(wtitle, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, "<")
       .to(body, { clipPath: "inset(0 0 0% 0)", duration: 0.45, ease: "power2.inOut" }, "-=0.1");
-
-    typers.forEach(({ el, html, hasMark, full, speed, shown, caret, rest }) => {
-      const counter = { n: 0 };
-      const tick = shown.parentElement?.previousElementSibling;
-      if (tick instanceof HTMLElement && tick.hasAttribute("data-tick")) {
-        tl.to(tick, { opacity: 1, duration: 0.15 });
-      }
-      tl.set(caret, { visibility: "visible" }).to(counter, {
-        n: full.length,
-        duration: Math.min(1.6, Math.max(0.3, full.length * speed)),
-        ease: "none",
-        onUpdate() {
-          const i = Math.round(counter.n);
-          shown.textContent = full.slice(0, i);
-          rest.textContent = full.slice(i);
-        },
-      });
-      tl.set(caret, { visibility: "hidden" }, "+=0.08");
-      if (hasMark) {
-        // The highlighter sweeps across the marked words, left to right.
-        tl.call(() => {
-          el.innerHTML = html;
-          el.querySelectorAll<HTMLElement>(".resaltado").forEach((mark) => {
-            gsap.fromTo(
-              mark,
-              { backgroundSize: "0% 100%" },
-              { backgroundSize: "100% 100%", duration: 0.6, ease: "power2.out" },
-            );
-          });
-        });
-      }
-    });
-
-    if (finalCaret) tl.to(finalCaret, { opacity: 1, duration: 0.2 });
   });
 
   return () => {
