@@ -69,8 +69,10 @@ export function TerminalWindow({ title, children }: { title: string; children: R
  * 3D tilt on hover: each [data-term] leans toward the mouse and a soft light
  * follows it. Only with a real mouse; the caller skips it for reduced motion.
  */
-export function tiltTerminals(root: HTMLElement): () => void {
-  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return scrollTiltTerminals(root);
+export function tiltTerminals(root: HTMLElement, { scroll = true }: { scroll?: boolean } = {}): () => void {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    return scroll ? scrollTiltTerminals(root) : () => {};
+  }
   const terms = gsap.utils.toArray<HTMLElement>("[data-term]", root);
   const cleanups = terms.map((term) => {
     const glares = term.querySelectorAll<HTMLElement>("[data-glare]");

@@ -7,9 +7,24 @@ import { resetScramble, typeWords } from "@/lib/scramble";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experience, type Locale, type UiCopy } from "@/content/site";
 import { resolveTechItems } from "@/content/tech";
-import { attachTilt, canHoverTilt } from "@/lib/tilt";
+import { TerminalWindow, tiltTerminals } from "@/components/MiniTerminal";
+import { ArcadeNumber, animateArcadeNumbers } from "@/components/ArcadeNumber";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+// Reference month for jobs that are still going, so the page renders the same
+// on the server and in the browser.
+const XP_NOW = "2026-12";
+const XP_BLOCKS = 12;
+
+function monthsBetween(start: string, end: string): number {
+  const [sy, sm] = start.split("-").map(Number);
+  const [ey, em] = end.split("-").map(Number);
+  return (ey - sy) * 12 + (em - sm) + 1;
+}
+
+const jobMonths = experience.map((job) => monthsBetween(job.start, job.end ?? XP_NOW));
+const maxMonths = Math.max(...jobMonths);
 
 type ExperienceProps = {
   locale: Locale;
@@ -30,32 +45,34 @@ export function Experience({ locale, copy }: ExperienceProps) {
         const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
         scenes.forEach((scene) => {
           const words = scene.querySelectorAll<HTMLElement>("[data-palabra]");
+          const xp = scene.querySelectorAll<HTMLElement>("[data-xp-on]");
           gsap.set(words, { opacity: 0 });
+          gsap.set(xp, { autoAlpha: 0 });
           ScrollTrigger.create({
             trigger: scene,
             start: "top 78%",
             onEnter: () => {
               gsap.set(words, { opacity: 1 });
               typeWords(words, { msPerChar: 45 });
+              // The XP bar fills one block at a time, like a game meter.
+              gsap.to(xp, { autoAlpha: 1, duration: 0.01, stagger: 0.07, delay: 0.4, overwrite: true });
             },
             onLeaveBack: () => {
               words.forEach((w) => resetScramble(w));
               gsap.set(words, { opacity: 0 });
+              gsap.set(xp, { autoAlpha: 0, overwrite: true });
             },
           });
         });
+        const unnumber = animateArcadeNumbers(section);
+        return () => unnumber();
       });
 
-      const untilt: Array<() => void> = [];
-      if (canHoverTilt()) {
-        // Each job card rises a little and its border lights up where the mouse is.
-        gsap.utils.toArray<HTMLElement>("[data-escena]", section).forEach((card) => {
-          untilt.push(attachTilt(card, { maxY: 0, maxX: 0, scale: 1.01, lift: -8 }));
-        });
-      }
+      // Same tilt and lit border as the step terminals, with the mouse only.
+      const untilt = tiltTerminals(section, { scroll: false });
 
       return () => {
-        untilt.forEach((fn) => fn());
+        untilt();
         mm.revert();
       };
     },
@@ -96,74 +113,103 @@ export function Experience({ locale, copy }: ExperienceProps) {
         {experience.map((job, index) => {
           const localized = job[locale];
           const words = localized.role.split(" ");
+          const level = String(experience.length - index).padStart(2, "0");
+          const months = jobMonths[index];
+          const ongoing = job.end === null;
+          const filled = Math.max(1, Math.round((months / maxMonths) * XP_BLOCKS));
+          const years = Math.floor(months / 12);
+          const rest = months % 12;
+          const duration = [years ? `${years}${copy.experience.years}` : "", rest ? `${rest}${copy.experience.months}` : ""]
+            .filter(Boolean)
+            .join(" ");
           return (
             <li
               key={job.id}
               data-escena="true"
               style={{ ["--i" as string]: index }}
-              className="trabajo-apilado group/card rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] lg:p-8"
+              className="trabajo-apilado"
             >
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-data-[hover=true]/card:opacity-100"
-                style={{
-                  padding: "1.5px",
-                  background:
-                    "radial-gradient(260px circle at var(--gx, 50%) var(--gy, 50%), var(--accent), transparent 70%)",
-                  WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
-                  WebkitMaskComposite: "xor",
-                  maskComposite: "exclude",
-                }}
-              />
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <span
-                  data-numero="true"
-                  className="font-display text-[18px] font-semibold text-[var(--text)]"
-                >
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span
-                  data-etiqueta="true"
-                  className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--text-3)]"
-                >
-                  {localized.periodDisplay}
-                </span>
-              </div>
-              <h3 className="mt-5 font-display text-[clamp(28px,5.2vw,72px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text)]">
-                {words.map((word) => (
-                  <span
-                    key={`${job.id}-${word}`}
-                    className="mr-[0.25em] inline-block overflow-hidden pb-[0.08em] align-bottom last:mr-0"
-                  >
-                    <span data-palabra="true" className="inline-block">
-                      {word}
+              <div data-term>
+                <TerminalWindow title={`${copy.experience.folder}/${job.id}`}>
+                  <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+                    {/* Most recent job is the highest level. */}
+                    <div data-arcade-holder="true" aria-hidden className="flex items-end gap-3 leading-none">
+                      <span className="pb-[0.35em] font-[family-name:var(--font-pixel)] text-[13px] text-[var(--text-3)] sm:text-[15px]">
+                        {copy.experience.levelLabel}
+                      </span>
+                      <span className="font-[family-name:var(--font-pixel)] text-[clamp(56px,9vw,104px)] leading-[0.8]">
+                        <ArcadeNumber value={level} />
+                      </span>
+                    </div>
+                    <span
+                      data-etiqueta="true"
+                      className="font-[family-name:var(--font-pixel)] text-[12px] uppercase tracking-[0.06em] text-[var(--accent-ink)] sm:text-[14px]"
+                    >
+                      {localized.periodDisplay}
                     </span>
-                  </span>
-                ))}
-              </h3>
-              <p data-bajada="true" className="mt-3 text-[15px] font-medium text-[var(--text-2)]">
-                {localized.company}
-              </p>
-              <ul className="mt-5 space-y-3">
-                {localized.highlights.map((item) => (
-                  <li key={item} className="max-w-[70ch] text-[15px] leading-relaxed text-[var(--text-2)]">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {resolveTechItems(job.stack).map((tech) => (
-                  <span
-                    key={tech.label}
-                    className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--border)] px-2.5 py-1 text-[12px] text-[var(--text-3)]"
-                  >
-                    {"icon" in tech && tech.icon ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={tech.icon} alt="" width={14} height={14} className="h-3.5 w-3.5 object-contain" aria-hidden />
-                    ) : null}
-                    {tech.label}
-                  </span>
-                ))}
+                  </div>
+                  <h3 className="mt-6 font-display text-[clamp(26px,4.4vw,60px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text)]">
+                    {words.map((word) => (
+                      <span
+                        key={`${job.id}-${word}`}
+                        className="mr-[0.25em] inline-block overflow-hidden pb-[0.08em] align-bottom last:mr-0"
+                      >
+                        <span data-palabra="true" className="inline-block">
+                          {word}
+                        </span>
+                      </span>
+                    ))}
+                  </h3>
+                  <p data-bajada="true" className="mt-2 font-mono text-[14px] text-[var(--accent-ink)] sm:text-[15px]">
+                    @ {localized.company}
+                  </p>
+                  <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 font-[family-name:var(--font-pixel)] text-[11px] text-[var(--text-3)] sm:text-[12px]">
+                    <span>{copy.experience.xpLabel}</span>
+                    <span aria-hidden className="flex gap-[3px]">
+                      {Array.from({ length: XP_BLOCKS }, (_, b) =>
+                        b < filled ? (
+                          <span
+                            key={b}
+                            data-xp-on="true"
+                            className={`h-2.5 w-2.5 bg-[var(--accent)] sm:h-3 sm:w-3 ${
+                              ongoing && b === filled - 1 ? "animate-pulse" : ""
+                            }`}
+                          />
+                        ) : (
+                          <span key={b} className="h-2.5 w-2.5 bg-[var(--border)] sm:h-3 sm:w-3" />
+                        ),
+                      )}
+                    </span>
+                    <span>{ongoing ? copy.experience.ongoing : duration}</span>
+                  </div>
+                  <ul className="mt-6 space-y-3">
+                    {localized.highlights.map((item) => (
+                      <li key={item} className="flex max-w-[72ch] gap-3">
+                        <span aria-hidden className="font-mono text-[15px] leading-relaxed text-[var(--accent)]">
+                          &gt;
+                        </span>
+                        <span className="font-sans text-[15px] leading-relaxed text-[var(--text-2)]">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-6 font-mono text-[13px] text-[var(--text-3)]">
+                    <span className="text-[var(--accent-ink)]">$</span> {copy.experience.stackPrompt}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {resolveTechItems(job.stack).map((tech) => (
+                      <span
+                        key={tech.label}
+                        className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[12px] text-[var(--text-3)]"
+                      >
+                        {"icon" in tech && tech.icon ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={tech.icon} alt="" width={14} height={14} className="h-3.5 w-3.5 object-contain" aria-hidden />
+                        ) : null}
+                        {tech.label}
+                      </span>
+                    ))}
+                  </div>
+                </TerminalWindow>
               </div>
             </li>
           );

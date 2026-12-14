@@ -200,6 +200,9 @@ export const projects = [
 export const experience = [
   {
     id: "freelance",
+    /** Months as YYYY-MM, for the XP bar. null = still there. */
+    start: "2026-06",
+    end: null as string | null,
     stack: ["Next.js", "TypeScript", "Expo", "PostgreSQL", "Prisma"],
     en: {
       role: "Independent Software Engineer",
@@ -222,6 +225,9 @@ export const experience = [
   },
   {
     id: "ine",
+    /** Months as YYYY-MM, for the XP bar. null = still there. */
+    start: "2022-03",
+    end: "2025-07" as string | null,
     stack: ["React", "Vue.js", "TypeScript", "Jest", "Web Workers"],
     en: {
       role: "Frontend Developer",
@@ -246,6 +252,9 @@ export const experience = [
   },
   {
     id: "santander",
+    /** Months as YYYY-MM, for the XP bar. null = still there. */
+    start: "2021-12",
+    end: "2022-02" as string | null,
     stack: ["SQL", "Stored Procedures"],
     en: {
       role: "Software Developer",
@@ -266,6 +275,9 @@ export const experience = [
   },
   {
     id: "genetrics",
+    /** Months as YYYY-MM, for the XP bar. null = still there. */
+    start: "2021-07",
+    end: "2021-09" as string | null,
     stack: ["React", "Material UI", "REST APIs"],
     en: {
       role: "Software Developer",
@@ -286,6 +298,9 @@ export const experience = [
   },
   {
     id: "envone",
+    /** Months as YYYY-MM, for the XP bar. null = still there. */
+    start: "2015-07",
+    end: "2021-06" as string | null,
     stack: ["Vue.js", "Node.js", "Express", "PostgreSQL", "MySQL"],
     en: {
       role: "Full-Stack Developer",
@@ -416,6 +431,13 @@ export const ui = {
       title: "Experience",
       subtitle: "From freelance products to long-running production platforms.",
       giantLabel: "Path",
+      levelLabel: "LVL",
+      xpLabel: "XP",
+      ongoing: "ongoing",
+      folder: "~/experience",
+      stackPrompt: "stack --list",
+      years: "y",
+      months: "m",
     },
     about: {
       title: "Who I am",
@@ -579,6 +601,13 @@ export const ui = {
       title: "Experiencia",
       subtitle: "De productos freelance a plataformas en producción de largo aliento.",
       giantLabel: "Camino",
+      levelLabel: "LVL",
+      xpLabel: "XP",
+      ongoing: "en curso",
+      folder: "~/experiencia",
+      stackPrompt: "stack --list",
+      years: "a",
+      months: "m",
     },
     about: {
       title: "Quién soy",
