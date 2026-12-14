@@ -309,10 +309,10 @@ export function Hero({ copy }: HeroProps) {
         <div
           ref={hintRef}
           style={typeDelay(T.hint)}
-          className="hint-in pointer-events-none absolute bottom-6 left-1/2 z-[3] -translate-x-1/2 rounded-full border border-[var(--border-strong)] bg-[var(--hero-bg)]/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)] backdrop-blur-sm landscape:bottom-7"
+          className="hint-in pointer-events-none absolute bottom-4 left-1/2 z-[3] -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--hero-bg)]/60 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)] backdrop-blur-sm landscape:bottom-7"
         >
           {copy.hero.scrollHint}
-          <span aria-hidden className="ml-2 inline-block animate-bounce text-[var(--accent-ink)]">
+          <span aria-hidden className="ml-1.5 inline-block animate-bounce text-[var(--accent-ink)]">
             ↓
           </span>
         </div>

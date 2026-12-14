@@ -337,7 +337,7 @@ export const ui = {
       role: "Software Engineer",
       pitch: "I build custom websites and systems that help your business run better.",
       cta: "See my work",
-      scrollHint: "Scroll to enter the monitor",
+      scrollHint: "Scroll",
       imageAlt: "Illustration of Matías at his desk in Tigre, coding, with his dog Kuma lying beside him",
       chips: ["Tigre, Buenos Aires", "Frontend-focused · Full-stack experienced"],
       intro: {
@@ -502,7 +502,7 @@ export const ui = {
       role: "Desarrollador de Software",
       pitch: "Creo webs y sistemas a medida para que tu negocio funcione mejor.",
       cta: "Ver trabajos",
-      scrollHint: "Deslizá para entrar al monitor",
+      scrollHint: "Deslizá",
       imageAlt: "Ilustración de Matías programando en su escritorio en Tigre, con su perra Kuma echada al lado",
       chips: ["Tigre, Buenos Aires", "Foco frontend · Experiencia full-stack"],
       intro: {
