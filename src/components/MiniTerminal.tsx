@@ -143,7 +143,7 @@ export function StepTerminal({ step, index, term }: { step: Step; index: number;
         data-speed="0.012"
         className="mt-2 max-w-[60ch] font-sans text-[16px] leading-relaxed xl:text-[17px] text-[var(--text-2)]"
       >
-        {withHighlight(step.body, step.highlight)}
+        {step.body}
       </p>
       <ul className="mt-3 space-y-1">
         {line?.checks.map((check) => (
