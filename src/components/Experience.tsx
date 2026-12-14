@@ -12,6 +12,16 @@ import { attachTilt, canHoverTilt } from "@/lib/tilt";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+/** A short, stable git-style hash for each job. Only decorative. */
+function commitHash(id: string) {
+  let h = 0x811c9dc5;
+  for (const ch of `experience/${id}`) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, "0").slice(0, 7);
+}
+
 type ExperienceProps = {
   locale: Locale;
   copy: UiCopy;
@@ -28,13 +38,14 @@ export function Experience({ locale, copy }: ExperienceProps) {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
-        section.querySelectorAll<HTMLElement>("[data-timeline-dot]").forEach((dot) => {
-          dot.dataset.on = "true";
+        section.querySelectorAll<HTMLElement>("[data-ring]").forEach((ring) => {
+          ring.dataset.on = "true";
+          ring.dataset.done = "true";
         });
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // The rail fills with the scroll; each job's dot lights up as the tip reaches it.
+        // The rail fills with the scroll.
         const timeline = section.querySelector<HTMLElement>("[data-timeline]");
         const fill = section.querySelector<HTMLElement>("[data-timeline-fill]");
         if (timeline && fill) {
@@ -48,15 +59,22 @@ export function Experience({ locale, copy }: ExperienceProps) {
             },
           );
         }
-        gsap.utils.toArray<HTMLElement>("[data-timeline-dot]", section).forEach((dot) => {
+        // Each job's ring fills while you scroll through that job, then shows a tick.
+        gsap.utils.toArray<HTMLElement>("[data-escena]", section).forEach((scene) => {
+          const ring = scene.querySelector<HTMLElement>("[data-ring]");
+          const arc = scene.querySelector<SVGCircleElement>("[data-ring-arc]");
+          if (!ring || !arc) return;
+          gsap.set(arc, { strokeDashoffset: 1 });
           ScrollTrigger.create({
-            trigger: dot,
-            start: "center 70%",
-            onEnter: () => {
-              dot.dataset.on = "true";
-            },
-            onLeaveBack: () => {
-              delete dot.dataset.on;
+            trigger: scene,
+            start: "top 70%",
+            end: () => `+=${Math.max(scene.offsetHeight, window.innerHeight * 0.5)}`,
+            onUpdate: (self) => {
+              gsap.to(arc, { strokeDashoffset: 1 - self.progress, duration: 0.25, overwrite: true });
+              if (self.progress > 0.97) ring.dataset.done = "true";
+              else delete ring.dataset.done;
+              if (self.progress > 0) ring.dataset.on = "true";
+              else delete ring.dataset.on;
             },
           });
         });
@@ -160,17 +178,50 @@ export function Experience({ locale, copy }: ExperienceProps) {
               style={{ ["--i" as string]: index }}
               className="trabajo-apilado"
             >
-              {/* Its dot on the timeline fills in when the rail reaches this job. */}
+              {/* Its ring on the timeline, level with the commit line: it fills while you
+                  read this job and ends in a tick. */}
               <span
                 aria-hidden
-                data-timeline-dot="true"
-                className="pointer-events-none absolute -left-[30px] top-7 h-3.5 w-3.5 rounded-full border-2 border-[var(--accent)] bg-[var(--wine)] transition-[background-color,box-shadow] duration-300 data-[on=true]:bg-[var(--accent)] data-[on=true]:shadow-[0_0_14px_rgba(255,181,71,0.7)] sm:-left-[44px] sm:h-4 sm:w-4"
-              />
+                data-ring="true"
+                className="group/ring pointer-events-none absolute -left-[36px] top-[50px] z-[1] block h-7 w-7 rounded-full bg-[var(--wine)] sm:-left-[52px] sm:top-[54px] sm:h-8 sm:w-8"
+              >
+                <svg viewBox="0 0 32 32" className="h-full w-full -rotate-90 overflow-visible">
+                  <circle cx="16" cy="16" r="12" fill="none" strokeWidth="3" style={{ stroke: "var(--border-strong)" }} />
+                  <circle
+                    data-ring-arc="true"
+                    cx="16"
+                    cy="16"
+                    r="12"
+                    fill="none"
+                    strokeWidth="3"
+                    pathLength={1}
+                    strokeDasharray="1 1"
+                    style={{ stroke: "var(--accent)", filter: "drop-shadow(0 0 4px rgba(255,181,71,0.6))" }}
+                  />
+                  <circle
+                    cx="16"
+                    cy="16"
+                    r="8"
+                    className="origin-center scale-0 transition-transform duration-300 group-data-[done=true]/ring:scale-100"
+                    style={{ fill: "var(--accent)" }}
+                  />
+                  <path
+                    d="M11.5 16.5l3 3 6-6.5"
+                    fill="none"
+                    strokeWidth="2.5"
+                    strokeLinecap="square"
+                    className="rotate-90 opacity-0 transition-opacity duration-300 [transform-origin:16px_16px] group-data-[done=true]/ring:opacity-100"
+                    style={{ stroke: "var(--wine)" }}
+                  />
+                </svg>
+              </span>
               <div data-term>
                 <TerminalWindow title={`${copy.experience.folder}/${job.id}`}>
                   <div className="flex flex-wrap items-baseline justify-between gap-3 font-mono text-[12px] sm:text-[13px]">
                     <span className="text-[var(--accent-ink)]">
-                      {String(index + 1).padStart(2, "0")} / {String(experience.length).padStart(2, "0")}
+                      <span className="text-[var(--text-3)]">commit </span>
+                      {commitHash(job.id)}
+                      {index === 0 && <span className="text-[var(--accent)]"> ({copy.experience.head})</span>}
                     </span>
                     <span data-etiqueta="true" className="uppercase tracking-[0.12em] text-[var(--text-3)]">
                       {localized.periodDisplay}
