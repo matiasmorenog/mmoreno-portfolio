@@ -19,6 +19,11 @@ const KUMA_POSES = [
   "/kuma/kuma-4-launch-cut-r20261212.webp",
 ] as const;
 
+// How far each pose sits above the STAGE strip on phones. The lying pose (step 3) reads
+// well a little higher; the standing ones come down, and the first pose also cancels the
+// empty space under its feet in the picture.
+const KUMA_PHONE_DROP = ["mb-3 translate-y-[17%]", "mb-3", "mb-9", "mb-3"] as const;
+
 function KumaPose({ src, mirrored = false }: { src: string; mirrored?: boolean }) {
   return (
     <img
@@ -443,7 +448,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                   terminals
                     ? // On phones Kuma sits to the right of the step number, feet just above
                       // the STAGE strip; on desktop she goes beside the terminal as before.
-                      `col-start-1 row-start-1 mb-9 w-[54%] max-w-[300px] self-end justify-self-end lg:mb-0 lg:w-[min(34vw,480px)] lg:max-w-none lg:shrink-0 xl:w-[min(36vw,560px)] ${
+                      `col-start-1 row-start-1 ${KUMA_PHONE_DROP[index] ?? "mb-3"} w-[54%] max-w-[300px] self-end justify-self-end lg:mb-0 lg:translate-y-0 lg:w-[min(34vw,480px)] lg:max-w-none lg:shrink-0 xl:w-[min(36vw,560px)] ${
                         dogLeft ? "" : "lg:order-2"
                       }`
                     : dogLeft
