@@ -430,7 +430,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           <h2
             id="como-trabajo-titulo"
             className={`font-display font-extrabold leading-[0.88] tracking-[-0.045em] text-[var(--text)] ${
-              terminals ? "whitespace-nowrap text-[16.5cqw]" : "text-[clamp(44px,12.5vw,168px)]"
+              terminals ? "whitespace-nowrap text-[11cqw]" : "text-[clamp(44px,12.5vw,168px)]"
             }`}
           >
             {titleBefore}
