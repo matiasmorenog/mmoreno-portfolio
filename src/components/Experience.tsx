@@ -27,6 +27,26 @@ export function Experience({ locale, copy }: ExperienceProps) {
 
       const mm = gsap.matchMedia();
 
+      // The rail runs from the first job's ring to the last one's, no further.
+      const list = section.querySelector<HTMLElement>("[data-timeline]");
+      const rail = section.querySelector<HTMLElement>("[data-timeline-rail]");
+      const fitRail = () => {
+        const rings = list ? Array.from(list.querySelectorAll<HTMLElement>("[data-ring]")) : [];
+        const lastJob = list?.lastElementChild as HTMLElement | null;
+        if (!rail || rings.length === 0 || !lastJob) return;
+        const center = (ring: HTMLElement) => ring.offsetTop + ring.offsetHeight / 2;
+        rail.style.top = `${center(rings[0])}px`;
+        rail.style.bottom = `${lastJob.offsetHeight - center(rings[rings.length - 1])}px`;
+      };
+      fitRail();
+      let refreshing = 0;
+      const resized = new ResizeObserver(() => {
+        fitRail();
+        cancelAnimationFrame(refreshing);
+        refreshing = requestAnimationFrame(() => ScrollTrigger.refresh());
+      });
+      if (list) resized.observe(list);
+
       mm.add("(prefers-reduced-motion: reduce)", () => {
         section.querySelectorAll<HTMLElement>("[data-ring]").forEach((ring) => {
           ring.dataset.on = "true";
@@ -36,7 +56,6 @@ export function Experience({ locale, copy }: ExperienceProps) {
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         // The rail fills with the scroll.
-        const timeline = section.querySelector<HTMLElement>("[data-timeline]");
         const fill = section.querySelector<HTMLElement>("[data-timeline-fill]");
         // Each job's ring is driven by where the rail's tip is actually drawn: it
         // starts filling as the tip comes close and is complete, with a tick, once
@@ -61,7 +80,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
             else delete ring.dataset.done;
           });
         };
-        if (timeline && fill) {
+        if (rail && fill) {
           gsap.fromTo(
             fill,
             { scaleY: 0 },
@@ -70,7 +89,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
               ease: "none",
               onUpdate: syncRings,
               scrollTrigger: {
-                trigger: timeline,
+                trigger: rail,
                 start: "top 70%",
                 end: "bottom 70%",
                 scrub: 0.4,
@@ -123,6 +142,8 @@ export function Experience({ locale, copy }: ExperienceProps) {
       }
 
       return () => {
+        resized.disconnect();
+        cancelAnimationFrame(refreshing);
         untilt.forEach((fn) => fn());
         mm.revert();
       };
@@ -163,7 +184,11 @@ export function Experience({ locale, copy }: ExperienceProps) {
       <div className="mt-10 px-5 pb-16 lg:px-[max(4vw,calc((100vw-1280px)/2))]">
       <ol data-timeline="true" className="relative space-y-5 pl-8 sm:pl-14">
         {/* The timeline: a thin rail beside the jobs that fills as you scroll. */}
-        <span aria-hidden className="pointer-events-none absolute bottom-0 left-[9px] top-0 w-[2px] bg-[var(--border)] sm:left-[19px]">
+        <span
+          aria-hidden
+          data-timeline-rail="true"
+          className="pointer-events-none absolute bottom-0 left-[9px] top-0 w-[2px] bg-[var(--border)] sm:left-[19px]"
+        >
           <span
             data-timeline-fill="true"
             className="absolute inset-0 origin-top bg-[var(--accent)] shadow-[0_0_10px_rgba(255,181,71,0.5)]"
