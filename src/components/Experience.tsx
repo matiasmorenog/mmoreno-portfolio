@@ -12,16 +12,6 @@ import { attachTilt, canHoverTilt } from "@/lib/tilt";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-/** A short, stable git-style hash for each job. Only decorative. */
-function commitHash(id: string) {
-  let h = 0x811c9dc5;
-  for (const ch of `experience/${id}`) {
-    h ^= ch.charCodeAt(0);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h.toString(16).padStart(8, "0").slice(0, 7);
-}
-
 type ExperienceProps = {
   locale: Locale;
   copy: UiCopy;
@@ -176,9 +166,9 @@ export function Experience({ locale, copy }: ExperienceProps) {
               key={job.id}
               data-escena="true"
               style={{ ["--i" as string]: index }}
-              className="trabajo-apilado"
+              className="trabajo-apilado relative"
             >
-              {/* Its ring on the timeline, level with the commit line: it fills while you
+              {/* Its ring on the timeline, level with the job's first line: it fills while you
                   read this job and ends in a tick. */}
               <span
                 aria-hidden
@@ -219,9 +209,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
                 <TerminalWindow title={`${copy.experience.folder}/${job.id}`}>
                   <div className="flex flex-wrap items-baseline justify-between gap-3 font-mono text-[12px] sm:text-[13px]">
                     <span className="text-[var(--accent-ink)]">
-                      <span className="text-[var(--text-3)]">commit </span>
-                      {commitHash(job.id)}
-                      {index === 0 && <span className="text-[var(--accent)]"> ({copy.experience.head})</span>}
+                      {String(index + 1).padStart(2, "0")} / {String(experience.length).padStart(2, "0")}
                     </span>
                     <span data-etiqueta="true" className="uppercase tracking-[0.12em] text-[var(--text-3)]">
                       {localized.periodDisplay}

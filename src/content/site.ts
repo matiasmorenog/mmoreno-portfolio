@@ -418,7 +418,6 @@ export const ui = {
       giantLabel: "Path",
       folder: "~/experience",
       stackPrompt: "stack --list",
-      head: "HEAD → current",
     },
     about: {
       title: "Who I am",
@@ -584,7 +583,6 @@ export const ui = {
       giantLabel: "Camino",
       folder: "~/experiencia",
       stackPrompt: "stack --list",
-      head: "HEAD → actual",
     },
     about: {
       title: "Quién soy",
