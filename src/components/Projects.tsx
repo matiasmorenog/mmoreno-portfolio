@@ -40,12 +40,18 @@ export function Projects({ locale, copy }: ProjectsProps) {
         gsap.set(section, { clearProps: "autoAlpha" });
       });
 
-      // Cards stick just below the pinned title, wherever its height lands.
+      // Cards stick in the middle of the space left under the pinned title, so each
+      // window stops there and the next one lands on top of it. A card too tall to
+      // centre sticks just below the title instead.
       const head = stage.querySelector<HTMLElement>("[data-proj-head]");
+      const stackCards = Array.from(track.querySelectorAll<HTMLElement>("[data-card]"));
       const fitStack = () => {
         if (!head) return;
-        const top = parseFloat(getComputedStyle(head).top) || 0;
-        track.style.setProperty("--stack-top", `${Math.round(top + head.offsetHeight + 12)}px`);
+        const below = (parseFloat(getComputedStyle(head).top) || 0) + head.offsetHeight + 12;
+        const tallest = Math.max(0, ...stackCards.map((card) => card.offsetHeight));
+        const room = window.innerHeight - below;
+        const centred = below + (room - tallest) / 2 - 10;
+        track.style.setProperty("--stack-top", `${Math.round(Math.max(below, centred))}px`);
       };
       fitStack();
       const headSize = new ResizeObserver(() => {
@@ -53,6 +59,9 @@ export function Projects({ locale, copy }: ProjectsProps) {
         ScrollTrigger.refresh();
       });
       if (head) headSize.observe(head);
+      stackCards.forEach((card) => headSize.observe(card));
+      const onResize = () => fitStack();
+      window.addEventListener("resize", onResize);
 
       // Stacked cards: each card sticks a little lower than the previous one and
       // covers it; the one underneath shrinks and dims as the next arrives.
@@ -102,6 +111,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
 
       return () => {
         headSize.disconnect();
+        window.removeEventListener("resize", onResize);
         untilt.forEach((fn) => fn());
         mm.revert();
       };

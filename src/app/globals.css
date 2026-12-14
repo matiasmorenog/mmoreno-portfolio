@@ -339,7 +339,7 @@ body {
 }
 
 .project-card {
-  position: relative;
+  /* position comes from the card's own classes: relative, or sticky while stacking */
   isolation: isolate;
   transition:
     transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
