@@ -22,7 +22,6 @@ export function Projects({ locale, copy }: ProjectsProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [openProjectId, setOpenProjectId] = useState<string | null>(null);
-  const [pausedCardId, setPausedCardId] = useState<string | null>(null);
 
   const openProject = projects.find((project) => project.id === openProjectId) ?? null;
   const closeModal = useCallback(() => setOpenProjectId(null), []);
@@ -180,10 +179,6 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 aria-label={`${copy.projects.openProject}: ${project.title}`}
                 onClick={openThis}
                 onKeyDown={onCardKeyDown}
-                onPointerEnter={() => setPausedCardId(project.id)}
-                onPointerLeave={() =>
-                  setPausedCardId((current) => (current === project.id ? null : current))
-                }
                 className="project-card trabajo-apilado group/card relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] motion-safe:sticky motion-safe:top-[calc(var(--stack-top,84px)+var(--i)*16px)] lg:max-h-[calc(100svh-var(--stack-top,104px)-40px)] motion-safe:lg:top-[calc(var(--stack-top,104px)+var(--i)*20px)]"
               >
                 <span
@@ -208,7 +203,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
                   nextLabel={copy.projects.nextImage}
                   openDemoLabel={`${copy.projects.openDemo}: ${project.title}`}
                   variant="card"
-                  paused={pausedCardId === project.id || openProjectId === project.id}
+                  paused={openProjectId === project.id}
                 />
                 </div>
                 </div>

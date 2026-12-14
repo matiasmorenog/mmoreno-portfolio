@@ -46,11 +46,12 @@ export function ProjectPreviewCarousel({
   const sizeClass = isCard
     ? "aspect-[16/10] max-h-[min(48svh,420px)] w-full"
     : "aspect-[16/10] max-h-[min(42svh,420px)] w-full";
-  // Cards: autoplay by default, pause on hover / paused prop. Modal: autoplay while hovering media (not controls).
+  // Cards: always autoplay (hover doesn't stop them), only the paused prop does.
+  // Modal: autoplay while hovering media (not controls).
   const autoplayActive =
     showCarousel &&
     !preferReducedMotion &&
-    (isCard ? !(paused || hovering) : hovering && !hoveringControls && !paused);
+    (isCard ? !paused : hovering && !hoveringControls && !paused);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -111,19 +112,6 @@ export function ProjectPreviewCarousel({
           }`}
           priority={isCard}
         />
-        {isCard && showCarousel ? (
-          <div className="pointer-events-none absolute bottom-2 left-1/2 z-[1] flex -translate-x-1/2 gap-1.5">
-            {slides.map((slide, index) => (
-              <span
-                key={slide.src}
-                className={`h-1.5 w-1.5 rounded-full ${
-                  index === safeIndex ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"
-                }`}
-                aria-hidden
-              />
-            ))}
-          </div>
-        ) : null}
       </>
     );
 
@@ -132,8 +120,6 @@ export function ProjectPreviewCarousel({
         <div
           className={`relative ${sizeClass} w-full overflow-hidden bg-[var(--blue)]`}
           aria-hidden
-          onPointerEnter={() => setHovering(true)}
-          onPointerLeave={() => setHovering(false)}
         >
           {media}
         </div>
