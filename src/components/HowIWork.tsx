@@ -441,8 +441,10 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                 data-kuma-side={step.kumaSide}
                 className={`pointer-events-none relative z-[1] ${
                   terminals
-                    ? `mb-2 w-[62%] lg:mb-0 lg:w-[min(34vw,480px)] lg:shrink-0 xl:w-[min(36vw,560px)] ${
-                        dogLeft ? "justify-self-start" : "justify-self-end lg:order-2"
+                    ? // On phones Kuma sits to the right of the step number, feet just above
+                      // the STAGE strip; on desktop she goes beside the terminal as before.
+                      `col-start-1 row-start-1 mb-9 w-[54%] max-w-[300px] self-end justify-self-end lg:mb-0 lg:w-[min(34vw,480px)] lg:max-w-none lg:shrink-0 xl:w-[min(36vw,560px)] ${
+                        dogLeft ? "" : "lg:order-2"
                       }`
                     : dogLeft
                       ? "-ml-5 opacity-0 lg:hidden"
@@ -454,14 +456,16 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
               </div>
 
               {terminals ? (
-                <div className="relative z-10 w-full max-w-[560px] lg:max-w-[600px] xl:max-w-[680px]">
+                // On phones this wrapper steps aside (display: contents) so the number can
+                // share the first row with Kuma and the terminal takes the row below.
+                <div className="contents lg:relative lg:z-10 lg:block lg:w-full lg:max-w-[600px] xl:max-w-[680px]">
                   {/* The step number sits above its terminal, never behind it. On desktop it
                       hangs above the terminal, so Kuma centers on the terminal itself. */}
                   <span
                     data-numero-paso="true"
                     data-arcade-holder="true"
                     aria-hidden
-                    className="pointer-events-none relative mb-6 block w-fit font-[family-name:var(--font-pixel)] leading-[0.8] lg:absolute lg:bottom-full lg:left-0 lg:mb-8"
+                    className="pointer-events-none relative z-10 col-start-1 row-start-1 mb-6 block w-fit self-end font-[family-name:var(--font-pixel)] leading-[0.8] lg:absolute lg:bottom-full lg:left-0 lg:mb-8"
                   >
                     {/* Game HUD: the big arcade number, then a strip (stage, progress, XP)
                         between it and the terminal, both lined up with the terminal's left edge. */}
@@ -469,6 +473,11 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                       <ArcadeNumber value={String(index + 1).padStart(2, "0")} />
                     </span>
                     <span className="mt-5 flex items-center gap-3 text-[11px] leading-none text-[var(--text-3)] sm:text-[12px]">
+                      {/* Checkpoint: the pixel travelling between steps stops here. */}
+                      <span
+                        data-step-stop="true"
+                        className="block h-[14px] w-[14px] shrink-0 border-2 border-[var(--border-strong)] bg-[var(--wine)] transition-colors duration-300 data-[reached=true]:border-[var(--accent-ink)] data-[reached=true]:bg-[var(--accent-ink)]"
+                      />
                       <span className="text-[13px] sm:text-[15px]">STAGE</span>
                       <span className="flex gap-[4px]">
                         {processCopy.steps.map((_, b) => (
@@ -492,7 +501,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                       </span>
                     </span>
                   </span>
-                  <div data-term>
+                  <div data-term className="relative z-10 col-start-1 row-start-2 w-full max-w-[560px] lg:max-w-none">
                     <StepTerminal step={step} index={index} term={processCopy.terminal} />
                   </div>
                 </div>

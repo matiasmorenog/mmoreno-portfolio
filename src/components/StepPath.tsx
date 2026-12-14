@@ -29,41 +29,60 @@ export function StepPathSvg() {
 }
 
 type Point = { x: number; y: number };
+type Stop = Point & { termBottom: number; el: HTMLElement };
 
-/** One point per step: just left of its stage number, half way down it. */
-function anchors(wrap: HTMLElement): Point[] {
+/** One stop per step: its checkpoint square at the start of the STAGE strip. */
+function stops(wrap: HTMLElement): Stop[] {
   const box = wrap.getBoundingClientRect();
-  return Array.from(wrap.querySelectorAll<HTMLElement>("[data-numero-paso]")).map((el) => {
+  return Array.from(wrap.querySelectorAll<HTMLElement>("[data-escena]")).flatMap((scene) => {
+    const el = scene.querySelector<HTMLElement>("[data-step-stop]");
+    const term = scene.querySelector<HTMLElement>("[data-term]");
+    if (!el) return [];
     const r = el.getBoundingClientRect();
-    return { x: Math.max(6, r.left - box.left - 18), y: r.top - box.top + r.height * 0.6 };
+    const t = term?.getBoundingClientRect();
+    return [
+      {
+        el,
+        x: r.left - box.left + r.width / 2,
+        y: r.top - box.top + r.height / 2,
+        termBottom: t ? t.bottom - box.top : r.bottom - box.top,
+      },
+    ];
   });
 }
 
 /**
- * Curves from number to number. When two steps sit on opposite sides it is an S;
- * when they line up (phones) it hops out in an arc and lands on the next one.
+ * A fixed route between checkpoints, pixel style: out to the left of the
+ * checkpoint, straight down beside the terminal, across (a smooth S when the
+ * next step sits on the other side), down again and in to the next checkpoint.
+ * Returns the path and how far along it each checkpoint is.
  */
-function pathD(points: Point[], width: number) {
-  if (points.length === 0) return "";
+function route(points: Stop[], measure: SVGPathElement) {
+  if (points.length === 0) return { d: "", at: [] as number[] };
   let d = `M ${points[0].x} ${points[0].y}`;
+  const at = [0];
   for (let i = 1; i < points.length; i += 1) {
     const a = points[i - 1];
     const b = points[i];
-    const dy = b.y - a.y;
-    if (Math.abs(b.x - a.x) > 80) {
-      d += ` C ${a.x} ${a.y + dy * 0.55}, ${b.x} ${b.y - dy * 0.55}, ${b.x} ${b.y}`;
-    } else {
-      const hop = Math.min(width * 0.32, 220) * (i % 2 ? 1 : 0.7);
-      d += ` C ${a.x + hop} ${a.y + dy * 0.2}, ${b.x + hop} ${b.y - dy * 0.2}, ${b.x} ${b.y}`;
+    const ga = Math.max(4, a.x - 22);
+    const gb = Math.max(4, b.x - 22);
+    const below = Math.min(a.termBottom + 28, b.y - 40);
+    d += ` H ${ga} V ${below}`;
+    if (Math.abs(ga - gb) > 4) {
+      const span = Math.max(60, Math.min(220, (b.y - below) * 0.6));
+      d += ` C ${ga} ${below + span * 0.5}, ${gb} ${below + span * 0.5}, ${gb} ${below + span}`;
     }
+    d += ` V ${b.y} H ${b.x}`;
+    measure.setAttribute("d", d);
+    at.push(measure.getTotalLength());
   }
-  return d;
+  return { d, at };
 }
 
 /**
- * Draws the path as the page scrolls: its tip stays level with a line at 60% of
- * the screen, so it reaches each number as that step comes into view.
- * Without motion the whole path is drawn at once.
+ * Draws the path as the page scrolls. The pixel parks on each checkpoint while
+ * that step is in the middle of the screen, then travels the fixed route to the
+ * next one. Without motion the whole path is drawn at once.
  */
 export function animateStepPath(wrap: HTMLElement, animate: boolean) {
   const svg = wrap.querySelector<SVGSVGElement>("[data-step-path]");
@@ -73,7 +92,8 @@ export function animateStepPath(wrap: HTMLElement, animate: boolean) {
   if (!svg || !track || !fill || !head) return () => {};
 
   let length = 0;
-  let samples: Array<{ at: number; y: number }> = [];
+  let points: Stop[] = [];
+  let marks: number[] = [];
   const state = { at: 0 };
 
   const paint = () => {
@@ -85,31 +105,43 @@ export function animateStepPath(wrap: HTMLElement, animate: boolean) {
     head.setAttribute("x", String(p.x - 6));
     head.setAttribute("y", String(p.y - 6));
     head.style.opacity = at > 2 && at < length - 2 ? "1" : "0";
+    points.forEach((pt, i) => {
+      if (at >= marks[i] - 1 && (i > 0 || reachedFirst)) pt.el.dataset.reached = "true";
+      else delete pt.el.dataset.reached;
+    });
   };
 
-  const lengthAt = (y: number) => {
-    if (samples.length === 0 || y <= samples[0].y) return 0;
-    for (const s of samples) if (s.y >= y) return s.at;
+  let reachedFirst = !animate;
+  // Where the pixel should be for a line at 55% of the screen: parked on a
+  // checkpoint for the first and last fifth of the way between two steps,
+  // travelling in between.
+  const target = () => {
+    const y = window.innerHeight * 0.55 - wrap.getBoundingClientRect().top;
+    reachedFirst = points.length > 0 && y >= points[0].y;
+    if (points.length === 0 || y <= points[0].y) return 0;
+    for (let i = 1; i < points.length; i += 1) {
+      const a = points[i - 1].y;
+      const b = points[i].y;
+      if (y < b) {
+        const u = (y - a) / (b - a);
+        const v = gsap.utils.clamp(0, 1, (u - 0.2) / 0.6);
+        const eased = 0.5 - Math.cos(Math.PI * v) / 2;
+        return marks[i - 1] + eased * (marks[i] - marks[i - 1]);
+      }
+    }
     return length;
   };
-
-  const target = () => lengthAt(window.innerHeight * 0.6 - wrap.getBoundingClientRect().top);
   const follow = gsap.quickTo(state, "at", { duration: 0.45, ease: "power2.out", onUpdate: paint });
 
   const build = () => {
     svg.setAttribute("width", String(wrap.offsetWidth));
     svg.setAttribute("height", String(wrap.offsetHeight));
-    const d = pathD(anchors(wrap), wrap.offsetWidth);
-    track.setAttribute("d", d);
-    fill.setAttribute("d", d);
-    length = d ? fill.getTotalLength() : 0;
-    samples = [];
-    let lowest = -Infinity;
-    for (let i = 0; i <= 240; i += 1) {
-      const at = (length * i) / 240;
-      lowest = Math.max(lowest, fill.getPointAtLength(at).y);
-      samples.push({ at, y: lowest });
-    }
+    points = stops(wrap);
+    const built = route(points, track);
+    marks = built.at;
+    track.setAttribute("d", built.d);
+    fill.setAttribute("d", built.d);
+    length = built.d ? fill.getTotalLength() : 0;
     state.at = animate ? target() : length;
     paint();
   };
