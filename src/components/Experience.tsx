@@ -30,22 +30,36 @@ export function Experience({ locale, copy }: ExperienceProps) {
       // The rail runs from the first job's ring to the last one's, no further.
       const list = section.querySelector<HTMLElement>("[data-timeline]");
       const rail = section.querySelector<HTMLElement>("[data-timeline-rail]");
+      // Measured from where things are actually drawn, so it holds however the jobs
+      // wrap on a phone. The rail runs a few pixels into the last ring, which covers it.
       const fitRail = () => {
         const rings = list ? Array.from(list.querySelectorAll<HTMLElement>("[data-ring]")) : [];
-        const lastJob = list?.lastElementChild as HTMLElement | null;
-        if (!rail || rings.length === 0 || !lastJob) return;
-        const center = (ring: HTMLElement) => ring.offsetTop + ring.offsetHeight / 2;
+        if (!list || !rail || rings.length === 0) return;
+        const box = list.getBoundingClientRect();
+        const center = (ring: HTMLElement) => {
+          const r = ring.getBoundingClientRect();
+          return r.top + r.height / 2 - box.top;
+        };
         rail.style.top = `${center(rings[0])}px`;
-        rail.style.bottom = `${lastJob.offsetHeight - center(rings[rings.length - 1])}px`;
+        rail.style.bottom = `${Math.max(0, box.height - center(rings[rings.length - 1]) - 4)}px`;
       };
       fitRail();
+      // Fonts and late layout can move the rings without resizing the list itself.
+      document.fonts?.ready.then(() => {
+        fitRail();
+        ScrollTrigger.refresh();
+      });
+      ScrollTrigger.addEventListener("refreshInit", fitRail);
       let refreshing = 0;
       const resized = new ResizeObserver(() => {
         fitRail();
         cancelAnimationFrame(refreshing);
         refreshing = requestAnimationFrame(() => ScrollTrigger.refresh());
       });
-      if (list) resized.observe(list);
+      if (list) {
+        resized.observe(list);
+        list.querySelectorAll<HTMLElement>(":scope > li").forEach((job) => resized.observe(job));
+      }
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
         section.querySelectorAll<HTMLElement>("[data-ring]").forEach((ring) => {
@@ -201,6 +215,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
 
       return () => {
         resized.disconnect();
+        ScrollTrigger.removeEventListener("refreshInit", fitRail);
         cancelAnimationFrame(refreshing);
         untilt.forEach((fn) => fn());
         mm.revert();

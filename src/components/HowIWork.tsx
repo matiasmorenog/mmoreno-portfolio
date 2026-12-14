@@ -22,7 +22,7 @@ const KUMA_POSES = [
 // How far each pose sits above the STAGE strip on phones. The lying pose (step 3) reads
 // well a little higher; the standing ones come down, and the first pose also cancels the
 // empty space under its feet in the picture.
-const KUMA_PHONE_DROP = ["mb-3 translate-y-[17%]", "mb-3", "mb-9", "mb-3"] as const;
+const KUMA_PHONE_DROP = ["mb-3 translate-y-[17%] max-lg:translate-x-[10%]", "mb-3", "mb-9", "mb-3"] as const;
 
 // How much each pose rises beside its terminal on desktop (step 3, lying down, sits higher).
 const KUMA_DESKTOP_LIFT = [
@@ -405,28 +405,36 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
     >
       <div
         data-escena="true"
-        className="relative grid min-h-[100svh] grid-cols-[minmax(0,1fr)_minmax(0,38%)] content-end items-end gap-x-3 px-5 pb-16 pt-28 lg:flex lg:items-end lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-20"
+        className={
+          terminals
+            ? "relative flex min-h-[100svh] flex-col justify-end px-5 pb-16 pt-28 lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-20"
+            : "relative grid min-h-[100svh] grid-cols-[minmax(0,1fr)_minmax(0,38%)] content-end items-end gap-x-3 px-5 pb-16 pt-28 lg:flex lg:items-end lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-20"
+        }
       >
-        <div
-          data-kuma-mobile="true"
-          data-kuma-side="right"
-          className={`pointer-events-none relative z-[1] order-2 -mr-5 ${
-            terminals ? "lg:ml-auto lg:mr-0 lg:block lg:w-[min(30vw,440px)] lg:shrink-0" : "opacity-0 lg:hidden"
-          }`}
-          aria-hidden
-        >
-          <KumaPose src={KUMA_POSES[0]} mirrored />
-        </div>
-        <div data-bloque="true" className="relative z-10 max-w-[920px]">
+        {/* Until there is a dedicated intro drawing, the terminals layout opens with the
+            title alone, across the full width. */}
+        {!terminals && (
+          <div
+            data-kuma-mobile="true"
+            data-kuma-side="right"
+            className="pointer-events-none relative z-[1] order-2 -mr-5 opacity-0 lg:hidden"
+            aria-hidden
+          >
+            <KumaPose src={KUMA_POSES[0]} mirrored />
+          </div>
+        )}
+        <div data-bloque="true" className={terminals ? "@container relative z-10 w-full" : "relative z-10 max-w-[920px]"}>
           <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
             {copy.nav.process}
           </p>
           <h2
             id="como-trabajo-titulo"
-            className="font-display text-[clamp(44px,12.5vw,168px)] font-extrabold leading-[0.88] tracking-[-0.045em] text-[var(--text)]"
+            className={`font-display font-extrabold leading-[0.88] tracking-[-0.045em] text-[var(--text)] ${
+              terminals ? "whitespace-nowrap text-[16.5cqw]" : "text-[clamp(44px,12.5vw,168px)]"
+            }`}
           >
             {titleBefore}
-            <br className="hidden lg:block" />{" "}
+            {!terminals && <br className="hidden lg:block" />}{" "}
             <span className="text-mark">{mark}</span>
           </h2>
           <p data-bajada="true" className="mt-6 max-w-[40ch] text-[clamp(16px,1.8vw,20px)] text-[var(--text-2)]">
