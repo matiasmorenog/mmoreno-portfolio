@@ -286,13 +286,13 @@ export function Hero({ copy }: HeroProps) {
           >
             <a
               href="#contacto"
-              className="inline-flex min-h-[48px] items-center rounded-[11px] bg-[var(--accent)] px-7 py-[17px] text-[15px] font-semibold text-[var(--on-accent)] outline-none transition-colors duration-200 hover:bg-[var(--accent-hover)] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--hero-bg)]"
+              className="inline-flex min-h-[48px] items-center rounded-[11px] bg-[var(--accent)] px-7 text-[15px] font-semibold text-[var(--on-accent)] outline-none transition-colors duration-200 hover:bg-[var(--accent-hover)] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--hero-bg)]"
             >
               {copy.nav.cta}
             </a>
             <a
               href="#proyectos"
-              className="inline-flex min-h-[48px] items-center rounded-[11px] border border-[var(--border-strong)] px-6 font-mono text-[13px] uppercase tracking-[0.1em] text-[var(--text)] outline-none transition-colors duration-200 hover:border-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+              className="inline-flex min-h-[48px] items-center rounded-[11px] border border-[var(--border-strong)] px-7 font-mono text-[13px] uppercase tracking-[0.1em] text-[var(--text)] outline-none transition-colors duration-200 hover:border-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
             >
               {copy.hero.cta} ↓
             </a>

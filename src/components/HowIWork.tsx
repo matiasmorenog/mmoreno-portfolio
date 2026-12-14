@@ -19,6 +19,9 @@ const KUMA_POSES = [
   "/kuma/kuma-4-launch-cut-r20261212.webp",
 ] as const;
 
+// The section intro has its own pose (waving), so it no longer repeats step 1.
+const KUMA_HELLO = "/kuma/kuma-0-hello-cut-r20261214.webp";
+
 // How far each pose sits above the STAGE strip on phones. The lying pose (step 3) reads
 // well a little higher; the standing ones come down, and the first pose also cancels the
 // empty space under its feet in the picture.
@@ -66,7 +69,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
 
   // Intro reuses the brief pose, mirrored, until a dedicated intro illustration exists.
   const kumaCast = [
-    { side: "right" as const, label: processCopy.kumaIntroLabel, src: KUMA_POSES[0], mirrored: true },
+    { side: "right" as const, label: processCopy.kumaIntroLabel, src: KUMA_HELLO, mirrored: false },
     ...processCopy.steps.map((step, index) => ({
       side: step.kumaSide,
       label: step.kumaLabel,
@@ -415,7 +418,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           }`}
           aria-hidden
         >
-          <KumaPose src={KUMA_POSES[0]} mirrored />
+          <KumaPose src={KUMA_HELLO} />
         </div>
         <div data-bloque="true" className="relative z-10 max-w-[920px]">
           <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
