@@ -150,9 +150,15 @@ export function Experience({ locale, copy }: ExperienceProps) {
               typeWords(words, { msPerChar: 45, delay: 350 });
             },
             onLeaveBack: () => {
-              enter?.reverse();
-              words.forEach((w) => resetScramble(w));
-              gsap.set(words, { opacity: 0 });
+              // The title leaves together with its window: it is only cleared
+              // once the window has finished going away.
+              const clear = () => {
+                words.forEach((w) => resetScramble(w));
+                gsap.set(words, { opacity: 0 });
+              };
+              if (!enter) return clear();
+              enter.eventCallback("onReverseComplete", clear);
+              enter.reverse();
             },
           });
         });
