@@ -27,7 +27,7 @@ const KUMA_PHONE_DROP = ["mb-3 translate-y-[3%]", "mb-3", "mb-9", "mb-3"] as con
 // How much each pose rises beside its terminal on desktop (step 3, lying down, sits higher).
 const KUMA_DESKTOP_LIFT = [
   "lg:-translate-y-[8%]",
-  "lg:-translate-y-[8%]",
+  "lg:-translate-y-[16%]",
   "lg:-translate-y-[26%]",
   "lg:-translate-y-[8%]",
 ] as const;
