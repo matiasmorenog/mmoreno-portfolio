@@ -718,3 +718,11 @@ body {
     mask-composite: intersect;
   }
 }
+
+/* Tailwind 4 leaves buttons with the default arrow; every clickable button gets the hand. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
