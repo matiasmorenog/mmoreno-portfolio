@@ -113,15 +113,36 @@ export function Experience({ locale, copy }: ExperienceProps) {
         const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
         scenes.forEach((scene) => {
           const words = scene.querySelectorAll<HTMLElement>("[data-palabra]");
+          // The window itself (not [data-term], which the hover lift moves).
+          const win = scene.querySelector<HTMLElement>("[data-term]")?.firstElementChild;
           gsap.set(words, { opacity: 0 });
+          // Sober entrance: the window rises into place while it opens from the
+          // top down, then the role types itself.
+          const enter = win
+            ? gsap.fromTo(
+                win,
+                { opacity: 0, y: 44, clipPath: "inset(0% 0% 22% 0%)" },
+                {
+                  opacity: 1,
+                  y: 0,
+                  clipPath: "inset(0% 0% 0% 0%)",
+                  duration: 0.85,
+                  ease: "power3.out",
+                  paused: true,
+                  onComplete: () => gsap.set(win, { clearProps: "clipPath" }),
+                },
+              )
+            : null;
           ScrollTrigger.create({
             trigger: scene,
-            start: "top 78%",
+            start: "top 72%",
             onEnter: () => {
+              enter?.play();
               gsap.set(words, { opacity: 1 });
-              typeWords(words, { msPerChar: 45 });
+              typeWords(words, { msPerChar: 45, delay: 350 });
             },
             onLeaveBack: () => {
+              enter?.reverse();
               words.forEach((w) => resetScramble(w));
               gsap.set(words, { opacity: 0 });
             },

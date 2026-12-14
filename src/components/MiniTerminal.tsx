@@ -376,7 +376,8 @@ export function animateTerminals(root: HTMLElement): () => void {
     });
 
     const tl = gsap.timeline({
-      scrollTrigger: { trigger: term, start: "top 70%", once: true },
+      // A bit late on purpose, so the window opens where it can be seen.
+      scrollTrigger: { trigger: term, start: "top 60%", once: true },
       onComplete: () => {
         introDone = true;
         playNext();
