@@ -475,7 +475,7 @@ body {
 
 @media (prefers-reduced-motion: no-preference) and (max-width: 1023.98px) and (min-height: 560px) {
   .trabajo-apilado {
-    top: calc(76px + var(--i, 0) * 10px);
+    top: calc(76px + var(--i, 0) * 18px);
     position: sticky;
   }
 }

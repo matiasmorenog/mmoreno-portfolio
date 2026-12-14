@@ -50,14 +50,14 @@ export function Projects({ locale, copy }: ProjectsProps) {
             card,
             { scale: 1, filter: "brightness(1)" },
             {
-              scale: 0.92,
-              filter: "brightness(0.55)",
+              scale: 0.9,
+              filter: "brightness(0.45)",
               transformOrigin: "top center",
               ease: "none",
               scrollTrigger: {
                 trigger: cards[index + 1],
                 start: "top bottom",
-                end: "top 25%",
+                end: "top 30%",
                 scrub: true,
               },
             },
