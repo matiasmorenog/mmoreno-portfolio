@@ -66,9 +66,13 @@ export function Experience({ locale, copy }: ExperienceProps) {
           .toArray<HTMLElement>("[data-ring]", section)
           .map((ring) => ({ ring, arc: ring.querySelector<SVGCircleElement>("[data-ring-arc]") }));
         rings.forEach(({ arc }) => arc && gsap.set(arc, { strokeDashoffset: 1 }));
+        let railTween: gsap.core.Tween | null = null;
         const syncRings = () => {
           if (!fill) return;
           const tip = fill.getBoundingClientRect().bottom;
+          // Once the rail is fully drawn every ring is done, whatever half a
+          // pixel of rounding says about the last one.
+          const railDone = (railTween?.progress() ?? 0) >= 0.999;
           rings.forEach(({ ring, arc }) => {
             if (!arc) return;
             const r = ring.getBoundingClientRect();
@@ -76,7 +80,8 @@ export function Experience({ locale, copy }: ExperienceProps) {
             // time the tip reaches its center, or the last one never completes.
             const lead = 90;
             const center = r.top + r.height / 2;
-            const p = gsap.utils.clamp(0, 1, (tip - (center - lead)) / lead);
+            const raw = gsap.utils.clamp(0, 1, (tip - (center - lead)) / lead);
+            const p = railDone || raw >= 0.97 ? 1 : raw;
             arc.style.strokeDashoffset = String(1 - p);
             const job = ring.parentElement;
             if (p > 0) {
@@ -91,7 +96,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
           });
         };
         if (rail && fill) {
-          gsap.fromTo(
+          railTween = gsap.fromTo(
             fill,
             { scaleY: 0 },
             {
