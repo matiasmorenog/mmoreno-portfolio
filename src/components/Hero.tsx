@@ -194,7 +194,7 @@ export function Hero({ copy }: HeroProps) {
       >
         <div
           ref={mediaRef}
-          className="hero-escena absolute bottom-0 right-0 w-full max-lg:bottom-[calc(100lvh-100svh+15px)] max-lg:aspect-[950/780] lg:aspect-[16/9] lg:w-[93vw] [mask-image:linear-gradient(to_bottom,transparent,#000_70px)]"
+          className="hero-escena absolute bottom-0 right-0 w-full max-lg:bottom-[calc(100lvh-100svh+15px)] max-lg:aspect-[950/780] lg:aspect-[16/9] lg:w-[87vw] [mask-image:linear-gradient(to_bottom,transparent,#000_70px)]"
         >
           <picture>
             <source media="(min-width: 1024px)" srcSet="/hero/escena-r20261212.webp" />
@@ -207,9 +207,9 @@ export function Hero({ copy }: HeroProps) {
               className="block h-full w-full object-cover"
             />
           </picture>
-          {/* On phones the scene ends in a short dark fade into the hero background */}
+          {/* The scene ends in a short dark fade into the hero background */}
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[14%] bg-gradient-to-b from-transparent to-[var(--hero-bg)] lg:hidden"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[14%] bg-gradient-to-b from-transparent to-[var(--hero-bg)] lg:h-[12%]"
             aria-hidden
           />
         </div>
