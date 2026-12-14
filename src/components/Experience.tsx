@@ -72,8 +72,11 @@ export function Experience({ locale, copy }: ExperienceProps) {
           rings.forEach(({ ring, arc }) => {
             if (!arc) return;
             const r = ring.getBoundingClientRect();
+            // The rail ends at the last ring's center, so a ring has to be full by the
+            // time the tip reaches its center, or the last one never completes.
             const lead = 90;
-            const p = gsap.utils.clamp(0, 1, (tip - (r.top - lead)) / (r.height + lead));
+            const center = r.top + r.height / 2;
+            const p = gsap.utils.clamp(0, 1, (tip - (center - lead)) / lead);
             arc.style.strokeDashoffset = String(1 - p);
             const job = ring.parentElement;
             if (p > 0) {
@@ -98,7 +101,8 @@ export function Experience({ locale, copy }: ExperienceProps) {
               scrollTrigger: {
                 trigger: rail,
                 start: "top 70%",
-                end: "bottom 70%",
+                // clamp: if the page can't scroll that far, end at the bottom of the page.
+                end: "clamp(bottom 70%)",
                 scrub: 0.4,
                 onUpdate: syncRings,
               },
