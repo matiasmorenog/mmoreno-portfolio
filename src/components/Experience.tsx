@@ -61,7 +61,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
         // Each job's ring is driven by where the rail's tip is actually drawn: it
         // starts filling as the tip comes close and is complete, with a tick, once
         // the tip has gone through it. Measured live, so it stays in step on
-        // phones too, where the jobs stack as you scroll.
+        // phones too.
         const rings = gsap.utils
           .toArray<HTMLElement>("[data-ring]", section)
           .map((ring) => ({ ring, arc: ring.querySelector<SVGCircleElement>("[data-ring-arc]") }));
@@ -239,7 +239,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
               key={job.id}
               data-escena="true"
               style={{ ["--i" as string]: index }}
-              className="trabajo-apilado group/job relative"
+              className="group/job relative"
             >
               {/* Its ring on the timeline, level with the job's first line: it fills while you
                   read this job and ends in a tick. */}
