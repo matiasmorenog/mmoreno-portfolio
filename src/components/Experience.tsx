@@ -7,7 +7,8 @@ import { resetScramble, typeWords } from "@/lib/scramble";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experience, type Locale, type UiCopy } from "@/content/site";
 import { resolveTechItems } from "@/content/tech";
-import { TerminalWindow, tiltTerminals } from "@/components/MiniTerminal";
+import { TerminalWindow } from "@/components/MiniTerminal";
+import { attachTilt, canHoverTilt } from "@/lib/tilt";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -46,11 +47,31 @@ export function Experience({ locale, copy }: ExperienceProps) {
         });
       });
 
-      // Same tilt and lit border as the step terminals, with the mouse only.
-      const untilt = tiltTerminals(section, { scroll: false });
+      // Mouse only, and no tilt: the window rises a little, a soft light
+      // follows the pointer and the border lights up where it is.
+      const untilt: Array<() => void> = [];
+      if (canHoverTilt()) {
+        gsap.utils.toArray<HTMLElement>("[data-term]", section).forEach((term) => {
+          const unlift = attachTilt(term, { maxY: 0, maxX: 0, scale: 1, lift: -6 });
+          const glares = term.querySelectorAll<HTMLElement>("[data-glare]");
+          const light = (on: boolean) => () =>
+            glares.forEach((glare) => {
+              glare.style.opacity = on ? "1" : "0";
+            });
+          const on = light(true);
+          const off = light(false);
+          term.addEventListener("pointerenter", on);
+          term.addEventListener("pointerleave", off);
+          untilt.push(() => {
+            term.removeEventListener("pointerenter", on);
+            term.removeEventListener("pointerleave", off);
+            unlift();
+          });
+        });
+      }
 
       return () => {
-        untilt();
+        untilt.forEach((fn) => fn());
         mm.revert();
       };
     },
