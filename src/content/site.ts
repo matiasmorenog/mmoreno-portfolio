@@ -335,6 +335,7 @@ export const ui = {
         lines: ["loading projects", "setting up the desk", "kuma: ready"],
         enter: "Tap to enter",
         orKey: "or press",
+        skip: "Click, Enter or Esc to skip",
       },
     },
     projects: {
@@ -493,6 +494,7 @@ export const ui = {
         lines: ["cargando proyectos", "preparando el escritorio", "kuma: lista"],
         enter: "Tocá para entrar",
         orKey: "o apretá",
+        skip: "Clic, Enter o Esc para saltear",
       },
     },
     projects: {

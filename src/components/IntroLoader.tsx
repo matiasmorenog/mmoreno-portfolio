@@ -13,6 +13,7 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
   const [pct, setPct] = useState(0);
   const enterRef = useRef<HTMLButtonElement | null>(null);
   const reduce = useRef(false);
+  const rafRef = useRef(0);
 
   // Count 0 → 100 on every page load. Only skipped when moving between
   // pages without reloading (e.g. switching language), where it already ran.
@@ -43,11 +44,11 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
       // Ease in-out with a little hesitation in the middle, like a real load.
       const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       setPct(Math.round(eased * 100));
-      if (t < 1) raf = requestAnimationFrame(tick);
+      if (t < 1) rafRef.current = requestAnimationFrame(tick);
       else setPhase("ready");
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
   }, []);
 
   // Lock scroll while the intro is up.
@@ -59,8 +60,11 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
     document.documentElement.style.overflow = "hidden";
   }, [phase]);
 
+  // Enter when the count is done, or skip it any time while it runs.
   const enter = () => {
-    if (phase !== "ready") return;
+    if (phase !== "ready" && phase !== "loading") return;
+    cancelAnimationFrame(rafRef.current);
+    if (phase === "loading") setPct(100);
     window.scrollTo(0, 0);
     setPhase("leaving");
     markIntroDone();
@@ -68,10 +72,10 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
   };
 
   useEffect(() => {
-    if (phase !== "ready") return;
+    if (phase !== "ready" && phase !== "loading") return;
     enterRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
+      if (e.key === "Enter" || e.key === " " || e.key === "Escape") {
         e.preventDefault();
         enter();
       }
@@ -97,13 +101,15 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
         ref={enterRef}
         type="button"
         onClick={enter}
-        disabled={phase !== "ready"}
-        aria-label={copy.hero.intro.enter}
-        className="absolute inset-0 z-0 cursor-pointer outline-none disabled:cursor-progress"
+        disabled={phase === "leaving"}
+        aria-label={phase === "loading" ? copy.hero.intro.skip : copy.hero.intro.enter}
+        className="absolute inset-0 z-0 cursor-pointer outline-none"
       />
       <div className="pointer-events-none relative z-[1] flex flex-1 flex-col justify-between px-5 py-8 font-mono lg:px-[4.5vw] lg:py-12">
         <div className="text-[12px] uppercase tracking-[0.18em] text-[var(--accent-ink)]">
-          <span aria-hidden className="mr-2 text-[var(--accent)]">●</span>
+          <span aria-hidden className="mr-2 text-[var(--accent)]">
+            ●
+          </span>
           matias@tigre:~
         </div>
 
@@ -126,23 +132,23 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
             </span>
           </div>
           <div className="mt-5 h-[3px] w-full overflow-hidden rounded-full bg-[var(--border-strong)]">
-            <div
-              className="h-full bg-[var(--accent)]"
-              style={{ width: `${pct}%`, transition: "width 80ms linear" }}
-            />
+            <div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%`, transition: "width 80ms linear" }} />
           </div>
-          <p
-            className={`mt-6 text-[13px] uppercase tracking-[0.16em] transition-opacity duration-500 ${
-              phase === "loading" ? "opacity-0" : "opacity-100"
-            }`}
-          >
-            <span className="intro-enter text-[var(--text)]">{copy.hero.intro.enter}</span>
-            <span className="text-[var(--text-2)]">
-              {" "}
-              · {copy.hero.intro.orKey}{" "}
-              <kbd className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px]">
-                ⏎ Enter
-              </kbd>
+          <p className="relative mt-6 text-[13px] uppercase tracking-[0.16em]">
+            <span
+              className={`absolute left-0 top-0 text-[var(--text-3)] transition-opacity duration-300 ${
+                phase === "loading" ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              {copy.hero.intro.skip}
+            </span>
+            <span className={`transition-opacity duration-500 ${phase === "loading" ? "opacity-0" : "opacity-100"}`}>
+              <span className="intro-enter text-[var(--text)]">{copy.hero.intro.enter}</span>
+              <span className="text-[var(--text-2)]">
+                {" "}
+                · {copy.hero.intro.orKey}{" "}
+                <kbd className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px]">⏎ Enter</kbd>
+              </span>
             </span>
           </p>
         </div>
