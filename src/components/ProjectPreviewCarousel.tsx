@@ -206,25 +206,6 @@ export function ProjectPreviewCarousel({
       >
         <span aria-hidden="true">›</span>
       </button>
-
-      <div
-        className="absolute bottom-2 left-1/2 z-[2] flex -translate-x-1/2 gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)]/75 px-2 py-1.5 backdrop-blur-sm"
-        onPointerEnter={() => setHoveringControls(true)}
-        onPointerLeave={() => setHoveringControls(false)}
-      >
-        {slides.map((slide, index) => (
-          <button
-            key={slide.src}
-            type="button"
-            aria-label={`${index + 1} / ${slides.length}`}
-            aria-current={index === safeIndex ? "true" : undefined}
-            onClick={() => goTo(index)}
-            className={`h-2 w-2 rounded-full transition-colors ${
-              index === safeIndex ? "bg-[var(--accent)]" : "bg-[var(--border-strong)]"
-            }`}
-          />
-        ))}
-      </div>
     </div>
   );
 }
