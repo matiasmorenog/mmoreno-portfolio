@@ -11,7 +11,7 @@ export function TerminalWindow({ title, children }: { title: string; children: R
   return (
     <div
       data-window
-      className="overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--wine)] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.65)]"
+      className="relative overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--wine)] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.65)]"
     >
       <div data-bar className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
         <span data-dot aria-hidden className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
@@ -24,8 +24,63 @@ export function TerminalWindow({ title, children }: { title: string; children: R
       <div data-body className="px-4 py-5 font-mono text-[14px] leading-relaxed sm:px-6 sm:py-6 sm:text-[15px] xl:px-8 xl:py-7 xl:text-[16px]">
         {children}
       </div>
+      {/* Soft light that follows the mouse while the window tilts. */}
+      <span
+        data-glare
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300"
+        style={{
+          background:
+            "radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 181, 71, 0.10), transparent 60%)",
+        }}
+      />
     </div>
   );
+}
+
+/**
+ * 3D tilt on hover: each [data-term] leans toward the mouse and a soft light
+ * follows it. Only with a real mouse; the caller skips it for reduced motion.
+ */
+export function tiltTerminals(root: HTMLElement): () => void {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
+  const terms = gsap.utils.toArray<HTMLElement>("[data-term]", root);
+  const cleanups = terms.map((term) => {
+    const glare = term.querySelector<HTMLElement>("[data-glare]");
+    gsap.set(term, { transformPerspective: 900, transformOrigin: "50% 50%" });
+    const rotX = gsap.quickTo(term, "rotationX", { duration: 0.5, ease: "power3.out" });
+    const rotY = gsap.quickTo(term, "rotationY", { duration: 0.5, ease: "power3.out" });
+    const lift = gsap.quickTo(term, "scale", { duration: 0.5, ease: "power3.out" });
+
+    const move = (event: PointerEvent) => {
+      const rect = term.getBoundingClientRect();
+      const px = (event.clientX - rect.left) / rect.width - 0.5;
+      const py = (event.clientY - rect.top) / rect.height - 0.5;
+      rotY(px * 12);
+      rotX(-py * 9);
+      lift(1.02);
+      if (glare) {
+        glare.style.setProperty("--gx", `${(px + 0.5) * 100}%`);
+        glare.style.setProperty("--gy", `${(py + 0.5) * 100}%`);
+        glare.style.opacity = "1";
+      }
+    };
+    const leave = () => {
+      rotX(0);
+      rotY(0);
+      lift(1);
+      if (glare) glare.style.opacity = "0";
+    };
+
+    term.addEventListener("pointermove", move);
+    term.addEventListener("pointerleave", leave);
+    return () => {
+      term.removeEventListener("pointermove", move);
+      term.removeEventListener("pointerleave", leave);
+      gsap.set(term, { clearProps: "transform" });
+    };
+  });
+  return () => cleanups.forEach((fn) => fn());
 }
 
 /** The mini terminal for one step of "Cómo trabajo". Wrap it in an element with data-term. */

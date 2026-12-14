@@ -6,7 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 import { scramble, typeWords } from "@/lib/scramble";
-import { animateTerminals, DoneTerminal, StepTerminal } from "@/components/MiniTerminal";
+import { animateTerminals, DoneTerminal, StepTerminal, tiltTerminals } from "@/components/MiniTerminal";
 
 // One pose per step, each holding something from that step:
 // the brief, the layout on screen, the laptop while building, the launch.
@@ -289,7 +289,12 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
               scrollTrigger: { trigger: num, start: "top 85%", once: true },
             });
           });
-          return animateTerminals(section);
+          const untype = animateTerminals(section);
+          const untilt = tiltTerminals(section);
+          return () => {
+            untilt();
+            untype();
+          };
         });
       }
 

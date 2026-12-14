@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
-import { animateTerminals, DoneTerminal, StepTerminal } from "@/components/MiniTerminal";
+import { animateTerminals, DoneTerminal, StepTerminal, tiltTerminals } from "@/components/MiniTerminal";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -45,7 +45,12 @@ export function HowIWorkTerminal({ copy }: Props) {
           scrollTrigger: { trigger: section, start: "top 70%", once: true },
         });
 
-        return animateTerminals(section);
+        const untype = animateTerminals(section);
+        const untilt = tiltTerminals(section);
+        return () => {
+          untilt();
+          untype();
+        };
       });
 
       return () => mm.revert();
