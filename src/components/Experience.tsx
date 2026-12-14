@@ -105,9 +105,10 @@ export function Experience({ locale, copy }: ExperienceProps) {
               onUpdate: syncRings,
               scrollTrigger: {
                 trigger: rail,
-                start: "top 70%",
+                // The tip is drawn at the middle of the screen.
+                start: "top 50%",
                 // clamp: if the page can't scroll that far, end at the bottom of the page.
-                end: "clamp(bottom 70%)",
+                end: "clamp(bottom 50%)",
                 scrub: 0.4,
                 onUpdate: syncRings,
               },
@@ -140,7 +141,9 @@ export function Experience({ locale, copy }: ExperienceProps) {
             : null;
           ScrollTrigger.create({
             trigger: scene,
-            start: "top 72%",
+            // In step with the rail: the window comes in as the line, drawn at the
+            // middle of the screen, starts filling this job's ring.
+            start: "top 52%",
             onEnter: () => {
               enter?.play();
               gsap.set(words, { opacity: 1 });
