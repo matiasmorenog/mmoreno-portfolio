@@ -69,10 +69,9 @@ export function TerminalWindow({ title, children }: { title: string; children: R
  * 3D tilt on hover: each [data-term] leans toward the mouse and a soft light
  * follows it. Only with a real mouse; the caller skips it for reduced motion.
  */
-export function tiltTerminals(root: HTMLElement, { scroll = true }: { scroll?: boolean } = {}): () => void {
-  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    return scroll ? scrollTiltTerminals(root) : () => {};
-  }
+export function tiltTerminals(root: HTMLElement): () => void {
+  // Touch screens: no tilt at all (the automatic sway was removed on request).
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
   const terms = gsap.utils.toArray<HTMLElement>("[data-term]", root);
   const cleanups = terms.map((term) => {
     const glares = term.querySelectorAll<HTMLElement>("[data-glare]");
@@ -111,59 +110,6 @@ export function tiltTerminals(root: HTMLElement, { scroll = true }: { scroll?: b
     return () => {
       term.removeEventListener("pointermove", move);
       term.removeEventListener("pointerleave", leave);
-      gsap.set(term, { clearProps: "transform" });
-    };
-  });
-  return () => cleanups.forEach((fn) => fn());
-}
-
-/**
- * Touch screens have no mouse to follow, so each terminal sways on its own
- * while it is on screen: it leans slowly from side to side and up and down,
- * and the lit border travels around it with the lean. Off screen it rests.
- */
-function scrollTiltTerminals(root: HTMLElement): () => void {
-  const terms = gsap.utils.toArray<HTMLElement>("[data-term]", root);
-  const cleanups = terms.map((term, index) => {
-    const glares = term.querySelectorAll<HTMLElement>("[data-glare]");
-    const win = term.querySelector<HTMLElement>("[data-window]");
-    const side = index % 2 === 0 ? 1 : -1;
-    // A gentle lean: on a phone the window spans the whole width, so anything
-    // stronger pushes its edge out of the screen.
-    gsap.set(term, { transformPerspective: 1000, transformOrigin: "50% 50%" });
-
-    // Two waves with different lengths, so the sway never looks mechanical.
-    const pose = { x: 0, y: 0 };
-    const paint = () => {
-      gsap.set(term, { rotationX: pose.x * 4, rotationY: pose.y * 6 });
-      if (win) {
-        win.style.setProperty("--gx", `${50 + pose.y * 45}%`);
-        win.style.setProperty("--gy", `${50 - pose.x * 45}%`);
-      }
-    };
-    const sway = gsap.timeline({ paused: true, onUpdate: paint });
-    sway
-      .fromTo(pose, { y: -side }, { y: side, duration: 3.2, ease: "sine.inOut", repeat: -1, yoyo: true }, 0)
-      .fromTo(pose, { x: -1 }, { x: 1, duration: 2.3, ease: "sine.inOut", repeat: -1, yoyo: true }, 0);
-
-    const show = (on: boolean) => {
-      glares.forEach((glare) => {
-        glare.style.opacity = on ? "1" : "0";
-      });
-      if (on) sway.play();
-      else sway.pause();
-    };
-    const st = ScrollTrigger.create({
-      trigger: term,
-      start: "top bottom",
-      end: "bottom top",
-      onToggle: (self) => show(self.isActive),
-    });
-    if (st.isActive) show(true);
-
-    return () => {
-      st.kill();
-      sway.kill();
       gsap.set(term, { clearProps: "transform" });
     };
   });
