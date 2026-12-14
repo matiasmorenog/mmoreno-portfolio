@@ -10,7 +10,9 @@ import { HowIWork } from "@/components/HowIWork";
 import { HowIWorkTerminal } from "@/components/HowIWorkTerminal";
 
 // "terminal" = steps as a terminal session; "kuma" = previous layout, one Kuma pose per step.
-const PROCESS_LAYOUT: "terminal" | "kuma" = "terminal";
+// "kuma-terminal": a Kuma pose per step with a mini terminal beside it (current).
+// "terminal": terminals only, Kuma once. "kuma": the earlier big titles per step.
+const PROCESS_LAYOUT: "kuma-terminal" | "terminal" | "kuma" = "kuma-terminal";
 import { About } from "@/components/About";
 import { Experience } from "@/components/Experience";
 import { Faq } from "@/components/Faq";
@@ -38,7 +40,11 @@ export function SiteShell({ locale }: SiteShellProps) {
       <main id="main-content" tabIndex={-1} className="outline-none">
         <Hero copy={copy} />
         <Projects locale={locale} copy={copy} />
-        {PROCESS_LAYOUT === "terminal" ? <HowIWorkTerminal copy={copy} /> : <HowIWork copy={copy} />}
+        {PROCESS_LAYOUT === "terminal" ? (
+          <HowIWorkTerminal copy={copy} />
+        ) : (
+          <HowIWork copy={copy} terminals={PROCESS_LAYOUT === "kuma-terminal"} />
+        )}
         <About copy={copy} />
         <Experience locale={locale} copy={copy} />
         <Faq copy={copy} />

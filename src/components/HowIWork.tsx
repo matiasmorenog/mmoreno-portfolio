@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 import { scramble } from "@/lib/scramble";
+import { animateTerminals, DoneTerminal, StepTerminal } from "@/components/MiniTerminal";
 
 // One pose per step, each holding something from that step:
 // the brief, the layout on screen, the laptop while building, the launch.
@@ -35,9 +36,11 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type HowIWorkProps = {
   copy: UiCopy;
+  /** Show each step as a mini terminal that types itself, instead of the big title. */
+  terminals?: boolean;
 };
 
-export function HowIWork({ copy }: HowIWorkProps) {
+export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const layerRef = useRef<HTMLDivElement | null>(null);
   const { process: processCopy } = copy;
@@ -272,6 +275,10 @@ export function HowIWork({ copy }: HowIWorkProps) {
         });
       });
 
+      if (!reduce && terminals) {
+        mm.add("(min-width: 0px)", () => animateTerminals(section));
+      }
+
       if (!reduce) {
         gsap.utils.toArray<HTMLElement>("[data-bloque]", section).forEach((block) => {
           const label = block.querySelector("[data-etiqueta]");
@@ -345,7 +352,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
 
       return () => mm.revert();
     },
-    { scope: sectionRef },
+    { scope: sectionRef, dependencies: [terminals] },
   );
 
   const mark = processCopy.titleMark;
@@ -384,7 +391,7 @@ export function HowIWork({ copy }: HowIWorkProps) {
             <span className="text-mark">{mark}</span>
           </h2>
           <p data-bajada="true" className="mt-6 max-w-[40ch] text-[clamp(16px,1.8vw,20px)] text-[var(--text-2)]">
-            {processCopy.subtitle}
+            {terminals ? processCopy.terminal.subtitle : processCopy.subtitle}
           </p>
         </div>
       </div>
@@ -398,71 +405,97 @@ export function HowIWork({ copy }: HowIWorkProps) {
               key={step.title}
               data-escena="true"
               className={`relative grid items-center gap-x-3 px-5 py-12 lg:flex lg:min-h-[100svh] lg:py-16 lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
-                dogLeft
-                  ? "grid-cols-[minmax(0,38%)_minmax(0,1fr)] lg:justify-end"
-                  : "grid-cols-[minmax(0,1fr)_minmax(0,38%)] lg:justify-start"
+                terminals
+                  ? `grid-cols-1 ${dogLeft ? "lg:justify-end" : "lg:justify-start"}`
+                  : dogLeft
+                    ? "grid-cols-[minmax(0,38%)_minmax(0,1fr)] lg:justify-end"
+                    : "grid-cols-[minmax(0,1fr)_minmax(0,38%)] lg:justify-start"
               }`}
             >
               <div
                 data-kuma-mobile="true"
                 data-kuma-side={step.kumaSide}
                 className={`pointer-events-none relative z-[1] opacity-0 lg:hidden ${
-                  dogLeft ? "-ml-5" : "order-2 -mr-5"
+                  terminals
+                    ? `mb-2 w-[46%] ${dogLeft ? "-ml-2 justify-self-start" : "-mr-2 justify-self-end"}`
+                    : dogLeft
+                      ? "-ml-5"
+                      : "order-2 -mr-5"
                 }`}
                 aria-hidden
               >
                 <KumaPose src={KUMA_POSES[index] ?? KUMA_POSES[0]} />
               </div>
 
-              <div
-                data-bloque="true"
-                className={`relative z-10 w-full max-w-[560px] ${
-                  dogLeft ? "lg:pr-[8%]" : "lg:pl-[8%]"
-                }`}
-              >
-                <span
-                  data-numero-gigante="true"
-                  aria-hidden
-                  className="pointer-events-none absolute -left-4 top-1/2 -z-10 -translate-y-1/2 font-display text-[clamp(160px,28vw,420px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)] lg:-left-16"
-                >
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-
-                <span
-                  data-etiqueta="true"
-                  className={`inline-flex rounded-full px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] ${
-                    step.mine
-                      ? "bg-[var(--wine)] text-[var(--text)]"
-                      : "border border-[var(--border-strong)] text-[var(--text-2)]"
+              {terminals ? (
+                <div className={`relative z-10 w-full max-w-[560px] ${dogLeft ? "lg:pr-[8%]" : "lg:pl-[8%]"}`}>
+                  <span
+                    data-numero-gigante="true"
+                    aria-hidden
+                    className="pointer-events-none absolute -left-4 top-1/2 -z-10 -translate-y-1/2 font-display text-[clamp(160px,28vw,420px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)] lg:-left-16"
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div data-term>
+                    <StepTerminal step={step} index={index} term={processCopy.terminal} />
+                  </div>
+                  {index === processCopy.steps.length - 1 ? (
+                    <div data-term className="mt-5">
+                      <DoneTerminal term={processCopy.terminal} />
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <div
+                  data-bloque="true"
+                  className={`relative z-10 w-full max-w-[560px] ${
+                    dogLeft ? "lg:pr-[8%]" : "lg:pl-[8%]"
                   }`}
                 >
-                  {processCopy.stepWord} {index + 1} · {step.side}
-                </span>
+                  <span
+                    data-numero-gigante="true"
+                    aria-hidden
+                    className="pointer-events-none absolute -left-4 top-1/2 -z-10 -translate-y-1/2 font-display text-[clamp(160px,28vw,420px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)] lg:-left-16"
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
 
-                <h3 className="mt-6 font-display text-[clamp(28px,5vw,64px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text)]">
-                  {words.map((word, wordIndex) => (
-                    <span
-                      key={`${step.title}-${word}-${wordIndex}`}
-                      className="mr-[0.25em] inline-block overflow-hidden pb-[0.08em] align-bottom last:mr-0"
-                    >
+                  <span
+                    data-etiqueta="true"
+                    className={`inline-flex rounded-full px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] ${
+                      step.mine
+                        ? "bg-[var(--wine)] text-[var(--text)]"
+                        : "border border-[var(--border-strong)] text-[var(--text-2)]"
+                    }`}
+                  >
+                    {processCopy.stepWord} {index + 1} · {step.side}
+                  </span>
+
+                  <h3 className="mt-6 font-display text-[clamp(28px,5vw,64px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text)]">
+                    {words.map((word, wordIndex) => (
                       <span
-                        data-palabra="true"
-                        className={`inline-block ${
-                          wordIndex >= words.length - 2 ? "text-[var(--accent-ink)]" : ""
-                        }`}
+                        key={`${step.title}-${word}-${wordIndex}`}
+                        className="mr-[0.25em] inline-block overflow-hidden pb-[0.08em] align-bottom last:mr-0"
                       >
-                        {word}
+                        <span
+                          data-palabra="true"
+                          className={`inline-block ${
+                            wordIndex >= words.length - 2 ? "text-[var(--accent-ink)]" : ""
+                          }`}
+                        >
+                          {word}
+                        </span>
                       </span>
-                    </span>
-                  ))}
-                </h3>
-                <p
-                  data-bajada="true"
-                  className="mt-5 max-w-[48ch] text-[clamp(15px,1.5vw,18px)] leading-relaxed text-[var(--text-2)]"
-                >
-                  {step.body}
-                </p>
-              </div>
+                    ))}
+                  </h3>
+                  <p
+                    data-bajada="true"
+                    className="mt-5 max-w-[48ch] text-[clamp(15px,1.5vw,18px)] leading-relaxed text-[var(--text-2)]"
+                  >
+                    {step.body}
+                  </p>
+                </div>
+              )}
             </li>
           );
         })}
