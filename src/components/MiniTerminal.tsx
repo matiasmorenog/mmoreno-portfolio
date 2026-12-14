@@ -21,7 +21,7 @@ export function TerminalWindow({ title, children }: { title: string; children: R
           {title}
         </span>
       </div>
-      <div data-body className="px-5 py-5 font-mono text-[13px] leading-relaxed sm:px-6 sm:py-6 sm:text-[14px]">
+      <div data-body className="px-4 py-5 font-mono text-[14px] leading-relaxed sm:px-6 sm:py-6 sm:text-[15px] xl:px-8 xl:py-7 xl:text-[16px]">
         {children}
       </div>
     </div>
@@ -48,14 +48,14 @@ export function StepTerminal({ step, index, term }: { step: Step; index: number;
       <h3
         data-type
         data-speed="0.03"
-        className="mt-3 font-display text-[clamp(20px,2.2vw,26px)] font-bold tracking-[-0.02em] text-[var(--text)]"
+        className="mt-3 font-display text-[clamp(22px,2.4vw,30px)] font-bold tracking-[-0.02em] text-[var(--text)]"
       >
         {step.title}
       </h3>
       <p
         data-type
         data-speed="0.012"
-        className="mt-2 max-w-[60ch] font-sans text-[15px] leading-relaxed text-[var(--text-2)]"
+        className="mt-2 max-w-[60ch] font-sans text-[16px] leading-relaxed xl:text-[17px] text-[var(--text-2)]"
       >
         {step.body}
       </p>

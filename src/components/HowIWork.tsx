@@ -393,7 +393,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
             <li
               key={step.title}
               data-escena="true"
-              className={`relative grid items-center gap-x-3 px-5 py-12 lg:flex lg:min-h-[100svh] lg:py-16 lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
+              className={`relative grid items-center gap-x-3 ${terminals ? "px-3 sm:px-5" : "px-5"} py-12 lg:flex lg:min-h-[100svh] lg:py-16 lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
                 terminals
                   ? `grid-cols-1 ${dogLeft ? "lg:justify-end" : "lg:justify-start"}`
                   : dogLeft
@@ -406,7 +406,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                 data-kuma-side={step.kumaSide}
                 className={`pointer-events-none relative z-[1] opacity-0 lg:hidden ${
                   terminals
-                    ? `mb-2 w-[46%] ${dogLeft ? "-ml-2 justify-self-start" : "-mr-2 justify-self-end"}`
+                    ? `mb-2 w-[62%] ${dogLeft ? "-ml-2 justify-self-start" : "-mr-2 justify-self-end"}`
                     : dogLeft
                       ? "-ml-5"
                       : "order-2 -mr-5"
@@ -417,7 +417,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
               </div>
 
               {terminals ? (
-                <div className={`relative z-10 w-full max-w-[560px] ${dogLeft ? "lg:pr-[8%]" : "lg:pl-[8%]"}`}>
+                <div className={`relative z-10 w-full max-w-[560px] xl:max-w-[680px] ${dogLeft ? "lg:pr-[8%] xl:pr-[5%]" : "lg:pl-[8%] xl:pl-[5%]"}`}>
                   {/* The step number sits above its terminal, never behind it. */}
                   <span
                     data-numero-paso="true"
@@ -503,7 +503,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
             key={pose.label}
             data-kuma-desktop="true"
             data-kuma-side={pose.side}
-            className={`absolute bottom-[8svh] w-[min(32vw,min(70svh,470px))] opacity-0 ${
+            className={`absolute bottom-[6svh] w-[min(32vw,min(70svh,470px))] xl:w-[min(37vw,min(80svh,580px))] opacity-0 ${
               pose.side === "left"
                 ? "left-[4vw] origin-bottom-left -translate-x-[120%]"
                 : "right-[4vw] origin-bottom-right translate-x-[120%]"
