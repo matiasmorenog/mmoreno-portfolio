@@ -24,6 +24,10 @@ const KUMA_POSES = [
 // empty space under its feet in the picture.
 const KUMA_PHONE_DROP = ["mb-3 translate-y-[17%]", "mb-3", "mb-9", "mb-3"] as const;
 
+// Poses drawn facing away from their terminal are flipped so Kuma looks at it
+// (step 2: she sits to the right of the terminal and her monitor faces right).
+const KUMA_MIRRORED = [false, true, false, false] as const;
+
 function KumaPose({ src, mirrored = false }: { src: string; mirrored?: boolean }) {
   return (
     <img
@@ -457,7 +461,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                 }`}
                 aria-hidden
               >
-                <KumaPose src={KUMA_POSES[index] ?? KUMA_POSES[0]} />
+                <KumaPose src={KUMA_POSES[index] ?? KUMA_POSES[0]} mirrored={KUMA_MIRRORED[index] ?? false} />
               </div>
 
               {terminals ? (
