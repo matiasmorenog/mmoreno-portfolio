@@ -27,6 +27,8 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
       });
       return () => cancelAnimationFrame(raf);
     }
+    // Always start at the hero: stop the browser from restoring the old scroll.
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
     if (reduce.current) {
       raf = requestAnimationFrame(() => {
@@ -59,6 +61,7 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
 
   const enter = () => {
     if (phase !== "ready") return;
+    window.scrollTo(0, 0);
     setPhase("leaving");
     markIntroDone();
     window.setTimeout(() => setPhase("gone"), reduce.current ? 250 : 900);
