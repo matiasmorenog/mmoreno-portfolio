@@ -463,9 +463,12 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                     aria-hidden
                     className="pointer-events-none relative mb-6 block w-fit font-[family-name:var(--font-pixel)] leading-[0.8] lg:absolute lg:bottom-full lg:left-0 lg:mb-8"
                   >
-                    {/* Game HUD: one strip on top (stage, progress, XP), the big arcade number below,
-                        both lined up with the terminal's left edge. */}
-                    <span className="flex items-center gap-3 text-[11px] leading-none text-[var(--text-3)] sm:text-[12px]">
+                    {/* Game HUD: the big arcade number, then a strip (stage, progress, XP)
+                        between it and the terminal, both lined up with the terminal's left edge. */}
+                    <span className="block text-[clamp(104px,20vw,230px)]">
+                      <ArcadeNumber value={String(index + 1).padStart(2, "0")} />
+                    </span>
+                    <span className="mt-5 flex items-center gap-3 text-[11px] leading-none text-[var(--text-3)] sm:text-[12px]">
                       <span className="text-[13px] sm:text-[15px]">STAGE</span>
                       <span className="flex gap-[4px]">
                         {processCopy.steps.map((_, b) => (
@@ -487,9 +490,6 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                       >
                         +25 XP
                       </span>
-                    </span>
-                    <span className="mt-4 block text-[clamp(104px,20vw,230px)]">
-                      <ArcadeNumber value={String(index + 1).padStart(2, "0")} />
                     </span>
                   </span>
                   <div data-term>
