@@ -8,6 +8,7 @@ import type { UiCopy } from "@/content/site";
 import { scramble, typeWords } from "@/lib/scramble";
 import { animateTerminals, StepTerminal, tiltTerminals, withHighlight } from "@/components/MiniTerminal";
 import { ArcadeNumber, animateArcadeNumbers } from "@/components/ArcadeNumber";
+import { StepPathSvg, animateStepPath } from "@/components/StepPath";
 
 // One pose per step, each holding something from that step:
 // the brief, the layout on screen, the laptop while building, the launch.
@@ -362,7 +363,14 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
         });
       }
 
-      return () => mm.revert();
+      // A path that curves from stage number to stage number as you scroll.
+      const pathWrap = terminals ? section.querySelector<HTMLElement>("[data-path-wrap]") : null;
+      const unpath = pathWrap ? animateStepPath(pathWrap, !reduce) : () => {};
+
+      return () => {
+        unpath();
+        mm.revert();
+      };
     },
     { scope: sectionRef, dependencies: [terminals] },
   );
@@ -410,6 +418,8 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
         </div>
       </div>
 
+      <div data-path-wrap={terminals ? "true" : undefined} className="relative">
+      {terminals && <StepPathSvg />}
       <ol>
         {processCopy.steps.map((step, index) => {
           const words = step.title.split(" ");
@@ -453,20 +463,10 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                     aria-hidden
                     className="pointer-events-none relative mb-6 block w-fit font-[family-name:var(--font-pixel)] leading-[0.8] lg:absolute lg:bottom-full lg:left-0 lg:mb-8"
                   >
-                    {/* Game HUD: stage label, big arcade number, then the run's progress. */}
-                    <span className="flex items-end gap-3">
-                      <span className="pb-[0.4em] text-[13px] leading-none text-[var(--text-3)] sm:text-[15px]">STAGE</span>
-                      <span className="text-[clamp(104px,20vw,230px)]">
-                        <ArcadeNumber value={String(index + 1).padStart(2, "0")} />
-                      </span>
-                      <span
-                        data-xp-pop="true"
-                        className="pb-[1.6em] text-[13px] leading-none text-[var(--accent-ink)] opacity-0 sm:text-[16px]"
-                      >
-                        +25 XP
-                      </span>
-                    </span>
-                    <span className="mt-4 flex items-center gap-3 text-[11px] leading-none text-[var(--text-3)] sm:text-[12px]">
+                    {/* Game HUD: one strip on top (stage, progress, XP), the big arcade number below,
+                        both lined up with the terminal's left edge. */}
+                    <span className="flex items-center gap-3 text-[11px] leading-none text-[var(--text-3)] sm:text-[12px]">
+                      <span className="text-[13px] sm:text-[15px]">STAGE</span>
                       <span className="flex gap-[4px]">
                         {processCopy.steps.map((_, b) => (
                           <span
@@ -481,6 +481,15 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                       <span>
                         {index + 1}/{processCopy.steps.length}
                       </span>
+                      <span
+                        data-xp-pop="true"
+                        className="text-[13px] text-[var(--accent-ink)] opacity-0 sm:text-[15px]"
+                      >
+                        +25 XP
+                      </span>
+                    </span>
+                    <span className="mt-4 block text-[clamp(104px,20vw,230px)]">
+                      <ArcadeNumber value={String(index + 1).padStart(2, "0")} />
                     </span>
                   </span>
                   <div data-term>
@@ -542,6 +551,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           );
         })}
       </ol>
+      </div>
 
       {/* Desktop fixed cast: CSS-hidden until GSAP opens the layer inside #como-trabajo */}
       {terminals ? null : (

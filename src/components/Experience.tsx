@@ -27,7 +27,40 @@ export function Experience({ locale, copy }: ExperienceProps) {
 
       const mm = gsap.matchMedia();
 
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        section.querySelectorAll<HTMLElement>("[data-timeline-dot]").forEach((dot) => {
+          dot.dataset.on = "true";
+        });
+      });
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // The rail fills with the scroll; each job's dot lights up as the tip reaches it.
+        const timeline = section.querySelector<HTMLElement>("[data-timeline]");
+        const fill = section.querySelector<HTMLElement>("[data-timeline-fill]");
+        if (timeline && fill) {
+          gsap.fromTo(
+            fill,
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              ease: "none",
+              scrollTrigger: { trigger: timeline, start: "top 70%", end: "bottom 70%", scrub: 0.4 },
+            },
+          );
+        }
+        gsap.utils.toArray<HTMLElement>("[data-timeline-dot]", section).forEach((dot) => {
+          ScrollTrigger.create({
+            trigger: dot,
+            start: "center 70%",
+            onEnter: () => {
+              dot.dataset.on = "true";
+            },
+            onLeaveBack: () => {
+              delete dot.dataset.on;
+            },
+          });
+        });
+
         const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
         scenes.forEach((scene) => {
           const words = scene.querySelectorAll<HTMLElement>("[data-palabra]");
@@ -108,7 +141,15 @@ export function Experience({ locale, copy }: ExperienceProps) {
         </p>
       </div>
 
-      <ol className="mt-10 space-y-5 px-5 pb-16 lg:px-[max(4vw,calc((100vw-1280px)/2))]">
+      <div className="mt-10 px-5 pb-16 lg:px-[max(4vw,calc((100vw-1280px)/2))]">
+      <ol data-timeline="true" className="relative space-y-5 pl-8 sm:pl-14">
+        {/* The timeline: a thin rail beside the jobs that fills as you scroll. */}
+        <span aria-hidden className="pointer-events-none absolute bottom-0 left-[9px] top-0 w-[2px] bg-[var(--border)] sm:left-[19px]">
+          <span
+            data-timeline-fill="true"
+            className="absolute inset-0 origin-top bg-[var(--accent)] shadow-[0_0_10px_rgba(255,181,71,0.5)]"
+          />
+        </span>
         {experience.map((job, index) => {
           const localized = job[locale];
           const words = localized.role.split(" ");
@@ -119,6 +160,12 @@ export function Experience({ locale, copy }: ExperienceProps) {
               style={{ ["--i" as string]: index }}
               className="trabajo-apilado"
             >
+              {/* Its dot on the timeline fills in when the rail reaches this job. */}
+              <span
+                aria-hidden
+                data-timeline-dot="true"
+                className="pointer-events-none absolute -left-[30px] top-7 h-3.5 w-3.5 rounded-full border-2 border-[var(--accent)] bg-[var(--wine)] transition-[background-color,box-shadow] duration-300 data-[on=true]:bg-[var(--accent)] data-[on=true]:shadow-[0_0_14px_rgba(255,181,71,0.7)] sm:-left-[44px] sm:h-4 sm:w-4"
+              />
               <div data-term>
                 <TerminalWindow title={`${copy.experience.folder}/${job.id}`}>
                   <div className="flex flex-wrap items-baseline justify-between gap-3 font-mono text-[12px] sm:text-[13px]">
@@ -177,6 +224,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
           );
         })}
       </ol>
+      </div>
     </section>
   );
 }
