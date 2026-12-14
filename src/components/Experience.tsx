@@ -38,6 +38,29 @@ export function Experience({ locale, copy }: ExperienceProps) {
         // The rail fills with the scroll.
         const timeline = section.querySelector<HTMLElement>("[data-timeline]");
         const fill = section.querySelector<HTMLElement>("[data-timeline-fill]");
+        // Each job's ring is driven by where the rail's tip is actually drawn: it
+        // starts filling as the tip comes close and is complete, with a tick, once
+        // the tip has gone through it. Measured live, so it stays in step on
+        // phones too, where the jobs stack as you scroll.
+        const rings = gsap.utils
+          .toArray<HTMLElement>("[data-ring]", section)
+          .map((ring) => ({ ring, arc: ring.querySelector<SVGCircleElement>("[data-ring-arc]") }));
+        rings.forEach(({ arc }) => arc && gsap.set(arc, { strokeDashoffset: 1 }));
+        const syncRings = () => {
+          if (!fill) return;
+          const tip = fill.getBoundingClientRect().bottom;
+          rings.forEach(({ ring, arc }) => {
+            if (!arc) return;
+            const r = ring.getBoundingClientRect();
+            const lead = 90;
+            const p = gsap.utils.clamp(0, 1, (tip - (r.top - lead)) / (r.height + lead));
+            arc.style.strokeDashoffset = String(1 - p);
+            if (p > 0) ring.dataset.on = "true";
+            else delete ring.dataset.on;
+            if (p >= 1) ring.dataset.done = "true";
+            else delete ring.dataset.done;
+          });
+        };
         if (timeline && fill) {
           gsap.fromTo(
             fill,
@@ -45,30 +68,17 @@ export function Experience({ locale, copy }: ExperienceProps) {
             {
               scaleY: 1,
               ease: "none",
-              scrollTrigger: { trigger: timeline, start: "top 70%", end: "bottom 70%", scrub: 0.4 },
+              onUpdate: syncRings,
+              scrollTrigger: {
+                trigger: timeline,
+                start: "top 70%",
+                end: "bottom 70%",
+                scrub: 0.4,
+                onUpdate: syncRings,
+              },
             },
           );
         }
-        // Each job's ring fills as the rail's tip reaches it (same 70% line as the
-        // rail), over a short stretch of scroll, then shows a tick.
-        gsap.utils.toArray<HTMLElement>("[data-escena]", section).forEach((scene) => {
-          const ring = scene.querySelector<HTMLElement>("[data-ring]");
-          const arc = scene.querySelector<SVGCircleElement>("[data-ring-arc]");
-          if (!ring || !arc) return;
-          gsap.set(arc, { strokeDashoffset: 1 });
-          ScrollTrigger.create({
-            trigger: ring,
-            start: "top 70%",
-            end: "+=140",
-            onUpdate: (self) => {
-              gsap.to(arc, { strokeDashoffset: 1 - self.progress, duration: 0.25, overwrite: true });
-              if (self.progress > 0.97) ring.dataset.done = "true";
-              else delete ring.dataset.done;
-              if (self.progress > 0) ring.dataset.on = "true";
-              else delete ring.dataset.on;
-            },
-          });
-        });
 
         const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
         scenes.forEach((scene) => {
