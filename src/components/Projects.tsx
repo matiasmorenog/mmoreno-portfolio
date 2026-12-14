@@ -40,6 +40,20 @@ export function Projects({ locale, copy }: ProjectsProps) {
         gsap.set(section, { clearProps: "autoAlpha" });
       });
 
+      // Cards stick just below the pinned title, wherever its height lands.
+      const head = stage.querySelector<HTMLElement>("[data-proj-head]");
+      const fitStack = () => {
+        if (!head) return;
+        const top = parseFloat(getComputedStyle(head).top) || 0;
+        track.style.setProperty("--stack-top", `${Math.round(top + head.offsetHeight + 12)}px`);
+      };
+      fitStack();
+      const headSize = new ResizeObserver(() => {
+        fitStack();
+        ScrollTrigger.refresh();
+      });
+      if (head) headSize.observe(head);
+
       // Stacked cards: each card sticks a little lower than the previous one and
       // covers it; the one underneath shrinks and dims as the next arrives.
       mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -57,7 +71,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
               scrollTrigger: {
                 trigger: cards[index + 1],
                 start: "top bottom",
-                end: "top 30%",
+                end: () => `top ${track.style.getPropertyValue("--stack-top") || "30%"}`,
                 scrub: true,
               },
             },
@@ -87,6 +101,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
         : [];
 
       return () => {
+        headSize.disconnect();
         untilt.forEach((fn) => fn());
         mm.revert();
       };
@@ -105,25 +120,29 @@ export function Projects({ locale, copy }: ProjectsProps) {
         ref={stageRef}
         className="pb-[18vh] pt-24 lg:pt-28 motion-reduce:pb-16 motion-reduce:lg:py-28"
       >
-        <header className="px-5 lg:px-[max(4vw,calc((100vw-1280px)/2))]">
-          <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
+        {/* The title stays pinned under the site header while the cards stack below it. */}
+        <header
+          data-proj-head="true"
+          className="z-10 bg-[var(--section)] px-5 lg:px-[max(4vw,calc((100vw-1280px)/2))] motion-safe:sticky motion-safe:top-[64px] motion-safe:py-3 motion-safe:lg:py-5"
+        >
+          <p className="mb-2 text-[12px] lg:mb-4 font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
             {copy.nav.projects}
           </p>
           <h2
             id="proyectos-titulo"
-            className="reveal font-display text-[clamp(30px,4vw,52px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text)]"
+            className="reveal font-display text-[clamp(26px,4vw,52px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text)]"
           >
             {copy.projects.titleBefore}{" "}
             <span className="text-mark">{copy.projects.titleMark}</span>
           </h2>
-          <p className="mt-3 max-w-[40ch] text-[15px] leading-snug text-[var(--text-2)] lg:mt-3.5 lg:text-[16px]">
+          <p className="mt-2 max-w-[40ch] text-[14px] leading-snug text-[var(--text-2)] lg:mt-3.5 lg:text-[16px]">
             {copy.projects.subtitle}
           </p>
         </header>
 
         <div
           ref={trackRef}
-          className="mx-auto mt-8 flex max-w-[1040px] flex-col gap-[12vh] px-5 lg:mt-12 lg:px-[4vw] xl:px-0 motion-reduce:gap-6 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2"
+          className="mx-auto mt-3 flex max-w-[1040px] flex-col gap-[12vh] px-5 lg:mt-5 lg:px-[4vw] xl:px-0 motion-reduce:gap-6 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2"
         >
           {projects.map((project, index) => {
             const localized = project[locale];
@@ -155,7 +174,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 onPointerLeave={() =>
                   setPausedCardId((current) => (current === project.id ? null : current))
                 }
-                className="project-card trabajo-apilado group/card relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] motion-safe:sticky motion-safe:top-[calc(84px+var(--i)*16px)] lg:max-h-[calc(100svh-150px)] motion-safe:lg:top-[calc(104px+var(--i)*20px)]"
+                className="project-card trabajo-apilado group/card relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] motion-safe:sticky motion-safe:top-[calc(var(--stack-top,84px)+var(--i)*16px)] lg:max-h-[calc(100svh-var(--stack-top,104px)-40px)] motion-safe:lg:top-[calc(var(--stack-top,104px)+var(--i)*20px)]"
               >
                 <span
                   aria-hidden
