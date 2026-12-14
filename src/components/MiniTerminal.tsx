@@ -47,6 +47,19 @@ export function TerminalWindow({ title, children }: { title: string; children: R
             "radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 181, 71, 0.10), transparent 60%)",
         }}
       />
+      {/* Border that lights up in amber where the mouse is. */}
+      <span
+        data-glare
+        aria-hidden
+        className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300"
+        style={{
+          padding: "1.5px",
+          background: "radial-gradient(260px circle at var(--gx, 50%) var(--gy, 50%), var(--accent), transparent 70%)",
+          WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+          WebkitMaskComposite: "xor",
+          maskComposite: "exclude",
+        }}
+      />
     </div>
   );
 }
@@ -59,7 +72,8 @@ export function tiltTerminals(root: HTMLElement): () => void {
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
   const terms = gsap.utils.toArray<HTMLElement>("[data-term]", root);
   const cleanups = terms.map((term) => {
-    const glare = term.querySelector<HTMLElement>("[data-glare]");
+    const glares = term.querySelectorAll<HTMLElement>("[data-glare]");
+    const win = term.querySelector<HTMLElement>("[data-window]");
     gsap.set(term, { transformPerspective: 900, transformOrigin: "50% 50%" });
     const rotX = gsap.quickTo(term, "rotationX", { duration: 0.5, ease: "power3.out" });
     const rotY = gsap.quickTo(term, "rotationY", { duration: 0.5, ease: "power3.out" });
@@ -72,17 +86,21 @@ export function tiltTerminals(root: HTMLElement): () => void {
       rotY(px * 12);
       rotX(-py * 9);
       lift(1.05);
-      if (glare) {
-        glare.style.setProperty("--gx", `${(px + 0.5) * 100}%`);
-        glare.style.setProperty("--gy", `${(py + 0.5) * 100}%`);
-        glare.style.opacity = "1";
+      if (win) {
+        win.style.setProperty("--gx", `${(px + 0.5) * 100}%`);
+        win.style.setProperty("--gy", `${(py + 0.5) * 100}%`);
       }
+      glares.forEach((glare) => {
+        glare.style.opacity = "1";
+      });
     };
     const leave = () => {
       rotX(0);
       rotY(0);
       lift(1);
-      if (glare) glare.style.opacity = "0";
+      glares.forEach((glare) => {
+        glare.style.opacity = "0";
+      });
     };
 
     term.addEventListener("pointermove", move);
