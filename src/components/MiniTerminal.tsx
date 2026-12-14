@@ -118,43 +118,54 @@ export function tiltTerminals(root: HTMLElement, { scroll = true }: { scroll?: b
 }
 
 /**
- * Touch screens have no mouse to follow, so the tilt runs with the scroll:
- * each terminal leans back as it comes up, sits flat in the middle of the
- * screen and leans forward as it leaves, turning a little toward its side.
- * The border light slides down the window and is brightest in the middle.
+ * Touch screens have no mouse to follow, so each terminal sways on its own
+ * while it is on screen: it leans slowly from side to side and up and down,
+ * and the lit border travels around it with the lean. Off screen it rests.
  */
 function scrollTiltTerminals(root: HTMLElement): () => void {
   const terms = gsap.utils.toArray<HTMLElement>("[data-term]", root);
-  const triggers = terms.map((term, index) => {
+  const cleanups = terms.map((term, index) => {
     const glares = term.querySelectorAll<HTMLElement>("[data-glare]");
     const win = term.querySelector<HTMLElement>("[data-window]");
     const side = index % 2 === 0 ? 1 : -1;
-    gsap.set(term, { transformPerspective: 900, transformOrigin: "50% 50%" });
-    const rotX = gsap.quickTo(term, "rotationX", { duration: 0.4, ease: "power2.out" });
-    const rotY = gsap.quickTo(term, "rotationY", { duration: 0.4, ease: "power2.out" });
-    return ScrollTrigger.create({
+    gsap.set(term, { transformPerspective: 700, transformOrigin: "50% 50%" });
+
+    // Two waves with different lengths, so the sway never looks mechanical.
+    const pose = { x: 0, y: 0 };
+    const paint = () => {
+      gsap.set(term, { rotationX: pose.x * 7, rotationY: pose.y * 11 });
+      if (win) {
+        win.style.setProperty("--gx", `${50 + pose.y * 45}%`);
+        win.style.setProperty("--gy", `${50 - pose.x * 45}%`);
+      }
+    };
+    const sway = gsap.timeline({ paused: true, onUpdate: paint });
+    sway
+      .fromTo(pose, { y: -side }, { y: side, duration: 3.2, ease: "sine.inOut", repeat: -1, yoyo: true }, 0)
+      .fromTo(pose, { x: -1 }, { x: 1, duration: 2.3, ease: "sine.inOut", repeat: -1, yoyo: true }, 0);
+
+    const show = (on: boolean) => {
+      glares.forEach((glare) => {
+        glare.style.opacity = on ? "1" : "0";
+      });
+      if (on) sway.play();
+      else sway.pause();
+    };
+    const st = ScrollTrigger.create({
       trigger: term,
       start: "top bottom",
       end: "bottom top",
-      onUpdate(self) {
-        const t = self.progress * 2 - 1; // -1 entering, 0 centered, 1 leaving
-        rotX(-t * 10);
-        rotY(side * t * 6);
-        if (win) {
-          win.style.setProperty("--gx", `${50 + side * t * 40}%`);
-          win.style.setProperty("--gy", `${self.progress * 100}%`);
-        }
-        const light = String(Math.max(0, 1 - Math.abs(t) * 1.6));
-        glares.forEach((glare) => {
-          glare.style.opacity = light;
-        });
-      },
+      onToggle: (self) => show(self.isActive),
     });
+    if (st.isActive) show(true);
+
+    return () => {
+      st.kill();
+      sway.kill();
+      gsap.set(term, { clearProps: "transform" });
+    };
   });
-  return () => {
-    triggers.forEach((st) => st.kill());
-    terms.forEach((term) => gsap.set(term, { clearProps: "transform" }));
-  };
+  return () => cleanups.forEach((fn) => fn());
 }
 
 /** The mini terminal for one step of "Cómo trabajo". Wrap it in an element with data-term. */
