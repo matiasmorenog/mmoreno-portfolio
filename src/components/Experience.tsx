@@ -49,16 +49,17 @@ export function Experience({ locale, copy }: ExperienceProps) {
             },
           );
         }
-        // Each job's ring fills while you scroll through that job, then shows a tick.
+        // Each job's ring fills as the rail's tip reaches it (same 70% line as the
+        // rail), over a short stretch of scroll, then shows a tick.
         gsap.utils.toArray<HTMLElement>("[data-escena]", section).forEach((scene) => {
           const ring = scene.querySelector<HTMLElement>("[data-ring]");
           const arc = scene.querySelector<SVGCircleElement>("[data-ring-arc]");
           if (!ring || !arc) return;
           gsap.set(arc, { strokeDashoffset: 1 });
           ScrollTrigger.create({
-            trigger: scene,
+            trigger: ring,
             start: "top 70%",
-            end: () => `+=${Math.max(scene.offsetHeight, window.innerHeight * 0.5)}`,
+            end: "+=140",
             onUpdate: (self) => {
               gsap.to(arc, { strokeDashoffset: 1 - self.progress, duration: 0.25, overwrite: true });
               if (self.progress > 0.97) ring.dataset.done = "true";
