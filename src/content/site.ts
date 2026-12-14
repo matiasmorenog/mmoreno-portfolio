@@ -339,8 +339,8 @@ export const ui = {
       },
     },
     projects: {
-      titleBefore: "Some of the products that are",
-      titleMark: "already online",
+      titleBefore: "Some of the projects",
+      titleMark: "I've built",
       subtitle: "Custom systems, demos and concepts. Take a look at the screens.",
       live: "Live",
       demo: "Live Demo",
@@ -498,8 +498,8 @@ export const ui = {
       },
     },
     projects: {
-      titleBefore: "Algunos de los productos que",
-      titleMark: "ya están online",
+      titleBefore: "Algunos de los proyectos que",
+      titleMark: "construí",
       subtitle: "Sistemas a medida, demos y conceptos. Mirá las pantallas.",
       live: "En vivo",
       demo: "Ver demo",
