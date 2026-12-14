@@ -452,7 +452,7 @@ export const ui = {
       href: "/cv/Matias_Moreno_CV_ATS_EN.pdf",
     },
     footer: {
-      note: "Rewrite in progress — production still serves v1 until cutover.",
+      note: "Built with Next.js and GSAP · Tigre, Buenos Aires.",
       sections: "Sections",
       social: "Social",
     },
@@ -599,7 +599,7 @@ export const ui = {
       href: "/cv/Matias_Moreno_CV_ATS_ES.pdf",
     },
     footer: {
-      note: "Rewrite en curso — producción sigue en v1 hasta el cutover.",
+      note: "Hecho con Next.js y GSAP · Tigre, Buenos Aires.",
       sections: "Secciones",
       social: "Redes",
     },
