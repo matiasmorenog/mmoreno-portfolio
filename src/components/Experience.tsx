@@ -7,8 +7,18 @@ import { resetScramble, typeWords } from "@/lib/scramble";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experience, type Locale, type UiCopy } from "@/content/site";
 import { resolveTechItems } from "@/content/tech";
+import { attachTilt, canHoverTilt } from "@/lib/tilt";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+/**
+ * Trial: one hover effect per job card, so they can be compared side by side.
+ * suave: gentle tilt. fuerte: strong tilt. profundidad: tilt with the title and
+ * chips sliding at different speeds. chips: no tilt, each chip lifts.
+ * borde: the card rises and its border lights up where the mouse is.
+ */
+const CARD_EFFECTS = ["suave", "fuerte", "profundidad", "chips", "borde"] as const;
+type CardEffect = (typeof CARD_EFFECTS)[number];
 
 type ExperienceProps = {
   locale: Locale;
@@ -45,7 +55,32 @@ export function Experience({ locale, copy }: ExperienceProps) {
         });
       });
 
-      return () => mm.revert();
+      const untilt: Array<() => void> = [];
+      if (canHoverTilt()) {
+        gsap.utils.toArray<HTMLElement>("[data-efecto]", section).forEach((card) => {
+          const effect = card.dataset.efecto as CardEffect;
+          if (effect === "suave") untilt.push(attachTilt(card, { maxY: 4, maxX: 3, scale: 1.02 }));
+          if (effect === "fuerte") untilt.push(attachTilt(card, { maxY: 10, maxX: 8, scale: 1.04 }));
+          if (effect === "profundidad")
+            untilt.push(
+              attachTilt(card, {
+                maxY: 6,
+                maxX: 5,
+                scale: 1.03,
+                layers: [
+                  ["[data-capa-titulo]", 22],
+                  ["[data-capa-chips]", 10],
+                ],
+              }),
+            );
+          if (effect === "borde") untilt.push(attachTilt(card, { maxY: 0, maxX: 0, scale: 1.01, lift: -8 }));
+        });
+      }
+
+      return () => {
+        untilt.forEach((fn) => fn());
+        mm.revert();
+      };
     },
     { scope: sectionRef },
   );
@@ -84,13 +119,38 @@ export function Experience({ locale, copy }: ExperienceProps) {
         {experience.map((job, index) => {
           const localized = job[locale];
           const words = localized.role.split(" ");
+          const effect: CardEffect = CARD_EFFECTS[index % CARD_EFFECTS.length];
           return (
             <li
               key={job.id}
               data-escena="true"
+              data-efecto={effect}
               style={{ ["--i" as string]: index }}
-              className="trabajo-apilado rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 lg:p-8"
+              className="trabajo-apilado group/card rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] lg:p-8"
             >
+              {effect === "borde" ? (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-data-[hover=true]/card:opacity-100"
+                  style={{
+                    padding: "1.5px",
+                    background:
+                      "radial-gradient(260px circle at var(--gx, 50%) var(--gy, 50%), var(--accent), transparent 70%)",
+                    WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+                    WebkitMaskComposite: "xor",
+                    maskComposite: "exclude",
+                  }}
+                />
+              ) : effect !== "chips" ? (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-data-[hover=true]/card:opacity-100"
+                  style={{
+                    background:
+                      "radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 181, 71, 0.08), transparent 60%)",
+                  }}
+                />
+              ) : null}
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <span
                   data-numero="true"
@@ -105,7 +165,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
                   {localized.periodDisplay}
                 </span>
               </div>
-              <h3 className="mt-5 font-display text-[clamp(28px,5.2vw,72px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text)]">
+              <h3 data-capa-titulo className="mt-5 font-display text-[clamp(28px,5.2vw,72px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text)]">
                 {words.map((word) => (
                   <span
                     key={`${job.id}-${word}`}
@@ -127,11 +187,15 @@ export function Experience({ locale, copy }: ExperienceProps) {
                   </li>
                 ))}
               </ul>
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div data-capa-chips className="mt-6 flex flex-wrap gap-2">
                 {resolveTechItems(job.stack).map((tech) => (
                   <span
                     key={tech.label}
-                    className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--border)] px-2.5 py-1 text-[12px] text-[var(--text-3)]"
+                    className={`inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--border)] px-2.5 py-1 text-[12px] text-[var(--text-3)] ${
+                      effect === "chips"
+                        ? "transition duration-200 ease-out hover:-translate-y-1 hover:scale-105 hover:border-[var(--accent)] hover:text-[var(--text)] hover:shadow-[0_10px_24px_-10px_rgba(255,181,71,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100"
+                        : ""
+                    }`}
                   >
                     {"icon" in tech && tech.icon ? (
                       // eslint-disable-next-line @next/next/no-img-element

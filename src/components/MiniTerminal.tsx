@@ -58,7 +58,7 @@ export function tiltTerminals(root: HTMLElement): () => void {
       const py = (event.clientY - rect.top) / rect.height - 0.5;
       rotY(px * 12);
       rotX(-py * 9);
-      lift(1.02);
+      lift(1.05);
       if (glare) {
         glare.style.setProperty("--gx", `${(px + 0.5) * 100}%`);
         glare.style.setProperty("--gy", `${(py + 0.5) * 100}%`);
