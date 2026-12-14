@@ -428,7 +428,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
             <li
               key={step.title}
               data-escena="true"
-              className={`relative grid items-center gap-x-3 ${terminals ? "px-3 sm:px-5" : "px-5"} py-12 lg:flex lg:min-h-[100svh] lg:py-16 lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
+              className={`relative grid items-center gap-x-3 ${terminals ? "pl-9 pr-4 sm:pl-12 sm:pr-6" : "px-5"} py-12 lg:flex lg:min-h-[100svh] lg:py-16 lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
                 terminals
                   ? "grid-cols-1 lg:justify-between lg:gap-[5vw]"
                   : dogLeft
