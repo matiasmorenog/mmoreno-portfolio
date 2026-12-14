@@ -347,6 +347,8 @@ export function animateTerminals(root: HTMLElement): () => void {
       if (!introDone || busy) return;
       if (next >= lineTls.length) {
         if (finalCaret) gsap.to(finalCaret, { opacity: 1, duration: 0.2 });
+        // Lets the page react when this terminal has finished typing.
+        term.dispatchEvent(new CustomEvent("terminal:done", { bubbles: true }));
         next += 1; // only once
         return;
       }

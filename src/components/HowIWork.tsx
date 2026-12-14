@@ -282,9 +282,30 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
       if (!reduce && terminals) {
         mm.add("(min-width: 0px)", () => {
           const unnumber = animateArcadeNumbers(section);
+          // Each finished terminal clears its stage: the new block of the
+          // progress bar blinks on and "+25 XP" floats up next to the number.
+          const stages = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
+          const unstage = stages.map((stage) => {
+            const fresh = stage.querySelector<HTMLElement>('[data-stage-block="new"]');
+            const pop = stage.querySelector<HTMLElement>("[data-xp-pop]");
+            if (fresh) gsap.set(fresh, { opacity: 0.15 });
+            const done = () => {
+              if (fresh) gsap.to(fresh, { opacity: 1, duration: 0.5, ease: "steps(5)" });
+              if (pop) {
+                gsap.fromTo(
+                  pop,
+                  { opacity: 1, y: 0 },
+                  { opacity: 0, y: -36, duration: 1.1, ease: "steps(8)", delay: 0.1 },
+                );
+              }
+            };
+            stage.addEventListener("terminal:done", done);
+            return () => stage.removeEventListener("terminal:done", done);
+          });
           const untype = animateTerminals(section);
           const untilt = tiltTerminals(section);
           return () => {
+            unstage.forEach((fn) => fn());
             unnumber();
             untilt();
             untype();
@@ -430,9 +451,37 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                     data-numero-paso="true"
                     data-arcade-holder="true"
                     aria-hidden
-                    className="pointer-events-none relative mb-6 block w-fit font-[family-name:var(--font-pixel)] text-[clamp(104px,20vw,230px)] leading-[0.8] lg:absolute lg:bottom-full lg:left-0 lg:mb-8"
+                    className="pointer-events-none relative mb-6 block w-fit font-[family-name:var(--font-pixel)] leading-[0.8] lg:absolute lg:bottom-full lg:left-0 lg:mb-8"
                   >
-                    <ArcadeNumber value={String(index + 1).padStart(2, "0")} />
+                    {/* Game HUD: stage label, big arcade number, then the run's progress. */}
+                    <span className="flex items-end gap-3">
+                      <span className="pb-[0.4em] text-[13px] leading-none text-[var(--text-3)] sm:text-[15px]">STAGE</span>
+                      <span className="text-[clamp(104px,20vw,230px)]">
+                        <ArcadeNumber value={String(index + 1).padStart(2, "0")} />
+                      </span>
+                      <span
+                        data-xp-pop="true"
+                        className="pb-[1.6em] text-[13px] leading-none text-[var(--accent-ink)] opacity-0 sm:text-[16px]"
+                      >
+                        +25 XP
+                      </span>
+                    </span>
+                    <span className="mt-4 flex items-center gap-3 text-[11px] leading-none text-[var(--text-3)] sm:text-[12px]">
+                      <span className="flex gap-[4px]">
+                        {processCopy.steps.map((_, b) => (
+                          <span
+                            key={b}
+                            data-stage-block={b === index ? "new" : b < index ? "done" : "todo"}
+                            className={`h-3 w-7 sm:h-3.5 sm:w-9 ${
+                              b <= index ? "bg-[var(--accent)]" : "bg-[var(--border)]"
+                            }`}
+                          />
+                        ))}
+                      </span>
+                      <span>
+                        {index + 1}/{processCopy.steps.length}
+                      </span>
+                    </span>
                   </span>
                   <div data-term>
                     <StepTerminal step={step} index={index} term={processCopy.terminal} />
