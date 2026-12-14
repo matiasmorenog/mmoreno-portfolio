@@ -66,6 +66,8 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
       const mm = gsap.matchMedia();
 
       mm.add("(min-width: 1024px)", () => {
+        // With terminals, Kuma's poses are still images inside each step: no sliding cast.
+        if (terminals) return;
         const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
         const dogs = gsap.utils.toArray<HTMLElement>("[data-kuma-desktop]", section);
         let active = -1;
@@ -221,6 +223,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
       });
 
       mm.add("(max-width: 1023.98px)", () => {
+        if (terminals) return;
         const mobileDogs = gsap.utils.toArray<HTMLElement>("[data-kuma-mobile]", section);
         mobileDogs.forEach((dog) => {
           const side = dog.dataset.kumaSide === "left" ? -1 : 1;
@@ -362,7 +365,9 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
         <div
           data-kuma-mobile="true"
           data-kuma-side="right"
-          className="pointer-events-none relative z-[1] order-2 -mr-5 opacity-0 lg:hidden"
+          className={`pointer-events-none relative z-[1] order-2 -mr-5 ${
+            terminals ? "lg:ml-auto lg:mr-0 lg:block lg:w-[min(30vw,440px)] lg:shrink-0" : "opacity-0 lg:hidden"
+          }`}
           aria-hidden
         >
           <KumaPose src={KUMA_POSES[0]} mirrored />
@@ -395,7 +400,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
               data-escena="true"
               className={`relative grid items-center gap-x-3 ${terminals ? "px-3 sm:px-5" : "px-5"} py-12 lg:flex lg:min-h-[100svh] lg:py-16 lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
                 terminals
-                  ? `grid-cols-1 ${dogLeft ? "lg:justify-end" : "lg:justify-start"}`
+                  ? "grid-cols-1 lg:justify-between lg:gap-[5vw]"
                   : dogLeft
                     ? "grid-cols-[minmax(0,38%)_minmax(0,1fr)] lg:justify-end"
                     : "grid-cols-[minmax(0,1fr)_minmax(0,38%)] lg:justify-start"
@@ -404,12 +409,14 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
               <div
                 data-kuma-mobile="true"
                 data-kuma-side={step.kumaSide}
-                className={`pointer-events-none relative z-[1] opacity-0 lg:hidden ${
+                className={`pointer-events-none relative z-[1] ${
                   terminals
-                    ? `mb-2 w-[62%] ${dogLeft ? "-ml-2 justify-self-start" : "-mr-2 justify-self-end"}`
+                    ? `mb-2 w-[62%] lg:mb-0 lg:w-[min(34vw,480px)] lg:shrink-0 xl:w-[min(36vw,560px)] ${
+                        dogLeft ? "-ml-2 justify-self-start lg:ml-0" : "-mr-2 justify-self-end lg:order-2 lg:mr-0"
+                      }`
                     : dogLeft
-                      ? "-ml-5"
-                      : "order-2 -mr-5"
+                      ? "-ml-5 opacity-0 lg:hidden"
+                      : "order-2 -mr-5 opacity-0 lg:hidden"
                 }`}
                 aria-hidden
               >
@@ -417,7 +424,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
               </div>
 
               {terminals ? (
-                <div className={`relative z-10 w-full max-w-[560px] xl:max-w-[680px] ${dogLeft ? "lg:pr-[8%] xl:pr-[5%]" : "lg:pl-[8%] xl:pl-[5%]"}`}>
+                <div className="relative z-10 w-full max-w-[560px] lg:max-w-[600px] xl:max-w-[680px]">
                   {/* The step number sits above its terminal, never behind it. */}
                   <span
                     data-numero-paso="true"
@@ -492,6 +499,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
       </ol>
 
       {/* Desktop fixed cast: CSS-hidden until GSAP opens the layer inside #como-trabajo */}
+      {terminals ? null : (
       <div
         ref={layerRef}
         className="pointer-events-none fixed inset-0 z-[5] hidden opacity-0 lg:block"
@@ -513,6 +521,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           </div>
         ))}
       </div>
+      )}
     </section>
   );
 }
