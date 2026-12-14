@@ -8,23 +8,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experience, type Locale, type UiCopy } from "@/content/site";
 import { resolveTechItems } from "@/content/tech";
 import { TerminalWindow, tiltTerminals } from "@/components/MiniTerminal";
-import { ArcadeNumber, animateArcadeNumbers } from "@/components/ArcadeNumber";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-// Reference month for jobs that are still going, so the page renders the same
-// on the server and in the browser.
-const XP_NOW = "2026-12";
-const XP_BLOCKS = 12;
-
-function monthsBetween(start: string, end: string): number {
-  const [sy, sm] = start.split("-").map(Number);
-  const [ey, em] = end.split("-").map(Number);
-  return (ey - sy) * 12 + (em - sm) + 1;
-}
-
-const jobMonths = experience.map((job) => monthsBetween(job.start, job.end ?? XP_NOW));
-const maxMonths = Math.max(...jobMonths);
 
 type ExperienceProps = {
   locale: Locale;
@@ -45,27 +30,20 @@ export function Experience({ locale, copy }: ExperienceProps) {
         const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
         scenes.forEach((scene) => {
           const words = scene.querySelectorAll<HTMLElement>("[data-palabra]");
-          const xp = scene.querySelectorAll<HTMLElement>("[data-xp-on]");
           gsap.set(words, { opacity: 0 });
-          gsap.set(xp, { autoAlpha: 0 });
           ScrollTrigger.create({
             trigger: scene,
             start: "top 78%",
             onEnter: () => {
               gsap.set(words, { opacity: 1 });
               typeWords(words, { msPerChar: 45 });
-              // The XP bar fills one block at a time, like a game meter.
-              gsap.to(xp, { autoAlpha: 1, duration: 0.01, stagger: 0.07, delay: 0.4, overwrite: true });
             },
             onLeaveBack: () => {
               words.forEach((w) => resetScramble(w));
               gsap.set(words, { opacity: 0 });
-              gsap.set(xp, { autoAlpha: 0, overwrite: true });
             },
           });
         });
-        const unnumber = animateArcadeNumbers(section);
-        return () => unnumber();
       });
 
       // Same tilt and lit border as the step terminals, with the mouse only.
@@ -113,15 +91,6 @@ export function Experience({ locale, copy }: ExperienceProps) {
         {experience.map((job, index) => {
           const localized = job[locale];
           const words = localized.role.split(" ");
-          const level = String(experience.length - index).padStart(2, "0");
-          const months = jobMonths[index];
-          const ongoing = job.end === null;
-          const filled = Math.max(1, Math.round((months / maxMonths) * XP_BLOCKS));
-          const years = Math.floor(months / 12);
-          const rest = months % 12;
-          const duration = [years ? `${years}${copy.experience.years}` : "", rest ? `${rest}${copy.experience.months}` : ""]
-            .filter(Boolean)
-            .join(" ");
           return (
             <li
               key={job.id}
@@ -131,24 +100,15 @@ export function Experience({ locale, copy }: ExperienceProps) {
             >
               <div data-term>
                 <TerminalWindow title={`${copy.experience.folder}/${job.id}`}>
-                  <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-                    {/* Most recent job is the highest level. */}
-                    <div data-arcade-holder="true" aria-hidden className="flex items-end gap-3 leading-none">
-                      <span className="pb-[0.35em] font-[family-name:var(--font-pixel)] text-[13px] text-[var(--text-3)] sm:text-[15px]">
-                        {copy.experience.levelLabel}
-                      </span>
-                      <span className="font-[family-name:var(--font-pixel)] text-[clamp(56px,9vw,104px)] leading-[0.8]">
-                        <ArcadeNumber value={level} />
-                      </span>
-                    </div>
-                    <span
-                      data-etiqueta="true"
-                      className="font-[family-name:var(--font-pixel)] text-[12px] uppercase tracking-[0.06em] text-[var(--accent-ink)] sm:text-[14px]"
-                    >
+                  <div className="flex flex-wrap items-baseline justify-between gap-3 font-mono text-[12px] sm:text-[13px]">
+                    <span className="text-[var(--accent-ink)]">
+                      {String(index + 1).padStart(2, "0")} / {String(experience.length).padStart(2, "0")}
+                    </span>
+                    <span data-etiqueta="true" className="uppercase tracking-[0.12em] text-[var(--text-3)]">
                       {localized.periodDisplay}
                     </span>
                   </div>
-                  <h3 className="mt-6 font-display text-[clamp(26px,4.4vw,60px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text)]">
+                  <h3 className="mt-5 font-display text-[clamp(26px,4.4vw,60px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text)]">
                     {words.map((word) => (
                       <span
                         key={`${job.id}-${word}`}
@@ -163,25 +123,6 @@ export function Experience({ locale, copy }: ExperienceProps) {
                   <p data-bajada="true" className="mt-2 font-mono text-[14px] text-[var(--accent-ink)] sm:text-[15px]">
                     @ {localized.company}
                   </p>
-                  <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 font-[family-name:var(--font-pixel)] text-[11px] text-[var(--text-3)] sm:text-[12px]">
-                    <span>{copy.experience.xpLabel}</span>
-                    <span aria-hidden className="flex gap-[3px]">
-                      {Array.from({ length: XP_BLOCKS }, (_, b) =>
-                        b < filled ? (
-                          <span
-                            key={b}
-                            data-xp-on="true"
-                            className={`h-2.5 w-2.5 bg-[var(--accent)] sm:h-3 sm:w-3 ${
-                              ongoing && b === filled - 1 ? "animate-pulse" : ""
-                            }`}
-                          />
-                        ) : (
-                          <span key={b} className="h-2.5 w-2.5 bg-[var(--border)] sm:h-3 sm:w-3" />
-                        ),
-                      )}
-                    </span>
-                    <span>{ongoing ? copy.experience.ongoing : duration}</span>
-                  </div>
                   <ul className="mt-6 space-y-3">
                     {localized.highlights.map((item) => (
                       <li key={item} className="flex max-w-[72ch] gap-3">
