@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { resetScramble, typeWords } from "@/lib/scramble";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experience, type Locale, type UiCopy } from "@/content/site";
+import { resolveTechItems } from "@/content/tech";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -127,12 +128,16 @@ export function Experience({ locale, copy }: ExperienceProps) {
                 ))}
               </ul>
               <div className="mt-6 flex flex-wrap gap-2">
-                {job.stack.map((tech) => (
+                {resolveTechItems(job.stack).map((tech) => (
                   <span
-                    key={tech}
-                    className="rounded-[9px] border border-[var(--border)] px-2.5 py-1 text-[12px] text-[var(--text-3)]"
+                    key={tech.label}
+                    className="inline-flex items-center gap-1.5 rounded-[9px] border border-[var(--border)] px-2.5 py-1 text-[12px] text-[var(--text-3)]"
                   >
-                    {tech}
+                    {"icon" in tech && tech.icon ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={tech.icon} alt="" width={14} height={14} className="h-3.5 w-3.5 object-contain" aria-hidden />
+                    ) : null}
+                    {tech.label}
                   </span>
                 ))}
               </div>
