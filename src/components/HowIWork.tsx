@@ -276,7 +276,18 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
       });
 
       if (!reduce && terminals) {
-        mm.add("(min-width: 0px)", () => animateTerminals(section));
+        mm.add("(min-width: 0px)", () => {
+          gsap.utils.toArray<HTMLElement>("[data-numero-paso]", section).forEach((num) => {
+            gsap.from(num, {
+              y: 24,
+              opacity: 0,
+              duration: 0.6,
+              ease: "power3.out",
+              scrollTrigger: { trigger: num, start: "top 85%", once: true },
+            });
+          });
+          return animateTerminals(section);
+        });
       }
 
       if (!reduce) {
@@ -407,10 +418,11 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
 
               {terminals ? (
                 <div className={`relative z-10 w-full max-w-[560px] ${dogLeft ? "lg:pr-[8%]" : "lg:pl-[8%]"}`}>
+                  {/* The step number sits above its terminal, never behind it. */}
                   <span
-                    data-numero-gigante="true"
+                    data-numero-paso="true"
                     aria-hidden
-                    className="pointer-events-none absolute -left-4 top-1/2 -z-10 -translate-y-1/2 font-display text-[clamp(160px,28vw,420px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)] lg:-left-16"
+                    className="pointer-events-none mb-3 block font-display text-[clamp(72px,12vw,150px)] font-extrabold leading-[0.85] tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_var(--text-3)] lg:mb-4"
                   >
                     {String(index + 1).padStart(2, "0")}
                   </span>
