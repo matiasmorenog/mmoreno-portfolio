@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Fraunces, Inter, JetBrains_Mono, Silkscreen, Space_Grotesk } from "next/font/google";
 import { notFound } from "next/navigation";
 import { profile, SITE_URL, ui, type Locale } from "@/content/site";
 import {
@@ -21,6 +21,14 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
   weight: ["700"],
+  display: "swap",
+});
+
+// Pixel font, only for the big step numbers in "Cómo trabajo".
+const pixel = Silkscreen({
+  variable: "--font-pixel",
+  subsets: ["latin"],
+  weight: ["400"],
   display: "swap",
 });
 
@@ -100,7 +108,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   return (
     <html
       lang={localeHtmlLang(raw)}
-      className={`${inter.variable} ${fraunces.variable} ${jetbrains.variable} ${spaceGrotesk.variable} h-full antialiased`}
+      className={`${inter.variable} ${fraunces.variable} ${jetbrains.variable} ${spaceGrotesk.variable} ${pixel.variable} h-full antialiased`}
     >
       <body data-theme="terminal" className="min-h-full bg-[var(--bg)] text-[var(--text)]">{children}</body>
     </html>

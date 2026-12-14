@@ -434,7 +434,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                   <span
                     data-numero-paso="true"
                     aria-hidden
-                    className="pointer-events-none mb-3 block font-display text-[clamp(72px,12vw,150px)] font-extrabold leading-[0.85] tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_var(--text-3)] lg:mb-4"
+                    className="pointer-events-none mb-4 block font-[family-name:var(--font-pixel)] text-[clamp(104px,20vw,230px)] leading-[0.8] text-[var(--accent)] lg:mb-6"
                   >
                     {String(index + 1).padStart(2, "0")}
                   </span>
