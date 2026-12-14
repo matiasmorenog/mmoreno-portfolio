@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { UiCopy } from "@/content/site";
-import { INTRO_SEEN_KEY, markIntroDone } from "@/lib/intro";
+import { markIntroDone } from "@/lib/intro";
 
 type Phase = "loading" | "ready" | "leaving" | "gone";
 
@@ -14,13 +14,11 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
   const enterRef = useRef<HTMLButtonElement | null>(null);
   const reduce = useRef(false);
 
-  // Count 0 → 100, or skip entirely if it was already seen this visit.
+  // Count 0 → 100 on every page load. Only skipped when moving between
+  // pages without reloading (e.g. switching language), where it already ran.
   useEffect(() => {
     reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(INTRO_SEEN_KEY) === "1";
-    } catch {}
+    const seen = window.__introDone === true;
     let raf = 0;
     if (seen) {
       raf = requestAnimationFrame(() => {
@@ -61,9 +59,6 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
 
   const enter = () => {
     if (phase !== "ready") return;
-    try {
-      sessionStorage.setItem(INTRO_SEEN_KEY, "1");
-    } catch {}
     setPhase("leaving");
     markIntroDone();
     window.setTimeout(() => setPhase("gone"), reduce.current ? 250 : 900);
