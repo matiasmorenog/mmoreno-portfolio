@@ -124,21 +124,33 @@ export function Experience({ locale, copy }: ExperienceProps) {
           gsap.set(words, { opacity: 0 });
           // Sober entrance: the window rises into place while it opens from the
           // top down, then the role types itself.
-          const enter = win
-            ? gsap.fromTo(
-                win,
-                { opacity: 0, y: 44, clipPath: "inset(0% 0% 22% 0%)" },
-                {
-                  opacity: 1,
-                  y: 0,
-                  clipPath: "inset(0% 0% 0% 0%)",
-                  duration: 0.85,
-                  ease: "power3.out",
-                  paused: true,
-                  onComplete: () => gsap.set(win, { clearProps: "clipPath" }),
-                },
-              )
-            : null;
+          // The rest of the card (company, highlights, stack) comes into focus all
+          // at once, without waiting for the title to finish typing.
+          const rest = scene.querySelectorAll<HTMLElement>("[data-revelar]");
+          let enter: gsap.core.Timeline | null = null;
+          if (win) {
+            enter = gsap.timeline({ paused: true });
+            enter.fromTo(
+              win,
+              { opacity: 0, y: 44, clipPath: "inset(0% 0% 22% 0%)" },
+              {
+                opacity: 1,
+                y: 0,
+                clipPath: "inset(0% 0% 0% 0%)",
+                duration: 0.85,
+                ease: "power3.out",
+                onComplete: () => gsap.set(win, { clearProps: "clipPath" }),
+              },
+            );
+            if (rest.length) {
+              enter.fromTo(
+                rest,
+                { opacity: 0, y: 10, filter: "blur(10px)" },
+                { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power2.out", clearProps: "filter" },
+                0.3,
+              );
+            }
+          }
           ScrollTrigger.create({
             trigger: scene,
             // In step with the rail: the window comes in as the line, drawn at the
@@ -323,10 +335,10 @@ export function Experience({ locale, copy }: ExperienceProps) {
                       </span>
                     ))}
                   </h3>
-                  <p data-bajada="true" className="mt-2 font-mono text-[14px] text-[var(--accent-ink)] sm:text-[15px]">
+                  <p data-bajada="true" data-revelar="true" className="mt-2 font-mono text-[14px] text-[var(--accent-ink)] sm:text-[15px]">
                     @ {localized.company}
                   </p>
-                  <ul className="mt-6 space-y-3">
+                  <ul data-revelar="true" className="mt-6 space-y-3">
                     {localized.highlights.map((item) => (
                       <li key={item} className="flex max-w-[72ch] gap-3">
                         <span aria-hidden className="font-mono text-[15px] leading-relaxed text-[var(--accent)]">
@@ -336,10 +348,10 @@ export function Experience({ locale, copy }: ExperienceProps) {
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-6 font-mono text-[13px] text-[var(--text-3)]">
+                  <p data-revelar="true" className="mt-6 font-mono text-[13px] text-[var(--text-3)]">
                     <span className="text-[var(--accent-ink)]">$</span> {copy.experience.stackPrompt}
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  <div data-revelar="true" className="mt-2 flex flex-wrap gap-2">
                     {resolveTechItems(job.stack).map((tech) => (
                       <span
                         key={tech.label}
