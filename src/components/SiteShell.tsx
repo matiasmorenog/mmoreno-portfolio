@@ -7,6 +7,10 @@ import { IntroLoader } from "@/components/IntroLoader";
 import { Hero } from "@/components/Hero";
 import { Projects } from "@/components/Projects";
 import { HowIWork } from "@/components/HowIWork";
+import { HowIWorkTerminal } from "@/components/HowIWorkTerminal";
+
+// "terminal" = steps as a terminal session; "kuma" = previous layout, one Kuma pose per step.
+const PROCESS_LAYOUT: "terminal" | "kuma" = "terminal";
 import { About } from "@/components/About";
 import { Experience } from "@/components/Experience";
 import { Faq } from "@/components/Faq";
@@ -34,7 +38,7 @@ export function SiteShell({ locale }: SiteShellProps) {
       <main id="main-content" tabIndex={-1} className="outline-none">
         <Hero copy={copy} />
         <Projects locale={locale} copy={copy} />
-        <HowIWork copy={copy} />
+        {PROCESS_LAYOUT === "terminal" ? <HowIWorkTerminal copy={copy} /> : <HowIWork copy={copy} />}
         <About copy={copy} />
         <Experience locale={locale} copy={copy} />
         <Faq copy={copy} />

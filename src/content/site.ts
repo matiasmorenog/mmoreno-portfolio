@@ -361,6 +361,17 @@ export const ui = {
       giantLabel: "Steps",
       stepWord: "Step",
       kumaIntroLabel: "Placeholder — Kuma pointing (intro)",
+      terminal: {
+        subtitle: "What a project with me looks like, one command at a time.",
+        windowTitle: "matias@tigre: ~/your-project",
+        done: "live in production. Next one?",
+        steps: [
+          { cmd: "npx brief", checks: ["goals and users", "references, if you have them"] },
+          { cmd: "plan --scope --milestones", checks: ["scope agreed", "technical and UX direction"] },
+          { cmd: "build --iterate", checks: ["reviewable demos", "feedback on every slice"] },
+          { cmd: "deploy --prod", checks: ["live in production", "handoff and next steps"] },
+        ],
+      },
       steps: [
         {
           side: "Your part",
@@ -508,6 +519,17 @@ export const ui = {
       giantLabel: "Pasos",
       stepWord: "Paso",
       kumaIntroLabel: "Placeholder — Kuma señalando (intro)",
+      terminal: {
+        subtitle: "Así se ve un proyecto conmigo, comando por comando.",
+        windowTitle: "matias@tigre: ~/tu-proyecto",
+        done: "en producción. ¿El próximo?",
+        steps: [
+          { cmd: "npx brief", checks: ["objetivos y usuarios", "referencias, si las tenés"] },
+          { cmd: "plan --alcance --hitos", checks: ["alcance acordado", "dirección técnica y de UX"] },
+          { cmd: "build --iterar", checks: ["demos para revisar", "feedback en cada entrega"] },
+          { cmd: "deploy --prod", checks: ["online en producción", "handoff y próximos pasos"] },
+        ],
+      },
       steps: [
         {
           side: "Tu parte",
