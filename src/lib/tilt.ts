@@ -5,7 +5,7 @@ export type TiltOptions = {
   maxY?: number;
   /** Max lean up/down, in degrees. */
   maxX?: number;
-  /** Size while the mouse is over it. */
+  /** Size while the mouse is over it. 1 leaves scale alone. */
   scale?: number;
   /** Lift on hover, in px (negative goes up). */
   lift?: number;
@@ -32,8 +32,9 @@ export function attachTilt(el: HTMLElement, opts: TiltOptions = {}): () => void 
   const tween = { duration: 0.5, ease: "power3.out" };
   const rotX = gsap.quickTo(el, "rotationX", tween);
   const rotY = gsap.quickTo(el, "rotationY", tween);
-  const size = gsap.quickTo(el, "scale", tween);
-  const up = gsap.quickTo(el, "y", tween);
+  // Skip scale / y when not used, so a scroll tween on the same element keeps them.
+  const size = scale !== 1 ? gsap.quickTo(el, "scale", tween) : null;
+  const up = lift !== 0 ? gsap.quickTo(el, "y", tween) : null;
   const movers = layers.flatMap(([selector, px]) =>
     Array.from(el.querySelectorAll<HTMLElement>(selector)).map((node) => ({
       px,
@@ -48,8 +49,8 @@ export function attachTilt(el: HTMLElement, opts: TiltOptions = {}): () => void 
     const py = (event.clientY - rect.top) / rect.height - 0.5;
     rotY(px * maxY);
     rotX(-py * maxX);
-    size(scale);
-    up(lift);
+    size?.(scale);
+    up?.(lift);
     movers.forEach((m) => {
       m.x(px * m.px);
       m.y(py * m.px);
@@ -61,8 +62,8 @@ export function attachTilt(el: HTMLElement, opts: TiltOptions = {}): () => void 
   const leave = () => {
     rotX(0);
     rotY(0);
-    size(1);
-    up(0);
+    size?.(1);
+    up?.(0);
     movers.forEach((m) => {
       m.x(0);
       m.y(0);
@@ -76,7 +77,7 @@ export function attachTilt(el: HTMLElement, opts: TiltOptions = {}): () => void 
     el.removeEventListener("pointermove", move);
     el.removeEventListener("pointerleave", leave);
     delete el.dataset.hover;
-    gsap.set(el, { clearProps: "transform" });
+    gsap.set(el, { rotationX: 0, rotationY: 0, ...(size ? { scale: 1 } : {}), ...(up ? { y: 0 } : {}) });
     layers.forEach(([selector]) =>
       el.querySelectorAll<HTMLElement>(selector).forEach((node) => gsap.set(node, { clearProps: "transform" })),
     );

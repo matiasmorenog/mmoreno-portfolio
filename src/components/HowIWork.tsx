@@ -33,34 +33,17 @@ function KumaPose({ src, mirrored = false }: { src: string; mirrored?: boolean }
 }
 
 /**
- * Hollow 3D number: outline copies stacked toward the bottom right, like the
- * edges of a block. The front copy is the only one in the flow.
+ * Pixel step number: solid amber with a turquoise block offset behind it,
+ * like an old arcade score.
  */
-const NUMBER_DEPTH = 12;
-function StepNumber3D({ value }: { value: string }) {
+function StepNumber({ value }: { value: string }) {
   return (
-    <>
-      {Array.from({ length: NUMBER_DEPTH }, (_, i) => {
-        const depth = NUMBER_DEPTH - i; // deepest first, so the front paints last
-        const isBack = depth === NUMBER_DEPTH;
-        return (
-          <span
-            key={depth}
-            className="absolute left-0 top-0"
-            style={{
-              transform: `translate(${depth * 0.011}em, ${depth * 0.011}em)`,
-              WebkitTextStroke: isBack ? "1.5px var(--accent-ink)" : "1px var(--text-4)",
-              opacity: isBack ? 0.9 : 0.35 + (0.4 * (NUMBER_DEPTH - depth)) / NUMBER_DEPTH,
-            }}
-          >
-            {value}
-          </span>
-        );
-      })}
-      <span className="relative" style={{ WebkitTextStroke: "2px var(--accent)" }}>
-        {value}
-      </span>
-    </>
+    <span
+      className="relative text-[var(--accent)]"
+      style={{ textShadow: "0.045em 0.045em 0 var(--accent-ink)" }}
+    >
+      {value}
+    </span>
   );
 }
 
@@ -466,9 +449,9 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                   <span
                     data-numero-paso="true"
                     aria-hidden
-                    className="pointer-events-none relative mb-6 block w-fit font-[family-name:var(--font-pixel)] text-[clamp(104px,20vw,230px)] leading-[0.8] text-transparent lg:mb-8"
+                    className="pointer-events-none relative mb-6 block w-fit font-[family-name:var(--font-pixel)] text-[clamp(104px,20vw,230px)] leading-[0.8] lg:mb-8"
                   >
-                    <StepNumber3D value={String(index + 1).padStart(2, "0")} />
+                    <StepNumber value={String(index + 1).padStart(2, "0")} />
                   </span>
                   <div data-term>
                     <StepTerminal step={step} index={index} term={processCopy.terminal} />

@@ -8,6 +8,7 @@ import { projects, type Locale, type UiCopy } from "@/content/site";
 import { ProjectPreviewCarousel } from "@/components/ProjectPreviewCarousel";
 import { ProjectModal } from "@/components/ProjectModal";
 import { TechTags } from "@/components/TechTags";
+import { attachTilt, canHoverTilt } from "@/lib/tilt";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -64,7 +65,31 @@ export function Projects({ locale, copy }: ProjectsProps) {
         });
       });
 
-      return () => mm.revert();
+      // Mouse only: the card leans toward the pointer, the screenshot and the
+      // text slide against each other for depth, and the border lights up.
+      const untilt = canHoverTilt()
+        ? gsap.utils.toArray<HTMLElement>(track.querySelectorAll("[data-card]")).map((card) => {
+            const media = card.querySelector<HTMLElement>("[data-card-media]");
+            if (media) gsap.set(media, { scale: 1.06 });
+            const untiltCard = attachTilt(card, {
+              maxY: 8,
+              maxX: 6,
+              scale: 1,
+              layers: [
+                ["[data-card-media]", -16],
+                ["[data-card-info]", 8],
+              ],
+            });
+            // Keep the stacking shrink anchored at the top of the card.
+            gsap.set(card, { transformOrigin: "top center" });
+            return untiltCard;
+          })
+        : [];
+
+      return () => {
+        untilt.forEach((fn) => fn());
+        mm.revert();
+      };
     },
     { scope: sectionRef },
   );
@@ -130,8 +155,22 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 onPointerLeave={() =>
                   setPausedCardId((current) => (current === project.id ? null : current))
                 }
-                className="project-card trabajo-apilado flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] motion-safe:sticky motion-safe:top-[calc(84px+var(--i)*16px)] lg:max-h-[calc(100svh-150px)] motion-safe:lg:top-[calc(104px+var(--i)*20px)]"
+                className="project-card trabajo-apilado group/card relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] motion-safe:sticky motion-safe:top-[calc(84px+var(--i)*16px)] lg:max-h-[calc(100svh-150px)] motion-safe:lg:top-[calc(104px+var(--i)*20px)]"
               >
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 z-[2] rounded-[inherit] opacity-0 transition-opacity duration-300 group-data-[hover=true]/card:opacity-100"
+                  style={{
+                    padding: "1.5px",
+                    background:
+                      "radial-gradient(260px circle at var(--gx, 50%) var(--gy, 50%), var(--accent), transparent 70%)",
+                    WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+                    WebkitMaskComposite: "xor",
+                    maskComposite: "exclude",
+                  }}
+                />
+                <div className="shrink-0 overflow-hidden">
+                <div data-card-media="true">
                 <ProjectPreviewCarousel
                   title={project.title}
                   demoUrl={project.demoUrl}
@@ -142,8 +181,10 @@ export function Projects({ locale, copy }: ProjectsProps) {
                   variant="card"
                   paused={pausedCardId === project.id || openProjectId === project.id}
                 />
+                </div>
+                </div>
 
-                <div className="relative z-[1] flex flex-1 flex-col px-4 pb-4 pt-3 lg:px-5 lg:pb-5">
+                <div data-card-info="true" className="relative z-[1] flex flex-1 flex-col px-4 pb-4 pt-3 lg:px-5 lg:pb-5">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span aria-hidden className="font-mono text-[12px] tracking-[0.1em] text-[var(--accent-ink)]">
                       {String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
