@@ -703,3 +703,18 @@ body {
     transition-property: border-color, box-shadow, background-color, backdrop-filter;
   }
 }
+
+/* Desktop: the scene starts at 7vw; fade its left edge into the background
+   so there is no visible seam where the picture begins. */
+@media (min-width: 1024px) {
+  .hero-escena {
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent, #000 70px),
+      linear-gradient(to right, transparent, #000 24%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent, #000 70px),
+      linear-gradient(to right, transparent, #000 24%);
+    mask-composite: intersect;
+  }
+}
