@@ -24,6 +24,14 @@ const KUMA_POSES = [
 // empty space under its feet in the picture.
 const KUMA_PHONE_DROP = ["mb-3 translate-y-[17%]", "mb-3", "mb-9", "mb-3"] as const;
 
+// How much each pose rises beside its terminal on desktop (step 3, lying down, sits higher).
+const KUMA_DESKTOP_LIFT = [
+  "lg:-translate-y-[8%]",
+  "lg:-translate-y-[8%]",
+  "lg:-translate-y-[18%]",
+  "lg:-translate-y-[8%]",
+] as const;
+
 // Poses drawn facing away from their terminal are flipped so Kuma looks at it
 // (step 2: she sits to the right of the terminal and her monitor faces right).
 const KUMA_MIRRORED = [false, true, false, false] as const;
@@ -452,7 +460,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                   terminals
                     ? // On phones Kuma sits to the right of the step number, feet just above
                       // the STAGE strip; on desktop she goes beside the terminal as before.
-                      `col-start-1 row-start-1 ${KUMA_PHONE_DROP[index] ?? "mb-3"} w-[54%] max-w-[300px] self-end justify-self-end lg:mb-0 lg:-translate-y-[8%] lg:w-[min(34vw,480px)] lg:max-w-none lg:shrink-0 xl:w-[min(36vw,560px)] ${
+                      `col-start-1 row-start-1 ${KUMA_PHONE_DROP[index] ?? "mb-3"} w-[54%] max-w-[300px] self-end justify-self-end lg:mb-0 ${KUMA_DESKTOP_LIFT[index] ?? "lg:-translate-y-[8%]"} lg:w-[min(34vw,480px)] lg:max-w-none lg:shrink-0 xl:w-[min(36vw,560px)] ${
                         dogLeft ? "" : "lg:order-2"
                       }`
                     : dogLeft
