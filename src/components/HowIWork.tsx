@@ -432,7 +432,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                 className={`pointer-events-none relative z-[1] ${
                   terminals
                     ? `mb-2 w-[62%] lg:mb-0 lg:w-[min(34vw,480px)] lg:shrink-0 xl:w-[min(36vw,560px)] ${
-                        dogLeft ? "-ml-2 justify-self-start lg:ml-0" : "-mr-2 justify-self-end lg:order-2 lg:mr-0"
+                        dogLeft ? "justify-self-start" : "justify-self-end lg:order-2"
                       }`
                     : dogLeft
                       ? "-ml-5 opacity-0 lg:hidden"
@@ -445,11 +445,12 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
 
               {terminals ? (
                 <div className="relative z-10 w-full max-w-[560px] lg:max-w-[600px] xl:max-w-[680px]">
-                  {/* The step number sits above its terminal, never behind it. */}
+                  {/* The step number sits above its terminal, never behind it. On desktop it
+                      hangs above the terminal, so Kuma centers on the terminal itself. */}
                   <span
                     data-numero-paso="true"
                     aria-hidden
-                    className="pointer-events-none relative mb-6 block w-fit font-[family-name:var(--font-pixel)] text-[clamp(104px,20vw,230px)] leading-[0.8] lg:mb-8"
+                    className="pointer-events-none relative mb-6 block w-fit font-[family-name:var(--font-pixel)] text-[clamp(104px,20vw,230px)] leading-[0.8] lg:absolute lg:bottom-full lg:left-0 lg:mb-8"
                   >
                     <StepNumber value={String(index + 1).padStart(2, "0")} />
                   </span>
