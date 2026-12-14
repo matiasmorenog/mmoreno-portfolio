@@ -726,3 +726,16 @@ body {
     cursor: pointer;
   }
 }
+
+/* Highlighter on a key phrase in each step (swept in by GSAP after typing). */
+mark.resaltado {
+  color: inherit;
+  background-color: transparent;
+  background-image: linear-gradient(transparent 55%, color-mix(in srgb, var(--accent) 45%, transparent) 55%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  padding: 0 0.12em;
+  margin: 0 -0.06em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

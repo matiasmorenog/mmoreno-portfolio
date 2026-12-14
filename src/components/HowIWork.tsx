@@ -6,7 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 import { scramble, typeWords } from "@/lib/scramble";
-import { animateTerminals, DoneTerminal, StepTerminal, tiltTerminals } from "@/components/MiniTerminal";
+import { animateTerminals, DoneTerminal, StepTerminal, tiltTerminals, withHighlight } from "@/components/MiniTerminal";
 
 // One pose per step, each holding something from that step:
 // the brief, the layout on screen, the laptop while building, the launch.
@@ -526,7 +526,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                     data-bajada="true"
                     className="mt-5 max-w-[48ch] text-[clamp(15px,1.5vw,18px)] leading-relaxed text-[var(--text-2)]"
                   >
-                    {step.body}
+                    {withHighlight(step.body, step.highlight)}
                   </p>
                 </div>
               )}

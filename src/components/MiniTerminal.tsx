@@ -6,6 +6,19 @@ type ProcessCopy = UiCopy["process"];
 type Step = ProcessCopy["steps"][number];
 type Term = ProcessCopy["terminal"];
 
+/** Wraps the first match of phrase in a highlighter mark. */
+export function withHighlight(text: string, phrase?: string): ReactNode {
+  const at = phrase ? text.indexOf(phrase) : -1;
+  if (!phrase || at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark className="resaltado">{phrase}</mark>
+      {text.slice(at + phrase.length)}
+    </>
+  );
+}
+
 /** One small terminal window: title bar with three dots, mono body. */
 export function TerminalWindow({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -112,7 +125,7 @@ export function StepTerminal({ step, index, term }: { step: Step; index: number;
         data-speed="0.012"
         className="mt-2 max-w-[60ch] font-sans text-[16px] leading-relaxed xl:text-[17px] text-[var(--text-2)]"
       >
-        {step.body}
+        {withHighlight(step.body, step.highlight)}
       </p>
       <ul className="mt-3 space-y-1">
         {line?.checks.map((check) => (
@@ -180,6 +193,9 @@ export function animateTerminals(root: HTMLElement): () => void {
     // Screen readers get the whole line at once.
     const typers = lines.map((el) => {
       const full = el.textContent ?? "";
+      // Lines with a highlighter mark get their markup back once typed.
+      const html = el.innerHTML;
+      const hasMark = el.querySelector(".resaltado") !== null;
       const speed = Number(el.dataset.speed ?? "0.025");
       el.textContent = "";
       const sr = document.createElement("span");
@@ -197,9 +213,9 @@ export function animateTerminals(root: HTMLElement): () => void {
       rest.textContent = full;
       el.append(sr, shown, caret, rest);
       restore.push(() => {
-        el.textContent = full;
+        el.innerHTML = html;
       });
-      return { full, speed, shown, caret, rest };
+      return { el, html, hasMark, full, speed, shown, caret, rest };
     });
 
     gsap.set(win, {
@@ -230,7 +246,7 @@ export function animateTerminals(root: HTMLElement): () => void {
       .to(wtitle, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, "<")
       .to(body, { clipPath: "inset(0 0 0% 0)", duration: 0.45, ease: "power2.inOut" }, "-=0.1");
 
-    typers.forEach(({ full, speed, shown, caret, rest }) => {
+    typers.forEach(({ el, html, hasMark, full, speed, shown, caret, rest }) => {
       const counter = { n: 0 };
       const tick = shown.parentElement?.previousElementSibling;
       if (tick instanceof HTMLElement && tick.hasAttribute("data-tick")) {
@@ -247,6 +263,19 @@ export function animateTerminals(root: HTMLElement): () => void {
         },
       });
       tl.set(caret, { visibility: "hidden" }, "+=0.08");
+      if (hasMark) {
+        // The highlighter sweeps across the marked words, left to right.
+        tl.call(() => {
+          el.innerHTML = html;
+          el.querySelectorAll<HTMLElement>(".resaltado").forEach((mark) => {
+            gsap.fromTo(
+              mark,
+              { backgroundSize: "0% 100%" },
+              { backgroundSize: "100% 100%", duration: 0.6, ease: "power2.out" },
+            );
+          });
+        });
+      }
     });
 
     if (finalCaret) tl.to(finalCaret, { opacity: 1, duration: 0.2 });
