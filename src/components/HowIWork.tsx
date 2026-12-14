@@ -22,7 +22,7 @@ const KUMA_POSES = [
 // How far each pose sits above the STAGE strip on phones. The lying pose (step 3) reads
 // well a little higher; the standing ones come down, and the first pose also cancels the
 // empty space under its feet in the picture.
-const KUMA_PHONE_DROP = ["mb-3 translate-y-[17%] max-lg:translate-x-[36%]", "mb-3", "mb-9", "mb-3"] as const;
+const KUMA_PHONE_DROP = ["mb-3 translate-y-[7%]", "mb-3", "mb-9", "mb-3"] as const;
 
 // How much each pose rises beside its terminal on desktop (step 3, lying down, sits higher).
 const KUMA_DESKTOP_LIFT = [
