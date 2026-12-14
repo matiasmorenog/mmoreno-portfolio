@@ -70,7 +70,7 @@ export function TerminalWindow({ title, children }: { title: string; children: R
  * follows it. Only with a real mouse; the caller skips it for reduced motion.
  */
 export function tiltTerminals(root: HTMLElement): () => void {
-  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return scrollTiltTerminals(root);
   const terms = gsap.utils.toArray<HTMLElement>("[data-term]", root);
   const cleanups = terms.map((term) => {
     const glares = term.querySelectorAll<HTMLElement>("[data-glare]");
@@ -113,6 +113,46 @@ export function tiltTerminals(root: HTMLElement): () => void {
     };
   });
   return () => cleanups.forEach((fn) => fn());
+}
+
+/**
+ * Touch screens have no mouse to follow, so the tilt runs with the scroll:
+ * each terminal leans back as it comes up, sits flat in the middle of the
+ * screen and leans forward as it leaves, turning a little toward its side.
+ * The border light slides down the window and is brightest in the middle.
+ */
+function scrollTiltTerminals(root: HTMLElement): () => void {
+  const terms = gsap.utils.toArray<HTMLElement>("[data-term]", root);
+  const triggers = terms.map((term, index) => {
+    const glares = term.querySelectorAll<HTMLElement>("[data-glare]");
+    const win = term.querySelector<HTMLElement>("[data-window]");
+    const side = index % 2 === 0 ? 1 : -1;
+    gsap.set(term, { transformPerspective: 900, transformOrigin: "50% 50%" });
+    const rotX = gsap.quickTo(term, "rotationX", { duration: 0.4, ease: "power2.out" });
+    const rotY = gsap.quickTo(term, "rotationY", { duration: 0.4, ease: "power2.out" });
+    return ScrollTrigger.create({
+      trigger: term,
+      start: "top bottom",
+      end: "bottom top",
+      onUpdate(self) {
+        const t = self.progress * 2 - 1; // -1 entering, 0 centered, 1 leaving
+        rotX(-t * 10);
+        rotY(side * t * 6);
+        if (win) {
+          win.style.setProperty("--gx", `${50 + side * t * 40}%`);
+          win.style.setProperty("--gy", `${self.progress * 100}%`);
+        }
+        const light = String(Math.max(0, 1 - Math.abs(t) * 1.6));
+        glares.forEach((glare) => {
+          glare.style.opacity = light;
+        });
+      },
+    });
+  });
+  return () => {
+    triggers.forEach((st) => st.kill());
+    terms.forEach((term) => gsap.set(term, { clearProps: "transform" }));
+  };
 }
 
 /** The mini terminal for one step of "Cómo trabajo". Wrap it in an element with data-term. */
