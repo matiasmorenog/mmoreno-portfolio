@@ -100,7 +100,7 @@ export function Hero({ copy }: HeroProps) {
         // The desk monitor in the illustration, as a fraction of the media box.
         // Mobile uses a crop of the desktop scene (x 330–1280 of 1280), so its x differs.
         const monitor = () =>
-          window.matchMedia("(min-width: 1024px)").matches ? { x: 0.614, y: 0.41 } : { x: 0.48, y: 0.351 };
+          window.matchMedia("(min-width: 1024px)").matches ? { x: 0.614, y: 0.41 } : { x: 0.48, y: 0.378 };
         const setOrigin = () => {
           const m = monitor();
           gsap.set(media, { transformOrigin: `${m.x * 100}% ${m.y * 100}%` });
@@ -194,12 +194,12 @@ export function Hero({ copy }: HeroProps) {
       >
         <div
           ref={mediaRef}
-          className="hero-escena absolute bottom-0 right-0 w-full max-lg:bottom-[calc(100lvh-100svh)] max-lg:aspect-[950/840] lg:aspect-[16/9] lg:w-[93vw] [mask-image:linear-gradient(to_bottom,transparent,#000_70px)]"
+          className="hero-escena absolute bottom-0 right-0 w-full max-lg:bottom-[calc(100lvh-100svh+15px)] max-lg:aspect-[950/780] lg:aspect-[16/9] lg:w-[93vw] [mask-image:linear-gradient(to_bottom,transparent,#000_70px)]"
         >
           <picture>
             <source media="(min-width: 1024px)" srcSet="/hero/escena-r20261212.webp" />
             <img
-              src="/hero/escena-mobile-r20261214.webp"
+              src="/hero/escena-mobile-r20261214b.webp"
               alt={copy.hero.imageAlt}
               width={1280}
               height={720}
@@ -207,6 +207,11 @@ export function Hero({ copy }: HeroProps) {
               className="block h-full w-full object-cover"
             />
           </picture>
+          {/* On phones the scene ends in a short dark fade into the hero background */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[14%] bg-gradient-to-b from-transparent to-[var(--hero-bg)] lg:hidden"
+            aria-hidden
+          />
         </div>
 
         <div
