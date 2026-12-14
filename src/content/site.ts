@@ -76,26 +76,26 @@ export const projects = [
       statusLabel: "Live",
       productionSince: "In production since Jul 2026",
       role: "Independent Software Engineer — commercial production work",
-      summary: "B2B ordering & quotes for a multi-location bakery — live in production.",
+      summary: "Ordering, quotes and stock system for a bakery with several locations.",
       usage:
         "Public demo uses its own development database with no real customer data. Demo authentication lets you explore customer and administrator accounts with different roles and permissions.",
       problem:
-        "Wholesale orders were managed through WhatsApp and Excel, without customer self-service or centralized administration. I met face-to-face with the client to understand the business problem, then designed and shipped the full wholesale ordering flow so customers can place orders themselves — with per-customer pricing, stock visibility, quotes delivered as PDFs, Excel sync for existing ops, and push alerts for admins — replacing the WhatsApp/Excel back-and-forth.",
+        "The bakery took wholesale orders over WhatsApp and kept them in Excel. I built a system where their customers order on their own, see their prices and stock, and get the quote as a PDF. The bakery tracks the stock of each location and gets a notice with every order.",
       result:
-        "In daily use by 4 ordering locations; 61 wholesale orders (delivery notes) processed in Nov 2026.",
+        "Used every day by 4 locations; 61 orders went through it in November.",
     },
     es: {
       category: "Comercial / Producción",
       statusLabel: "En producción",
       productionSince: "En producción desde jul 2026",
       role: "Desarrollador de Software Independiente — trabajo comercial en producción",
-      summary: "Pedidos y cotizaciones B2B para panadería multi-sucursal — en producción.",
+      summary: "Sistema de pedidos, presupuestos y stock para una panadería con varias sucursales.",
       usage:
         "La demo pública usa su propia base de desarrollo y no contiene datos reales de clientes. Incluye autenticación demo para explorar cuentas de cliente y administrador con distintos roles y permisos.",
       problem:
-        "Los pedidos mayoristas se gestionaban por WhatsApp y Excel, sin autogestión para clientes ni administración centralizada. Trabajé presencialmente con el cliente para entender el problema de negocio y, a partir de eso, diseñé y entregué el flujo completo de pedidos mayoristas para que los clientes carguen pedidos solos — con precios por cliente, visibilidad de stock, cotizaciones en PDF, sync con Excel para la operación existente y avisos push para administración — reemplazando el ida y vuelta por WhatsApp/Excel.",
+        "La panadería tomaba los pedidos mayoristas por WhatsApp y los anotaba en Excel. Armé un sistema donde sus clientes piden solos, ven sus precios y el stock, y reciben el presupuesto en PDF. El local controla el stock de cada sucursal y recibe un aviso con cada pedido.",
       result:
-        "En uso diario por 4 sucursales; 61 pedidos mayoristas (remitos) procesados en noviembre 2026.",
+        "Lo usan todos los días 4 sucursales; en noviembre pasaron 61 pedidos.",
     },
   },
   {
@@ -173,11 +173,11 @@ export const projects = [
       statusLabel: "Live Demo",
       productionSince: null as string | null,
       role: "Personal SaaS-oriented product (not client work)",
-      summary: "Multi-tenant SaaS e-commerce — storefront, admin, payments, live demo.",
+      summary: "A ready-to-use online store: catalog, cart, payments and a dashboard to run it.",
       usage:
         "Public demo includes a navigable demo storefront with sample data — not a real paid customer store.",
       problem:
-        "Needed a production-shaped multi-tenant e-commerce foundation with storefront, checkout, merchant administration, payments, and reusable SaaS-oriented capabilities. Built a multi-tenant storefront and merchant admin with store-level isolation, checkout, payments (Mercado Pago / Stripe), transactional email (Resend), and media storage (Vercel Blob) shaped for a reusable SaaS path — plus a navigable demo storefront to show the full experience.",
+        "I wanted a store I could offer any business without starting from scratch. It takes payments with Mercado Pago or Stripe, sends automatic emails for every purchase and has a dashboard to add products and see sales.",
       result:
         "Live personal SaaS-oriented platform in production with several isolated stores and a navigable demo storefront.",
     },
@@ -186,11 +186,11 @@ export const projects = [
       statusLabel: "Demo activa",
       productionSince: null as string | null,
       role: "Producto personal orientado a SaaS (no es trabajo para un cliente)",
-      summary: "E-commerce SaaS multi-tenant — tienda, admin, pagos, demo navegable.",
+      summary: "Tienda online lista para usar: catálogo, carrito, pagos y un panel para administrarla.",
       usage:
         "La demo pública incluye una tienda demo navegable con datos de ejemplo; no es una tienda de un cliente pago.",
       problem:
-        "Necesitaba una base e-commerce multi-tenant con forma de producción: storefront, checkout, administración comercial, pagos y capacidades reutilizables orientadas a SaaS. Armé storefront multi-tenant y admin comercial con aislamiento por tienda, checkout, pagos (Mercado Pago / Stripe), email transaccional (Resend) y media (Vercel Blob) orientados a un camino SaaS reutilizable — más una tienda demo navegable para mostrar la experiencia completa.",
+        "Quería una tienda que pudiera ofrecerle a cualquier negocio sin empezar de cero. Tiene cobro con Mercado Pago o Stripe, emails automáticos de cada compra y un panel para cargar productos y ver ventas.",
       result:
         "Plataforma personal orientada a SaaS en producción con varias tiendas aisladas y una tienda demo navegable.",
     },
@@ -325,7 +325,7 @@ export const ui = {
     hero: {
       title: "Matías Moreno.",
       role: "Software Engineer",
-      pitch: "I build production web products with React, TypeScript, Next.js and Node.js.",
+      pitch: "I build custom websites and systems that help your business run better.",
       cta: "See my work",
       scrollHint: "Scroll to enter the monitor",
       imageAlt: "Illustration of Matías at his desk in Tigre, coding, with his dog Kuma lying beside him",
@@ -341,7 +341,7 @@ export const ui = {
     projects: {
       titleBefore: "Some of the products that are",
       titleMark: "already online",
-      subtitle: "A few builds already shipping — peek the screens.",
+      subtitle: "Custom systems, demos and concepts. Take a look at the screens.",
       live: "Live",
       demo: "Live Demo",
       production: "Production",
@@ -430,7 +430,7 @@ export const ui = {
       items: [
         {
           q: "What kind of work do you do?",
-          a: "Production web applications with a strong React/TypeScript/Next.js frontend focus, plus full-stack delivery with Node.js, REST APIs, and PostgreSQL. Recent work includes Rocha (B2B ordering) and Nexus (multi-tenant SaaS e-commerce).",
+          a: "Websites, online stores and custom systems, from your business's page to an ordering system like Rocha's.",
         },
         {
           q: "Are you available?",
@@ -446,13 +446,13 @@ export const ui = {
         },
         {
           q: "How do I start a conversation?",
-          a: "Copy the email below, write on WhatsApp, or reach out on LinkedIn. Prefer email for longer briefs.",
+          a: "Copy my email or write to me on WhatsApp or LinkedIn. If you want to tell me about your idea in detail, email is best.",
         },
       ],
     },
     contact: {
       title: "Let's talk",
-      subtitle: "Freelance, full-time, or a quick product chat — happy to connect.",
+      subtitle: "Got an idea or a project? Write to me and let's talk.",
       copyEmail: "Copy email",
       emailCopied: "Email copied",
       whatsapp: "WhatsApp",
@@ -484,7 +484,7 @@ export const ui = {
     hero: {
       title: "Matías Moreno.",
       role: "Desarrollador de Software",
-      pitch: "Construyo productos web en producción con React, TypeScript, Next.js y Node.js.",
+      pitch: "Creo webs y sistemas a medida para que tu negocio funcione mejor.",
       cta: "Ver trabajos",
       scrollHint: "Deslizá para entrar al monitor",
       imageAlt: "Ilustración de Matías programando en su escritorio en Tigre, con su perra Kuma echada al lado",
@@ -500,7 +500,7 @@ export const ui = {
     projects: {
       titleBefore: "Algunos de los productos que",
       titleMark: "ya están online",
-      subtitle: "Algunos builds ya en producción — mirá las pantallas.",
+      subtitle: "Sistemas a medida, demos y conceptos. Mirá las pantallas.",
       live: "En vivo",
       demo: "Ver demo",
       production: "Producción",
@@ -589,7 +589,7 @@ export const ui = {
       items: [
         {
           q: "¿Qué tipo de trabajo hacés?",
-          a: "Aplicaciones web en producción con foco frontend en React/TypeScript/Next.js, más entrega full-stack con Node.js, APIs REST y PostgreSQL. Trabajo reciente: Rocha (pedidos B2B) y Nexus (SaaS e-commerce multi-tenant).",
+          a: "Webs, tiendas online y sistemas a medida, desde la página de tu negocio hasta un sistema de pedidos como el de Rocha.",
         },
         {
           q: "¿Estás disponible?",
@@ -605,13 +605,13 @@ export const ui = {
         },
         {
           q: "¿Cómo empiezo una conversación?",
-          a: "Copiá el email, escribime por WhatsApp o LinkedIn. Preferí email para briefs más largos.",
+          a: "Copiá mi email o escribime por WhatsApp o LinkedIn. Si querés contarme tu idea con detalle, mejor por email.",
         },
       ],
     },
     contact: {
       title: "Hablemos",
-      subtitle: "Freelance, full-time o una charla rápida de producto — escribinme.",
+      subtitle: "¿Tenés una idea o un proyecto? Escribime y lo charlamos.",
       copyEmail: "Copiar email",
       emailCopied: "Email copiado",
       whatsapp: "WhatsApp",
