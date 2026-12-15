@@ -739,3 +739,20 @@ mark.resaltado {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+
+/* Stacked project cards: a brighter edge, like the terminal windows, and a
+   solid background on hover/tap so the card underneath never shows through. */
+.project-card[data-card] {
+  border-color: var(--border-strong);
+  box-shadow:
+    0 24px 60px -28px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(241, 234, 205, 0.14);
+}
+
+.project-card[data-card]:hover,
+.project-card[data-card]:focus-visible {
+  border-color: rgba(154, 173, 194, 0.7);
+  background-color: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
