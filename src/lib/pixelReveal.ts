@@ -16,9 +16,20 @@ export type PixelKind = "mosaic" | "blocks" | "rows" | "respawn" | "stripes";
 
 type Reveal = { play: () => void; reset: () => void; kill: () => void };
 
+/** Waits for the picture, at most a couple of seconds. Never rejects. */
 function loaded(img: HTMLImageElement): Promise<void> {
   if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-  return img.decode().catch(() => undefined);
+  return new Promise((resolve) => {
+    const done = () => {
+      img.removeEventListener("load", done);
+      img.removeEventListener("error", done);
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const timer = window.setTimeout(done, 2500);
+    img.addEventListener("load", done);
+    img.addEventListener("error", done);
+  });
 }
 
 /** A canvas laid exactly over the picture, with its flip and shadow. */
@@ -64,8 +75,9 @@ function mosaic(img: HTMLImageElement): Reveal {
       tween?.kill();
       void loaded(img).then(() => {
         const ctx = fit();
-        if (!ctx) {
+        if (!ctx || img.naturalWidth === 0 || canvas.width < 2) {
           img.style.visibility = "";
+          canvas.style.display = "none";
           return;
         }
         canvas.style.display = "block";
@@ -77,25 +89,35 @@ function mosaic(img: HTMLImageElement): Reveal {
           duration: 1.1,
           ease: `steps(${levels.length + 1})`,
           onUpdate() {
-            const i = Math.floor(step.i);
-            if (i === shown || i < 0 || !sctx) return;
-            shown = i;
-            if (i >= levels.length) return;
-            const n = levels[i];
-            small.width = n;
-            small.height = n;
-            sctx.imageSmoothingEnabled = true;
-            sctx.clearRect(0, 0, n, n);
-            sctx.drawImage(img, 0, 0, n, n);
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(small, 0, 0, n, n, 0, 0, canvas.width, canvas.height);
+            try {
+              drawLevel();
+            } catch {
+              tween?.kill();
+              img.style.visibility = "";
+              canvas.style.display = "none";
+            }
           },
           onComplete() {
             img.style.visibility = "";
             canvas.style.display = "none";
           },
         });
+        function drawLevel() {
+          if (!ctx) return;
+          const i = Math.floor(step.i);
+          if (i === shown || i < 0 || !sctx) return;
+          shown = i;
+          if (i >= levels.length) return;
+          const n = levels[i];
+          small.width = n;
+          small.height = n;
+          sctx.imageSmoothingEnabled = true;
+          sctx.clearRect(0, 0, n, n);
+          sctx.drawImage(img, 0, 0, n, n);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(small, 0, 0, n, n, 0, 0, canvas.width, canvas.height);
+        }
       });
     },
     reset() {
@@ -124,13 +146,16 @@ function blocks(img: HTMLImageElement): Reveal {
       tween?.kill();
       void loaded(img).then(() => {
         const ctx = fit();
-        if (!ctx) {
+        if (!ctx || img.naturalWidth === 0 || canvas.width < 2) {
           img.style.visibility = "";
+          canvas.style.display = "none";
           return;
         }
         canvas.style.display = "block";
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const cells = gsap.utils.shuffle(Array.from({ length: GRID * GRID }, (_, k) => k));
+        const cells = gsap.utils.shuffle(
+          Array.from({ length: GRID * GRID }, (_, k) => k),
+        );
         const sw = img.naturalWidth / GRID;
         const sh = img.naturalHeight / GRID;
         const dw = canvas.width / GRID;
@@ -186,7 +211,11 @@ function rows(img: HTMLImageElement): Reveal {
   return {
     play() {
       tween?.kill();
-      tween = gsap.to(img, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "steps(12)" });
+      tween = gsap.to(img, {
+        clipPath: "inset(0% 0% 0% 0%)",
+        duration: 1.1,
+        ease: "steps(12)",
+      });
     },
     reset() {
       tween?.kill();
@@ -202,7 +231,12 @@ function rows(img: HTMLImageElement): Reveal {
 function respawn(img: HTMLImageElement): Reveal {
   // Moves the wrapper, so the picture keeps its own flip.
   const box = img.parentElement ?? img;
-  const hidden = { opacity: 0, y: 40, scaleY: 0.6, transformOrigin: "50% 100%" };
+  const hidden = {
+    opacity: 0,
+    y: 40,
+    scaleY: 0.6,
+    transformOrigin: "50% 100%",
+  };
   gsap.set(img, { opacity: 0 });
   gsap.set(box, { y: 40, scaleY: 0.6, transformOrigin: "50% 100%" });
   let tl: gsap.core.Timeline | null = null;
@@ -214,7 +248,17 @@ function respawn(img: HTMLImageElement): Reveal {
         .set(img, { opacity: 1 })
         .to(box, { y: -14, scaleY: 1.08, duration: 0.3, ease: "steps(3)" })
         .to(box, { y: 0, scaleY: 1, duration: 0.2, ease: "steps(2)" })
-        .to(img, { opacity: 0.15, duration: 0.6, ease: "steps(1)", repeat: 5, yoyo: true }, 0)
+        .to(
+          img,
+          {
+            opacity: 0.15,
+            duration: 0.6,
+            ease: "steps(1)",
+            repeat: 5,
+            yoyo: true,
+          },
+          0,
+        )
         .set(img, { opacity: 1 });
     },
     reset() {
@@ -244,8 +288,9 @@ function stripes(img: HTMLImageElement): Reveal {
       tween?.kill();
       void loaded(img).then(() => {
         const ctx = fit();
-        if (!ctx) {
+        if (!ctx || img.naturalWidth === 0 || canvas.width < 2) {
           img.style.visibility = "";
+          canvas.style.display = "none";
           return;
         }
         canvas.style.display = "block";
@@ -261,16 +306,12 @@ function stripes(img: HTMLImageElement): Reveal {
           duration: 1.2,
           ease: "steps(24)",
           onUpdate() {
-            ctx.clearRect(0, 0, W, H);
-            for (let i = 0; i < COUNT; i += 1) {
-              const start = (i / (COUNT - 1)) * LAG;
-              const local = Math.min(1, Math.max(0, (state.t - start) / (1 - LAG)));
-              // Ease out, snapped to whole 8 px jumps so it stays chunky.
-              const eased = 1 - Math.pow(1 - local, 3);
-              const from = i % 2 === 0 ? -1 : 1;
-              const offset = Math.round((from * (1 - eased) * W) / 8) * 8;
-              if (local <= 0) continue;
-              ctx.drawImage(img, 0, i * sh, img.naturalWidth, sh, offset, Math.floor(i * dh), W, Math.ceil(dh) + 1);
+            try {
+              drawStrips();
+            } catch {
+              tween?.kill();
+              img.style.visibility = "";
+              canvas.style.display = "none";
             }
           },
           onComplete() {
@@ -278,6 +319,33 @@ function stripes(img: HTMLImageElement): Reveal {
             canvas.style.display = "none";
           },
         });
+        function drawStrips() {
+          if (!ctx) return;
+          ctx.clearRect(0, 0, W, H);
+          for (let i = 0; i < COUNT; i += 1) {
+            const start = (i / (COUNT - 1)) * LAG;
+            const local = Math.min(
+              1,
+              Math.max(0, (state.t - start) / (1 - LAG)),
+            );
+            // Ease out, snapped to whole 8 px jumps so it stays chunky.
+            const eased = 1 - Math.pow(1 - local, 3);
+            const from = i % 2 === 0 ? -1 : 1;
+            const offset = Math.round((from * (1 - eased) * W) / 8) * 8;
+            if (local <= 0) continue;
+            ctx.drawImage(
+              img,
+              0,
+              i * sh,
+              img.naturalWidth,
+              sh,
+              offset,
+              Math.floor(i * dh),
+              W,
+              Math.ceil(dh) + 1,
+            );
+          }
+        }
       });
     },
     reset() {
@@ -292,22 +360,46 @@ function stripes(img: HTMLImageElement): Reveal {
   };
 }
 
-const MAKERS: Record<PixelKind, (img: HTMLImageElement) => Reveal> = { mosaic, blocks, rows, respawn, stripes };
+const MAKERS: Record<PixelKind, (img: HTMLImageElement) => Reveal> = {
+  mosaic,
+  blocks,
+  rows,
+  respawn,
+  stripes,
+};
 
 /**
  * Gives each picture its entrance when its step comes into view, and plays it
  * again after scrolling back up past it. Returns a cleanup.
  */
-export function pixelReveal(items: Array<{ img: HTMLImageElement; trigger: Element; kind: PixelKind }>): () => void {
+export function pixelReveal(
+  items: Array<{ img: HTMLImageElement; trigger: Element; kind: PixelKind }>,
+): () => void {
   const done = items.map(({ img, trigger, kind }) => {
+    // A lazy picture that is hidden may never start loading: load it now.
+    img.loading = "eager";
     const reveal = MAKERS[kind](img);
+    // Whatever happens, she is on screen a few seconds after her step shows up.
+    let safety = 0;
     const st = ScrollTrigger.create({
       trigger,
       start: "top 70%",
-      onEnter: () => reveal.play(),
-      onLeaveBack: () => reveal.reset(),
+      onEnter: () => {
+        reveal.play();
+        window.clearTimeout(safety);
+        safety = window.setTimeout(() => {
+          img.style.visibility = "";
+          img.style.opacity = "";
+          img.style.clipPath = "";
+        }, 4500);
+      },
+      onLeaveBack: () => {
+        window.clearTimeout(safety);
+        reveal.reset();
+      },
     });
     return () => {
+      window.clearTimeout(safety);
       st.kill();
       reveal.kill();
     };
