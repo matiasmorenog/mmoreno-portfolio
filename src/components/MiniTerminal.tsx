@@ -203,6 +203,117 @@ export function DoneTerminal({ term }: { term: Term }) {
 }
 
 /**
+ * A paragraph is not typed: a thin accent line sweeps across it and leaves the
+ * text behind, like a scanner. Returns a paused timeline; restore gets the undo.
+ * The element must be position: relative.
+ */
+export function wipeReveal(el: HTMLElement, restore: Array<() => void>): gsap.core.Timeline {
+  const scan = document.createElement("span");
+  scan.setAttribute("aria-hidden", "true");
+  scan.className = "pointer-events-none absolute -top-1 -bottom-1 left-0 w-[2px] bg-[var(--accent)]";
+  scan.style.boxShadow = "0 0 14px 2px var(--accent)";
+  scan.style.opacity = "0";
+  el.append(scan);
+  gsap.set(el, { clipPath: "inset(-6px 100% -6px 0)" });
+  restore.push(() => {
+    scan.remove();
+    gsap.set(el, { clearProps: "clipPath" });
+  });
+  const lt = gsap.timeline({ paused: true });
+  lt.set(scan, { opacity: 1, left: 0 })
+    .to(el, { clipPath: "inset(-6px 0% -6px 0)", duration: 0.6, ease: "power2.inOut" }, 0)
+    .to(scan, { left: "100%", duration: 0.6, ease: "power2.inOut" }, 0)
+    .to(scan, { opacity: 0, duration: 0.2 });
+  return lt;
+}
+
+const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴"];
+
+/**
+ * A list item runs like a test: a spinner on its [data-tick] turns into the
+ * mark and its [data-check-text] slides in. Returns a paused timeline.
+ */
+export function checkReveal(el: HTMLElement, restore: Array<() => void>): gsap.core.Timeline {
+  const tick = el.querySelector<HTMLElement>("[data-tick]");
+  const text = el.querySelector<HTMLElement>("[data-check-text]");
+  const mark = tick?.textContent ?? "✓";
+  gsap.set(el, { opacity: 0 });
+  if (text) gsap.set(text, { opacity: 0, x: -8 });
+  restore.push(() => {
+    if (tick) {
+      tick.textContent = mark;
+      tick.style.color = "";
+    }
+    gsap.set([el, tick, text], { clearProps: "opacity,transform" });
+  });
+  const lt = gsap.timeline({ paused: true });
+  const spin = { f: 0 };
+  lt.set(el, { opacity: 1 });
+  if (tick) {
+    lt.call(() => {
+      tick.style.color = "var(--text-4)";
+    })
+      .set(tick, { opacity: 1 })
+      .to(spin, {
+        f: SPIN.length * 2 - 1,
+        duration: 0.28,
+        ease: "none",
+        onUpdate() {
+          tick.textContent = SPIN[Math.round(spin.f) % SPIN.length];
+        },
+      });
+    lt.call(() => {
+      tick.textContent = mark;
+      tick.style.color = "";
+    }).fromTo(tick, { scale: 1.6 }, { scale: 1, duration: 0.25, ease: "back.out(3)" });
+  }
+  if (text) lt.to(text, { opacity: 1, x: 0, duration: 0.25, ease: "power2.out" }, "<");
+  return lt;
+}
+
+/**
+ * Types a plain-text element out with a caret. It keeps its full size from
+ * the start, and screen readers get the whole text. Returns a paused timeline.
+ */
+export function typeReveal(el: HTMLElement, speed: number, restore: Array<() => void>): gsap.core.Timeline {
+  const full = el.textContent ?? "";
+  const html = el.innerHTML;
+  el.textContent = "";
+  const sr = document.createElement("span");
+  sr.className = "sr-only";
+  sr.textContent = full;
+  const shown = document.createElement("span");
+  shown.setAttribute("aria-hidden", "true");
+  const caret = document.createElement("span");
+  caret.setAttribute("aria-hidden", "true");
+  caret.className = "ml-[1px] inline-block h-[1em] w-[0.5em] translate-y-[2px] bg-[var(--accent)] align-baseline";
+  caret.style.visibility = "hidden";
+  const rest = document.createElement("span");
+  rest.setAttribute("aria-hidden", "true");
+  rest.style.visibility = "hidden";
+  rest.textContent = full;
+  el.append(sr, shown, caret, rest);
+  restore.push(() => {
+    el.innerHTML = html;
+  });
+  const counter = { n: 0 };
+  const lt = gsap.timeline({ paused: true });
+  lt.set(caret, { visibility: "visible" })
+    .to(counter, {
+      n: full.length,
+      duration: Math.min(1.2, Math.max(0.25, full.length * speed)),
+      ease: "none",
+      onUpdate() {
+        const i = Math.round(counter.n);
+        shown.textContent = full.slice(0, i);
+        rest.textContent = full.slice(i);
+      },
+    })
+    .set(caret, { visibility: "hidden" }, "+=0.08");
+  return lt;
+}
+
+/**
  * Animates every [data-term] inside root: the window pops in, the dots light
  * up, the body unrolls and each [data-type] line types itself in order.
  * Call inside a prefers-reduced-motion: no-preference matchMedia; returns a
@@ -269,68 +380,6 @@ export function animateTerminals(root: HTMLElement): () => void {
     // The window opens once its top is well inside the screen. Each line then
     // types only when it is on screen and the line before it has finished, so
     // nothing gets typed out of sight on a tall terminal or a phone.
-    // A paragraph is not typed: a thin accent line sweeps across it and leaves
-    // the text behind, like a scanner.
-    const wipeTl = (el: HTMLElement) => {
-      const scan = document.createElement("span");
-      scan.setAttribute("aria-hidden", "true");
-      scan.className = "pointer-events-none absolute -top-1 -bottom-1 left-0 w-[2px] bg-[var(--accent)]";
-      scan.style.boxShadow = "0 0 14px 2px var(--accent)";
-      scan.style.opacity = "0";
-      el.append(scan);
-      gsap.set(el, { clipPath: "inset(-6px 100% -6px 0)" });
-      restore.push(() => {
-        scan.remove();
-        gsap.set(el, { clearProps: "clipPath" });
-      });
-      const lt = gsap.timeline({ paused: true });
-      lt.set(scan, { opacity: 1, left: 0 })
-        .to(el, { clipPath: "inset(-6px 0% -6px 0)", duration: 0.6, ease: "power2.inOut" }, 0)
-        .to(scan, { left: "100%", duration: 0.6, ease: "power2.inOut" }, 0)
-        .to(scan, { opacity: 0, duration: 0.2 });
-      return lt;
-    };
-
-    // A check runs like a test: a spinner turns into a tick and the text slides in.
-    const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴"];
-    const checkTl = (el: HTMLElement) => {
-      const tick = el.querySelector<HTMLElement>("[data-tick]");
-      const text = el.querySelector<HTMLElement>("[data-check-text]");
-      const mark = tick?.textContent ?? "✓";
-      gsap.set(el, { opacity: 0 });
-      if (text) gsap.set(text, { opacity: 0, x: -8 });
-      restore.push(() => {
-        if (tick) {
-          tick.textContent = mark;
-          tick.style.color = "";
-        }
-        gsap.set([el, tick, text], { clearProps: "opacity,transform" });
-      });
-      const lt = gsap.timeline({ paused: true });
-      const spin = { f: 0 };
-      lt.set(el, { opacity: 1 });
-      if (tick) {
-        lt.call(() => {
-          tick.style.color = "var(--text-4)";
-        })
-          .set(tick, { opacity: 1 })
-          .to(spin, {
-          f: SPIN.length * 2 - 1,
-          duration: 0.28,
-          ease: "none",
-          onUpdate() {
-            tick.textContent = SPIN[Math.round(spin.f) % SPIN.length];
-          },
-        });
-        lt.call(() => {
-          tick.textContent = mark;
-          tick.style.color = "";
-        }).fromTo(tick, { scale: 1.6 }, { scale: 1, duration: 0.25, ease: "back.out(3)" });
-      }
-      if (text) lt.to(text, { opacity: 1, x: 0, duration: 0.25, ease: "power2.out" }, "<");
-      return lt;
-    };
-
     const typeTls = typers.map(({ el, html, hasMark, full, speed, shown, caret, rest }) => {
       const lt = gsap.timeline({ paused: true });
       const counter = { n: 0 };
@@ -366,8 +415,8 @@ export function animateTerminals(root: HTMLElement): () => void {
     });
 
     const lineTls = items.map((el) => {
-      if (el.hasAttribute("data-wipe")) return wipeTl(el);
-      if (el.hasAttribute("data-check")) return checkTl(el);
+      if (el.hasAttribute("data-wipe")) return wipeReveal(el, restore);
+      if (el.hasAttribute("data-check")) return checkReveal(el, restore);
       return typeTls[typers.findIndex((t) => t.el === el)];
     });
 

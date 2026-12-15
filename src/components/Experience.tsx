@@ -7,7 +7,7 @@ import { resetScramble, typeWords } from "@/lib/scramble";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experience, type Locale, type UiCopy } from "@/content/site";
 import { resolveTechItems } from "@/content/tech";
-import { TerminalWindow } from "@/components/MiniTerminal";
+import { checkReveal, TerminalWindow, typeReveal, wipeReveal } from "@/components/MiniTerminal";
 import { attachTilt, canHoverTilt } from "@/lib/tilt";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -130,6 +130,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
           );
         }
 
+        const restorers: Array<() => void> = [];
         const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
         scenes.forEach((scene) => {
           const words = scene.querySelectorAll<HTMLElement>("[data-palabra]");
@@ -140,7 +141,12 @@ export function Experience({ locale, copy }: ExperienceProps) {
           // top down, then the role types itself.
           // The rest of the card (company, highlights, stack) comes into focus all
           // at once, without waiting for the title to finish typing.
-          const rest = scene.querySelectorAll<HTMLElement>("[data-revelar]");
+          // Like the steps: the company and the stack prompt type themselves,
+          // each highlight runs like a test and the stack is scanned in.
+          const company = scene.querySelector<HTMLElement>("[data-x-type]");
+          const points = scene.querySelectorAll<HTMLElement>("[data-check]");
+          const prompt = scene.querySelector<HTMLElement>("[data-x-prompt]");
+          const stack = scene.querySelector<HTMLElement>("[data-wipe]");
           let enter: gsap.core.Timeline | null = null;
           if (win) {
             enter = gsap.timeline({ paused: true });
@@ -156,14 +162,11 @@ export function Experience({ locale, copy }: ExperienceProps) {
                 onComplete: () => gsap.set(win, { clearProps: "clipPath" }),
               },
             );
-            if (rest.length) {
-              enter.fromTo(
-                rest,
-                { opacity: 0, y: 10, filter: "blur(10px)" },
-                { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power2.out", clearProps: "filter" },
-                0.3,
-              );
-            }
+            enter.addLabel("body", 0.75);
+            if (company) enter.add(typeReveal(company, 0.03, restorers).play(), "body");
+            points.forEach((point) => enter?.add(checkReveal(point, restorers).play(), ">-0.12"));
+            if (prompt) enter.add(typeReveal(prompt, 0.03, restorers).play(), ">");
+            if (stack) enter.add(wipeReveal(stack, restorers).play(), ">-0.05");
           }
           ScrollTrigger.create({
             trigger: scene,
@@ -188,6 +191,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
             },
           });
         });
+        return () => restorers.forEach((fn) => fn());
       });
 
       // Mouse only, and no tilt: the window rises a little, a soft light
@@ -350,23 +354,29 @@ export function Experience({ locale, copy }: ExperienceProps) {
                       </span>
                     ))}
                   </h3>
-                  <p data-bajada="true" data-revelar="true" className="mt-2 font-mono text-[14px] text-[var(--accent-ink)] sm:text-[15px]">
+                  <p data-bajada="true" data-x-type className="mt-2 font-mono text-[14px] text-[var(--accent-ink)] sm:text-[15px]">
                     @ {localized.company}
                   </p>
-                  <ul data-revelar="true" className="mt-6 space-y-3">
+                  <ul className="mt-6 space-y-3">
                     {localized.highlights.map((item) => (
-                      <li key={item} className="flex max-w-[72ch] gap-3">
-                        <span aria-hidden className="font-mono text-[15px] leading-relaxed text-[var(--accent)]">
+                      <li key={item} data-check className="flex max-w-[72ch] gap-3">
+                        <span
+                          data-tick
+                          aria-hidden
+                          className="inline-block w-[1ch] shrink-0 font-mono text-[15px] leading-relaxed text-[var(--accent)]"
+                        >
                           &gt;
                         </span>
-                        <span className="font-sans text-[15px] leading-relaxed text-[var(--text-2)]">{item}</span>
+                        <span data-check-text className="font-sans text-[15px] leading-relaxed text-[var(--text-2)]">
+                          {item}
+                        </span>
                       </li>
                     ))}
                   </ul>
-                  <p data-revelar="true" className="mt-6 font-mono text-[13px] text-[var(--text-3)]">
-                    <span className="text-[var(--accent-ink)]">$</span> {copy.experience.stackPrompt}
+                  <p className="mt-6 font-mono text-[13px] text-[var(--text-3)]">
+                    <span className="text-[var(--accent-ink)]">$</span> <span data-x-prompt>{copy.experience.stackPrompt}</span>
                   </p>
-                  <div data-revelar="true" className="mt-2 flex flex-wrap gap-2">
+                  <div data-wipe className="relative mt-2 flex flex-wrap gap-2">
                     {resolveTechItems(job.stack).map((tech) => (
                       <span
                         key={tech.label}
