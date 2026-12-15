@@ -64,7 +64,9 @@ export function SiteShell({ locale }: SiteShellProps) {
               loading={locale === "es" ? "cargando pasos" : "loading steps"}
               steps={copy.process.terminal.steps.map((step) => step.cmd)}
             />
-            {process}
+            {/* Pulled up behind the last screen of the transition, so the switched-off
+                monitor opens straight onto it. */}
+            <div className="relative motion-safe:-mt-[100svh]">{process}</div>
           </>
         )}
         <About copy={copy} />
