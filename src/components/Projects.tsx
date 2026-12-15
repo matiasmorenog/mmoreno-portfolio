@@ -51,6 +51,23 @@ export function Projects({ locale, copy }: ProjectsProps) {
         const room = window.innerHeight - below;
         const centred = below + (room - tallest) / 2 - 10;
         track.style.setProperty("--stack-top", `${Math.round(Math.max(below, centred))}px`);
+
+        // The title must let go at the same moment as the last card, or the last
+        // card scrolls up under it. The title's sticky box ends where the stage
+        // ends, so pull the stage's end up by the gap between the bottom of the
+        // stuck last card and the bottom of the title (the track overflows into
+        // the section's bottom padding, which grows by the same amount).
+        const last = stackCards[stackCards.length - 1];
+        const moving = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+        if (!last || !moving) {
+          track.style.marginBottom = "";
+          section.style.paddingBottom = "";
+          return;
+        }
+        const lastBottom = (parseFloat(getComputedStyle(last).top) || 0) + last.offsetHeight;
+        const gap = Math.max(0, Math.round(lastBottom - (below - 12)));
+        track.style.marginBottom = `-${gap}px`;
+        section.style.paddingBottom = `calc(18vh + ${gap}px)`;
       };
       fitStack();
       const headSize = new ResizeObserver(() => {
@@ -110,6 +127,8 @@ export function Projects({ locale, copy }: ProjectsProps) {
 
       return () => {
         headSize.disconnect();
+        track.style.marginBottom = "";
+        section.style.paddingBottom = "";
         window.removeEventListener("resize", onResize);
         untilt.forEach((fn) => fn());
         mm.revert();
@@ -123,11 +142,11 @@ export function Projects({ locale, copy }: ProjectsProps) {
       ref={sectionRef}
       id="proyectos"
       aria-labelledby="proyectos-titulo"
-      className="relative z-[1] scroll-mt-20 bg-[var(--section)]"
+      className="relative z-[1] scroll-mt-20 bg-[var(--section)] pb-[18vh] motion-reduce:pb-16 motion-reduce:lg:pb-0"
     >
       <div
         ref={stageRef}
-        className="pb-[18vh] pt-24 lg:pt-28 motion-reduce:pb-16 motion-reduce:lg:py-28"
+        className="pt-24 lg:pt-28 motion-reduce:lg:py-28"
       >
         {/* The title stays pinned under the site header while the cards stack below it. */}
         <header
