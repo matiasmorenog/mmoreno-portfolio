@@ -317,6 +317,13 @@ export function Projects({ locale, copy }: ProjectsProps) {
         </div>
       </div>
 
+      {/* Darkens as the next section rises over the cards. */}
+      <div
+        data-cover-shade="true"
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-20 bg-black opacity-0"
+      />
+
       {openProject ? (
         <ProjectModal project={openProject} locale={locale} copy={copy} onClose={closeModal} />
       ) : null}

@@ -8,6 +8,7 @@ import { Hero } from "@/components/Hero";
 import { Projects } from "@/components/Projects";
 import { HowIWork } from "@/components/HowIWork";
 import { HowIWorkTerminal } from "@/components/HowIWorkTerminal";
+import { WindowTransition } from "@/components/WindowTransition";
 
 // "terminal" = steps as a terminal session; "kuma" = previous layout, one Kuma pose per step.
 // "kuma-terminal": a Kuma pose per step with a mini terminal beside it (current).
@@ -40,11 +41,14 @@ export function SiteShell({ locale }: SiteShellProps) {
       <main id="main-content" tabIndex={-1} className="outline-none">
         <Hero copy={copy} />
         <Projects locale={locale} copy={copy} />
-        {PROCESS_LAYOUT === "terminal" ? (
-          <HowIWorkTerminal copy={copy} />
-        ) : (
-          <HowIWork copy={copy} terminals={PROCESS_LAYOUT === "kuma-terminal"} />
-        )}
+        {/* "How I work" rises over the project cards as one more window. */}
+        <WindowTransition title={locale === "es" ? "~/como-trabajo" : "~/how-i-work"}>
+          {PROCESS_LAYOUT === "terminal" ? (
+            <HowIWorkTerminal copy={copy} />
+          ) : (
+            <HowIWork copy={copy} terminals={PROCESS_LAYOUT === "kuma-terminal"} />
+          )}
+        </WindowTransition>
         <About copy={copy} />
         <Experience locale={locale} copy={copy} />
         <Faq copy={copy} />
