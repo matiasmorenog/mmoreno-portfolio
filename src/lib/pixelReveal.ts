@@ -10,8 +10,9 @@ gsap.registerPlugin(ScrollTrigger);
  * 1 "blocks": square blocks appear in random order until she is whole.
  * 2 "rows": the picture loads from the top down in chunky rows, like an old game.
  * 3 "respawn": she jumps up in steps and blinks like a character respawning.
+ * "stripes": horizontal strips slide in from alternate sides and interlock.
  */
-export type PixelKind = "mosaic" | "blocks" | "rows" | "respawn";
+export type PixelKind = "mosaic" | "blocks" | "rows" | "respawn" | "stripes";
 
 type Reveal = { play: () => void; reset: () => void; kill: () => void };
 
@@ -229,7 +230,69 @@ function respawn(img: HTMLImageElement): Reveal {
   };
 }
 
-const MAKERS: Record<PixelKind, (img: HTMLImageElement) => Reveal> = { mosaic, blocks, rows, respawn };
+function stripes(img: HTMLImageElement): Reveal {
+  const { canvas, fit } = overlay(img);
+  const COUNT = 14;
+  let tween: gsap.core.Tween | null = null;
+  const hide = () => {
+    img.style.visibility = "hidden";
+    canvas.style.display = "none";
+  };
+  hide();
+  return {
+    play() {
+      tween?.kill();
+      void loaded(img).then(() => {
+        const ctx = fit();
+        if (!ctx) {
+          img.style.visibility = "";
+          return;
+        }
+        canvas.style.display = "block";
+        const W = canvas.width;
+        const H = canvas.height;
+        const sh = img.naturalHeight / COUNT;
+        const dh = H / COUNT;
+        // Each strip starts a little after the one above it.
+        const LAG = 0.35;
+        const state = { t: 0 };
+        tween = gsap.to(state, {
+          t: 1,
+          duration: 1.2,
+          ease: "steps(24)",
+          onUpdate() {
+            ctx.clearRect(0, 0, W, H);
+            for (let i = 0; i < COUNT; i += 1) {
+              const start = (i / (COUNT - 1)) * LAG;
+              const local = Math.min(1, Math.max(0, (state.t - start) / (1 - LAG)));
+              // Ease out, snapped to whole 8 px jumps so it stays chunky.
+              const eased = 1 - Math.pow(1 - local, 3);
+              const from = i % 2 === 0 ? -1 : 1;
+              const offset = Math.round((from * (1 - eased) * W) / 8) * 8;
+              if (local <= 0) continue;
+              ctx.drawImage(img, 0, i * sh, img.naturalWidth, sh, offset, Math.floor(i * dh), W, Math.ceil(dh) + 1);
+            }
+          },
+          onComplete() {
+            img.style.visibility = "";
+            canvas.style.display = "none";
+          },
+        });
+      });
+    },
+    reset() {
+      tween?.kill();
+      hide();
+    },
+    kill() {
+      tween?.kill();
+      canvas.remove();
+      img.style.visibility = "";
+    },
+  };
+}
+
+const MAKERS: Record<PixelKind, (img: HTMLImageElement) => Reveal> = { mosaic, blocks, rows, respawn, stripes };
 
 /**
  * Gives each picture its entrance when its step comes into view, and plays it

@@ -33,8 +33,9 @@ const KUMA_DESKTOP_LIFT = [
   "lg:-translate-y-[8%]",
 ] as const;
 
-// Each step's Kuma enters with a different pixel-art effect, to pick one.
-const KUMA_PIXEL: readonly PixelKind[] = ["mosaic", "blocks", "rows", "respawn"];
+// Kuma's pixel-art entrance per step: the mosaic for now, and interlocking
+// side strips on the last step to compare.
+const KUMA_PIXEL: readonly PixelKind[] = ["mosaic", "mosaic", "mosaic", "stripes"];
 
 // Poses drawn facing away from their terminal are flipped so Kuma looks at it
 // (step 2: she sits to the right of the terminal and her monitor faces right).
