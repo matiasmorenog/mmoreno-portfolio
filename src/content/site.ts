@@ -366,8 +366,9 @@ export const ui = {
       nextLabel: "Next",
       nextTitle: "Your project could be next",
       nextStatus: "Open to projects",
-      nextSummary: "Have a system in mind? Tell me the idea and I'll build it to fit.",
-      nextCta: "Tell me your idea",
+      nextSummary: "Have a system in mind? This is how we build it together, in four steps.",
+      nextCta: "See how I work",
+      nextHint: "next: lets-talk",
       openDemo: "Open live demo",
     },
     process: {
@@ -536,8 +537,9 @@ export const ui = {
       nextLabel: "Próximo",
       nextTitle: "Tu proyecto puede ser el próximo",
       nextStatus: "Abierto a proyectos",
-      nextSummary: "¿Tenés un sistema en mente? Contame la idea y lo armamos a medida.",
-      nextCta: "Contame tu idea",
+      nextSummary: "¿Tenés un sistema en mente? Así lo armamos juntos, en cuatro pasos.",
+      nextCta: "Ver cómo trabajo",
+      nextHint: "siguiente: conversemos",
       openDemo: "Abrir demo en vivo",
     },
     process: {

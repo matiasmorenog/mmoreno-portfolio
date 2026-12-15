@@ -263,9 +263,10 @@ export function Projects({ locale, copy }: ProjectsProps) {
               </article>
             );
           })}
-          {/* One more window on the pile: an empty project that invites the visitor in. */}
+          {/* One more window on the pile: an empty project that leads straight into
+              the steps of "Cómo trabajo", which start right after this section. */}
           <a
-            href="#contacto"
+            href="#como-trabajo"
             data-card="true"
             data-card-next="true"
             style={{ ["--i" as string]: projects.length }}
@@ -284,6 +285,9 @@ export function Projects({ locale, copy }: ProjectsProps) {
                   <span className="font-mono text-[13px] text-[var(--text-2)]">
                     <span className="text-[var(--accent-ink)]">$</span> {locale === "es" ? "nuevo-proyecto" : "new-project"}
                     <span className="caret ml-0.5 inline-block h-[1em] w-[0.55em] translate-y-[2px] bg-[var(--accent-ink)]" />
+                  </span>
+                  <span className="font-mono text-[12px] text-[var(--text-3)]">
+                    → {copy.projects.nextHint}
                   </span>
                 </div>
               </div>
@@ -306,7 +310,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
               </p>
               <span className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--accent-ink)]">
                 {copy.projects.nextCta}
-                <span aria-hidden className="transition-transform duration-300 group-hover/card:translate-x-1">→</span>
+                <span aria-hidden className="inline-block motion-safe:animate-bounce">↓</span>
               </span>
             </div>
           </a>
