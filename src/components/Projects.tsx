@@ -48,9 +48,16 @@ export function Projects({ locale, copy }: ProjectsProps) {
       const fitStack = () => {
         if (!head) return;
         const below = (parseFloat(getComputedStyle(head).top) || 0) + head.offsetHeight + 12;
-        const tallest = Math.max(0, ...stackCards.map((card) => card.offsetHeight));
+        const step = parseFloat(getComputedStyle(track).getPropertyValue("--stack-step")) || 0;
+        // The "next project" card matches the height of the real ones.
+        const realCards = stackCards.filter((card) => !card.hasAttribute("data-card-next"));
+        const tallest = Math.max(0, ...realCards.map((card) => card.offsetHeight));
+        track.style.setProperty("--card-h", `${tallest}px`);
+        // Each card sits one step lower than the one before, so a strip of every
+        // earlier card stays visible above it: centre the whole pile.
+        const pile = tallest + step * Math.max(0, stackCards.length - 1);
         const room = window.innerHeight - below;
-        const centred = below + (room - tallest) / 2 - 10;
+        const centred = below + (room - pile) / 2 - 10;
         track.style.setProperty("--stack-top", `${Math.round(Math.max(below, centred))}px`);
 
         // Where the bottom of the last card sits once it reaches its spot.
@@ -99,8 +106,8 @@ export function Projects({ locale, copy }: ProjectsProps) {
             card,
             { scale: 1, filter: "brightness(1)" },
             {
-              scale: 0.9,
-              filter: "brightness(0.45)",
+              scale: 0.94,
+              filter: "brightness(0.55)",
               transformOrigin: "top center",
               ease: "none",
               scrollTrigger: {
@@ -178,7 +185,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
 
         <div
           ref={trackRef}
-          className="mx-auto mt-3 flex max-w-[1040px] flex-col gap-[12vh] px-5 lg:mt-5 lg:px-[4vw] xl:px-0 motion-reduce:gap-6 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2"
+          className="mx-auto mt-3 flex max-w-[1040px] flex-col gap-[12vh] [--stack-step:34px] lg:[--stack-step:44px] px-5 lg:mt-5 lg:px-[4vw] xl:px-0 motion-reduce:gap-6 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2"
         >
           {projects.map((project, index) => {
             const localized = project[locale];
@@ -206,7 +213,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 aria-label={`${copy.projects.openProject}: ${project.title}`}
                 onClick={openThis}
                 onKeyDown={onCardKeyDown}
-                className="project-card trabajo-apilado group/card relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] motion-safe:sticky motion-safe:top-[calc(var(--stack-top,84px)+var(--i)*16px)] lg:max-h-[calc(100svh-var(--stack-top,104px)-40px)] motion-safe:lg:top-[calc(var(--stack-top,104px)+var(--i)*20px)]"
+                className="project-card trabajo-apilado group/card relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] motion-safe:sticky motion-safe:top-[calc(var(--stack-top,84px)+var(--i)*var(--stack-step))] lg:max-h-[calc(100svh-var(--stack-top,104px)-40px)] motion-safe:lg:top-[calc(var(--stack-top,104px)+var(--i)*var(--stack-step))]"
               >
                 <span
                   aria-hidden
@@ -256,6 +263,53 @@ export function Projects({ locale, copy }: ProjectsProps) {
               </article>
             );
           })}
+          {/* One more window on the pile: an empty project that invites the visitor in. */}
+          <a
+            href="#contacto"
+            data-card="true"
+            data-card-next="true"
+            style={{ ["--i" as string]: projects.length }}
+            className="project-card trabajo-apilado group/card relative flex w-full flex-col overflow-hidden rounded-[20px] border border-dashed border-[var(--border-strong)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] motion-safe:sticky motion-safe:top-[calc(var(--stack-top,84px)+var(--i)*var(--stack-step))] lg:max-h-[calc(100svh-var(--stack-top,104px)-40px)] motion-safe:lg:top-[calc(var(--stack-top,104px)+var(--i)*var(--stack-step))] motion-safe:min-h-[var(--card-h,0px)] motion-reduce:lg:col-span-2"
+          >
+            <div className="shrink-0 overflow-hidden">
+              <div
+                data-card-media="true"
+                aria-hidden
+                className="relative grid aspect-[16/10] max-h-[min(48svh,420px)] w-full place-items-center bg-[repeating-linear-gradient(135deg,transparent_0_14px,color-mix(in_srgb,var(--border)_55%,transparent)_14px_15px)]"
+              >
+                <div className="flex flex-col items-center gap-3 text-center">
+                  <span className="grid h-14 w-14 place-items-center rounded-2xl border border-dashed border-[var(--accent-ink)] font-mono text-[28px] leading-none text-[var(--accent-ink)] transition-transform duration-300 group-hover/card:rotate-90 lg:h-16 lg:w-16">
+                    +
+                  </span>
+                  <span className="font-mono text-[13px] text-[var(--text-2)]">
+                    <span className="text-[var(--accent-ink)]">$</span> {locale === "es" ? "nuevo-proyecto" : "new-project"}
+                    <span className="caret ml-0.5 inline-block h-[1em] w-[0.55em] translate-y-[2px] bg-[var(--accent-ink)]" />
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div data-card-info="true" className="relative z-[1] flex flex-1 flex-col px-4 pb-4 pt-3 lg:px-5 lg:pb-5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span aria-hidden className="font-mono text-[12px] tracking-[0.1em] text-[var(--accent-ink)]">
+                  {copy.projects.nextLabel}
+                </span>
+                <h3 className="font-display text-[clamp(17px,1.7vw,22px)] font-semibold leading-tight tracking-[-0.02em] text-[var(--text)]">
+                  {copy.projects.nextTitle}
+                </h3>
+                <span className="rounded-full border border-[var(--border-strong)] px-3 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)]">
+                  {copy.projects.nextStatus}
+                </span>
+              </div>
+              <p className="mt-1.5 max-w-[44ch] text-[13px] leading-snug text-[var(--text-2)]">
+                {copy.projects.nextSummary}
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--accent-ink)]">
+                {copy.projects.nextCta}
+                <span aria-hidden className="transition-transform duration-300 group-hover/card:translate-x-1">→</span>
+              </span>
+            </div>
+          </a>
         </div>
       </div>
 

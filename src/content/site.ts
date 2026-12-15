@@ -363,6 +363,11 @@ export const ui = {
       close: "Close",
       previousImage: "Previous image",
       nextImage: "Next image",
+      nextLabel: "Next",
+      nextTitle: "Your project could be next",
+      nextStatus: "Open to projects",
+      nextSummary: "Have a system in mind? Tell me the idea and I'll build it to fit.",
+      nextCta: "Tell me your idea",
       openDemo: "Open live demo",
     },
     process: {
@@ -528,6 +533,11 @@ export const ui = {
       close: "Cerrar",
       previousImage: "Imagen anterior",
       nextImage: "Imagen siguiente",
+      nextLabel: "Próximo",
+      nextTitle: "Tu proyecto puede ser el próximo",
+      nextStatus: "Abierto a proyectos",
+      nextSummary: "¿Tenés un sistema en mente? Contame la idea y lo armamos a medida.",
+      nextCta: "Contame tu idea",
       openDemo: "Abrir demo en vivo",
     },
     process: {
