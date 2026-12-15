@@ -137,7 +137,7 @@ export function StepTerminal({ step, index, term }: { step: Step; index: number;
   const line = term.steps[index];
   const num = String(index + 1).padStart(2, "0");
   return (
-    <TerminalWindow title={`${term.windowTitle} · ${num}`} scanlines={index === 0}>
+    <TerminalWindow title={`${term.windowTitle} · ${num}`}>
       <p data-type className="text-[var(--text-4)]">
         {`# ${num} · ${step.side.toLowerCase()}`}
       </p>

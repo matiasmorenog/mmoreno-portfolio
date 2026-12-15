@@ -149,11 +149,6 @@ export function CommandTransition({ prompt, command, running, loading, steps }: 
           data-screen
           className="relative z-[1] w-full max-w-[1040px] overflow-hidden rounded-[14px] border border-[var(--border-strong)] bg-[var(--wine)] font-mono shadow-[0_24px_60px_-28px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(241,234,205,0.14)]"
         >
-          {/* Faint scanlines, like an old monitor. */}
-          <span
-            className="pointer-events-none absolute inset-0 z-[1] opacity-[0.07]"
-            style={{ background: "repeating-linear-gradient(to bottom, #fff 0 1px, transparent 1px 3px)" }}
-          />
           <div className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-ink)]" />
