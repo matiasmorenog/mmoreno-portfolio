@@ -60,6 +60,8 @@ export function SiteShell({ locale }: SiteShellProps) {
             <CommandTransition
               prompt="~/portfolio"
               command={locale === "es" ? "cd ./como-trabajo" : "cd ./how-i-work"}
+              running={locale === "es" ? "abriendo ./como-trabajo" : "opening ./how-i-work"}
+              loading={locale === "es" ? "cargando pasos" : "loading steps"}
               steps={copy.process.terminal.steps.map((step) => step.cmd)}
             />
             {process}
