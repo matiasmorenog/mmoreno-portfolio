@@ -145,31 +145,30 @@ export function StepTerminal({ step, index, term }: { step: Step; index: number;
         <span aria-hidden className="text-[var(--accent)]">
           ${" "}
         </span>
-        <span data-type data-speed="0.05">
+        <span data-type data-speed="0.03">
           {line?.cmd}
         </span>
       </p>
       <h3
         data-type
-        data-speed="0.03"
+        data-speed="0.018"
         className="mt-3 font-display text-[clamp(22px,2.4vw,30px)] font-bold tracking-[-0.02em] text-[var(--text)]"
       >
         {step.title}
       </h3>
       <p
-        data-type
-        data-speed="0.012"
-        className="mt-2 max-w-[60ch] font-sans text-[16px] leading-relaxed xl:text-[17px] text-[var(--text-2)]"
+        data-wipe
+        className="relative mt-2 max-w-[60ch] font-sans text-[16px] leading-relaxed xl:text-[17px] text-[var(--text-2)]"
       >
         {step.body}
       </p>
       <ul className="mt-3 space-y-1">
         {line?.checks.map((check) => (
-          <li key={check} className="text-[var(--text-3)]">
-            <span data-tick aria-hidden className="text-[var(--accent-ink)]">
-              ✓{" "}
+          <li key={check} data-check className="text-[var(--text-3)]">
+            <span data-tick aria-hidden className="inline-block w-[1.2em] text-[var(--accent-ink)]">
+              ✓
             </span>
-            <span data-type data-speed="0.02">
+            <span data-check-text className="inline-block">
               {check}
             </span>
           </li>
@@ -222,6 +221,7 @@ export function animateTerminals(root: HTMLElement): () => void {
     const ticks = term.querySelectorAll<HTMLElement>("[data-tick]");
     const finalCaret = term.querySelector<HTMLElement>("[data-final-caret]");
     const lines = gsap.utils.toArray<HTMLElement>("[data-type]", term);
+    const items = gsap.utils.toArray<HTMLElement>("[data-type], [data-wipe], [data-check]", term);
     if (!win || !bar || !body) return;
 
     // Each typed line keeps its full size from the start (the part not
@@ -269,7 +269,69 @@ export function animateTerminals(root: HTMLElement): () => void {
     // The window opens once its top is well inside the screen. Each line then
     // types only when it is on screen and the line before it has finished, so
     // nothing gets typed out of sight on a tall terminal or a phone.
-    const lineTls = typers.map(({ el, html, hasMark, full, speed, shown, caret, rest }) => {
+    // A paragraph is not typed: a thin accent line sweeps across it and leaves
+    // the text behind, like a scanner.
+    const wipeTl = (el: HTMLElement) => {
+      const scan = document.createElement("span");
+      scan.setAttribute("aria-hidden", "true");
+      scan.className = "pointer-events-none absolute -top-1 -bottom-1 left-0 w-[2px] bg-[var(--accent)]";
+      scan.style.boxShadow = "0 0 14px 2px var(--accent)";
+      scan.style.opacity = "0";
+      el.append(scan);
+      gsap.set(el, { clipPath: "inset(-6px 100% -6px 0)" });
+      restore.push(() => {
+        scan.remove();
+        gsap.set(el, { clearProps: "clipPath" });
+      });
+      const lt = gsap.timeline({ paused: true });
+      lt.set(scan, { opacity: 1, left: 0 })
+        .to(el, { clipPath: "inset(-6px 0% -6px 0)", duration: 0.6, ease: "power2.inOut" }, 0)
+        .to(scan, { left: "100%", duration: 0.6, ease: "power2.inOut" }, 0)
+        .to(scan, { opacity: 0, duration: 0.2 });
+      return lt;
+    };
+
+    // A check runs like a test: a spinner turns into a tick and the text slides in.
+    const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴"];
+    const checkTl = (el: HTMLElement) => {
+      const tick = el.querySelector<HTMLElement>("[data-tick]");
+      const text = el.querySelector<HTMLElement>("[data-check-text]");
+      const mark = tick?.textContent ?? "✓";
+      gsap.set(el, { opacity: 0 });
+      if (text) gsap.set(text, { opacity: 0, x: -8 });
+      restore.push(() => {
+        if (tick) {
+          tick.textContent = mark;
+          tick.style.color = "";
+        }
+        gsap.set([el, tick, text], { clearProps: "opacity,transform" });
+      });
+      const lt = gsap.timeline({ paused: true });
+      const spin = { f: 0 };
+      lt.set(el, { opacity: 1 });
+      if (tick) {
+        lt.call(() => {
+          tick.style.color = "var(--text-4)";
+        })
+          .set(tick, { opacity: 1 })
+          .to(spin, {
+          f: SPIN.length * 2 - 1,
+          duration: 0.28,
+          ease: "none",
+          onUpdate() {
+            tick.textContent = SPIN[Math.round(spin.f) % SPIN.length];
+          },
+        });
+        lt.call(() => {
+          tick.textContent = mark;
+          tick.style.color = "";
+        }).fromTo(tick, { scale: 1.6 }, { scale: 1, duration: 0.25, ease: "back.out(3)" });
+      }
+      if (text) lt.to(text, { opacity: 1, x: 0, duration: 0.25, ease: "power2.out" }, "<");
+      return lt;
+    };
+
+    const typeTls = typers.map(({ el, html, hasMark, full, speed, shown, caret, rest }) => {
       const lt = gsap.timeline({ paused: true });
       const counter = { n: 0 };
       const tick = shown.parentElement?.previousElementSibling;
@@ -303,7 +365,13 @@ export function animateTerminals(root: HTMLElement): () => void {
       return lt;
     });
 
-    const seen = typers.map(() => false);
+    const lineTls = items.map((el) => {
+      if (el.hasAttribute("data-wipe")) return wipeTl(el);
+      if (el.hasAttribute("data-check")) return checkTl(el);
+      return typeTls[typers.findIndex((t) => t.el === el)];
+    });
+
+    const seen = items.map(() => false);
     let introDone = false;
     let busy = false;
     let next = 0;
@@ -327,7 +395,7 @@ export function animateTerminals(root: HTMLElement): () => void {
       lt.play();
     };
 
-    typers.forEach(({ el }, i) => {
+    items.forEach((el, i) => {
       ScrollTrigger.create({
         trigger: el,
         start: "bottom 92%",
