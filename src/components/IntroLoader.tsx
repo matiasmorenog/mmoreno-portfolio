@@ -137,36 +137,16 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
           <span className="text-[var(--text-3)]">portfolio v2</span>
         </div>
 
-        {/* Name card in the middle, so the screen doesn't feel empty. */}
-        <div className="intro-line my-auto py-6 lg:py-10">
-          <p className="text-[13px] uppercase tracking-[0.18em] text-[var(--text-3)] lg:text-[14px]">
-            <span className="text-[var(--accent)]">$</span> whoami
-          </p>
-          <p className="mt-3 font-display text-[clamp(44px,11vw,128px)] font-bold leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
-            {copy.hero.title}
-          </p>
-          <p className="mt-3 text-[clamp(16px,2.2vw,24px)] text-[var(--accent-ink)]">{copy.hero.role}</p>
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {copy.hero.intro.status.map((item) => (
-              <li
-                key={item}
-                className="rounded-[6px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-[12px] text-[var(--text-2)] lg:text-[14px]"
-              >
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {/* The boot log fills the middle of the screen as the count goes up. */}
+        <ul className="my-auto space-y-2 py-6 text-[16px] text-[var(--text-2)] sm:text-[18px] lg:space-y-2.5 lg:text-[20px]">
+          {shown.map((line) => (
+            <li key={line} className="intro-line">
+              <span className="text-[var(--accent-ink)]">[ ok ]</span> {line}
+            </li>
+          ))}
+        </ul>
 
         <div>
-          <ul className="mb-6 space-y-1.5 text-[15px] text-[var(--text-2)] lg:text-[17px]">
-            {shown.map((line) => (
-              <li key={line} className="intro-line">
-                <span className="text-[var(--accent)]">&gt;</span> {line}
-                <span className="ml-2 text-[var(--accent-ink)]">✓</span>
-              </li>
-            ))}
-          </ul>
           <div className="flex items-end justify-between gap-4">
             <span className="text-[13px] uppercase tracking-[0.18em] text-[var(--text-2)] lg:text-[15px]">
               {copy.hero.intro.label}
