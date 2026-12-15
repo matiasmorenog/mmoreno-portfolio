@@ -518,6 +518,20 @@ body {
   animation: 1.4s ease-in-out infinite introPulse;
 }
 
+/* The tick pops in when a boot line finishes, like the checks in the steps. */
+.intro-tick {
+  animation: 0.25s cubic-bezier(0.34, 1.8, 0.64, 1) both introTick;
+}
+
+@keyframes introTick {
+  from {
+    transform: scale(1.6);
+  }
+  to {
+    transform: none;
+  }
+}
+
 @keyframes introPulse {
   0%,
   to {
@@ -623,6 +637,7 @@ body {
     opacity: 0;
   }
   .intro-line,
+  .intro-tick,
   .intro-enter {
     animation: none;
   }

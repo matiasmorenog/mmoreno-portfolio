@@ -8,6 +8,8 @@ type Phase = "loading" | "ready" | "leaving" | "gone";
 
 const LOAD_MS = 2200;
 
+const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴"];
+
 // The page uses smooth scrolling, so a plain scrollTo would animate the jump
 // back to the hero. "instant" overrides that.
 const toTop = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -18,6 +20,7 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
   const enterRef = useRef<HTMLButtonElement | null>(null);
   const reduce = useRef(false);
   const rafRef = useRef(0);
+  const [frame, setFrame] = useState(0);
 
   // Count 0 → 100 on every page load. Only skipped when moving between
   // pages without reloading (e.g. switching language), where it already ran.
@@ -48,6 +51,7 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
       // Ease in-out with a little hesitation in the middle, like a real load.
       const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       setPct(Math.round(eased * 100));
+      setFrame(Math.floor((now - start) / 80));
       if (t < 1) rafRef.current = requestAnimationFrame(tick);
       else setPhase("ready");
     };
@@ -110,6 +114,10 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
 
   const lines = copy.hero.intro.lines;
   const shown = lines.filter((_, i) => pct >= ((i + 1) / (lines.length + 1)) * 100);
+  // The line being worked on shows the same little spinner as the checks in
+  // the step terminals, and turns into a tick once it is done.
+  const pending = phase === "loading" && shown.length < lines.length ? lines[shown.length] : null;
+  const spin = SPIN[frame % SPIN.length];
 
   return (
     <div
@@ -141,9 +149,20 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
         <ul className="my-auto space-y-2 py-6 text-[16px] text-[var(--text-2)] sm:text-[18px] lg:space-y-2.5 lg:text-[20px]">
           {shown.map((line) => (
             <li key={line} className="intro-line">
-              <span className="text-[var(--accent-ink)]">[ ok ]</span> {line}
+              <span aria-hidden className="intro-tick inline-block w-[1.4em] text-[var(--accent-ink)]">
+                ✓
+              </span>
+              {line}
             </li>
           ))}
+          {pending ? (
+            <li key={pending} className="intro-line text-[var(--text-3)]">
+              <span aria-hidden className="inline-block w-[1.4em] text-[var(--text-4)]">
+                {spin}
+              </span>
+              {pending}
+            </li>
+          ) : null}
         </ul>
 
         <div>
