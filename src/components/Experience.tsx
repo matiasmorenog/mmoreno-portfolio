@@ -329,7 +329,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
                 </p>
               </div>
               <div data-term className="lg:max-w-[920px]">
-                <TerminalWindow title={`${copy.experience.folder}/${job.id}`}>
+                <TerminalWindow title={`${copy.experience.folder}/${job.id}`} scanlines={index === 0}>
                   <div className="flex flex-wrap items-baseline justify-between gap-3 font-mono text-[12px] sm:text-[13px]">
                     <span className="text-[var(--accent-ink)]">
                       {String(index + 1).padStart(2, "0")} / {String(experience.length).padStart(2, "0")}

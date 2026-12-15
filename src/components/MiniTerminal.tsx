@@ -21,7 +21,16 @@ export function withHighlight(text: string, phrase?: string): ReactNode {
 }
 
 /** One small terminal window: title bar with three dots, mono body. */
-export function TerminalWindow({ title, children }: { title: string; children: ReactNode }) {
+export function TerminalWindow({
+  title,
+  children,
+  scanlines = false,
+}: {
+  title: string;
+  children: ReactNode;
+  /** Faint horizontal lines, like an old monitor (same as the transition terminal). */
+  scanlines?: boolean;
+}) {
   return (
     <div
       data-window
@@ -38,6 +47,13 @@ export function TerminalWindow({ title, children }: { title: string; children: R
       <div data-body className="px-4 py-5 font-mono text-[14px] leading-relaxed sm:px-6 sm:py-6 sm:text-[15px] xl:px-8 xl:py-7 xl:text-[16px]">
         {children}
       </div>
+      {scanlines ? (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[1] opacity-[0.07]"
+          style={{ background: "repeating-linear-gradient(to bottom, #fff 0 1px, transparent 1px 3px)" }}
+        />
+      ) : null}
       {/* Soft light that follows the mouse while the window tilts. */}
       <span
         data-glare
@@ -121,7 +137,7 @@ export function StepTerminal({ step, index, term }: { step: Step; index: number;
   const line = term.steps[index];
   const num = String(index + 1).padStart(2, "0");
   return (
-    <TerminalWindow title={`${term.windowTitle} · ${num}`}>
+    <TerminalWindow title={`${term.windowTitle} · ${num}`} scanlines={index === 0}>
       <p data-type className="text-[var(--text-4)]">
         {`# ${num} · ${step.side.toLowerCase()}`}
       </p>
