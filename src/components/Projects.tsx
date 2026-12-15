@@ -44,6 +44,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
       // centre sticks just below the title instead.
       const head = stage.querySelector<HTMLElement>("[data-proj-head]");
       const stackCards = Array.from(track.querySelectorAll<HTMLElement>("[data-card]"));
+      let lastBottom = 0;
       const fitStack = () => {
         if (!head) return;
         const below = (parseFloat(getComputedStyle(head).top) || 0) + head.offsetHeight + 12;
@@ -52,22 +53,9 @@ export function Projects({ locale, copy }: ProjectsProps) {
         const centred = below + (room - tallest) / 2 - 10;
         track.style.setProperty("--stack-top", `${Math.round(Math.max(below, centred))}px`);
 
-        // The title must let go at the same moment as the last card, or the last
-        // card scrolls up under it. The title's sticky box ends where the stage
-        // ends, so pull the stage's end up by the gap between the bottom of the
-        // stuck last card and the bottom of the title (the track overflows into
-        // the section's bottom padding, which grows by the same amount).
+        // Where the bottom of the last card sits once it reaches its spot.
         const last = stackCards[stackCards.length - 1];
-        const moving = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
-        if (!last || !moving) {
-          track.style.marginBottom = "";
-          section.style.paddingBottom = "";
-          return;
-        }
-        const lastBottom = (parseFloat(getComputedStyle(last).top) || 0) + last.offsetHeight;
-        const gap = Math.max(0, Math.round(lastBottom - (below - 12)));
-        track.style.marginBottom = `-${gap}px`;
-        section.style.paddingBottom = `calc(18vh + ${gap}px)`;
+        lastBottom = last ? (parseFloat(getComputedStyle(last).top) || 0) + last.offsetHeight : 0;
       };
       fitStack();
       const headSize = new ResizeObserver(() => {
@@ -81,6 +69,28 @@ export function Projects({ locale, copy }: ProjectsProps) {
 
       // Stacked cards: each card sticks a little lower than the previous one and
       // covers it; the one underneath shrinks and dims as the next arrives.
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // The last card never stays put (nothing comes after it), so once it
+        // passes its spot the pinned title slides up with it, by the same
+        // distance, instead of the card going under the title.
+        if (head) {
+          const follow = ScrollTrigger.create({
+            trigger: track,
+            start: "top bottom",
+            end: "bottom top",
+            onUpdate: () => {
+              const past = track.getBoundingClientRect().bottom - lastBottom;
+              gsap.set(head, { y: Math.min(0, past) });
+            },
+            onLeaveBack: () => gsap.set(head, { y: 0 }),
+          });
+          return () => {
+            follow.kill();
+            gsap.set(head, { clearProps: "transform" });
+          };
+        }
+      });
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const cards = gsap.utils.toArray<HTMLElement>(track.querySelectorAll("[data-card]"));
         cards.forEach((card, index) => {
@@ -127,8 +137,6 @@ export function Projects({ locale, copy }: ProjectsProps) {
 
       return () => {
         headSize.disconnect();
-        track.style.marginBottom = "";
-        section.style.paddingBottom = "";
         window.removeEventListener("resize", onResize);
         untilt.forEach((fn) => fn());
         mm.revert();
@@ -142,11 +150,11 @@ export function Projects({ locale, copy }: ProjectsProps) {
       ref={sectionRef}
       id="proyectos"
       aria-labelledby="proyectos-titulo"
-      className="relative z-[1] scroll-mt-20 bg-[var(--section)] pb-[18vh] motion-reduce:pb-16 motion-reduce:lg:pb-0"
+      className="relative z-[1] scroll-mt-20 bg-[var(--section)]"
     >
       <div
         ref={stageRef}
-        className="pt-24 lg:pt-28 motion-reduce:lg:py-28"
+        className="pb-[10vh] pt-24 lg:pt-28 motion-reduce:pb-16 motion-reduce:lg:py-28"
       >
         {/* The title stays pinned under the site header while the cards stack below it. */}
         <header
