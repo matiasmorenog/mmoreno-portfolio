@@ -9,11 +9,15 @@ import { Projects } from "@/components/Projects";
 import { HowIWork } from "@/components/HowIWork";
 import { HowIWorkTerminal } from "@/components/HowIWorkTerminal";
 import { WindowTransition } from "@/components/WindowTransition";
+import { CommandTransition } from "@/components/CommandTransition";
 
 // "terminal" = steps as a terminal session; "kuma" = previous layout, one Kuma pose per step.
 // "kuma-terminal": a Kuma pose per step with a mini terminal beside it (current).
 // "terminal": terminals only, Kuma once. "kuma": the earlier big titles per step.
 const PROCESS_LAYOUT: "kuma-terminal" | "terminal" | "kuma" = "kuma-terminal";
+// Projects → How I work: "window" = the section rises as one more window over the cards;
+// "command" = a prompt that types "cd ./como-trabajo" as you scroll (current).
+const PROCESS_TRANSITION: "window" | "command" = "command";
 import { About } from "@/components/About";
 import { Experience } from "@/components/Experience";
 import { Faq } from "@/components/Faq";
@@ -28,6 +32,13 @@ export function SiteShell({ locale }: SiteShellProps) {
   const copy = getUi(locale);
   useReveal();
 
+  const process =
+    PROCESS_LAYOUT === "terminal" ? (
+      <HowIWorkTerminal copy={copy} />
+    ) : (
+      <HowIWork copy={copy} terminals={PROCESS_LAYOUT === "kuma-terminal"} />
+    );
+
   return (
     <>
       <IntroLoader copy={copy} />
@@ -41,14 +52,19 @@ export function SiteShell({ locale }: SiteShellProps) {
       <main id="main-content" tabIndex={-1} className="outline-none">
         <Hero copy={copy} />
         <Projects locale={locale} copy={copy} />
-        {/* "How I work" rises over the project cards as one more window. */}
-        <WindowTransition title={locale === "es" ? "~/como-trabajo" : "~/how-i-work"}>
-          {PROCESS_LAYOUT === "terminal" ? (
-            <HowIWorkTerminal copy={copy} />
-          ) : (
-            <HowIWork copy={copy} terminals={PROCESS_LAYOUT === "kuma-terminal"} />
-          )}
-        </WindowTransition>
+        {PROCESS_TRANSITION === "window" ? (
+          /* "How I work" rises over the project cards as one more window. */
+          <WindowTransition title={locale === "es" ? "~/como-trabajo" : "~/how-i-work"}>{process}</WindowTransition>
+        ) : (
+          <>
+            <CommandTransition
+              prompt="~/portfolio"
+              command={locale === "es" ? "cd ./como-trabajo" : "cd ./how-i-work"}
+              steps={copy.process.terminal.steps.map((step) => step.cmd)}
+            />
+            {process}
+          </>
+        )}
         <About copy={copy} />
         <Experience locale={locale} copy={copy} />
         <Faq copy={copy} />
