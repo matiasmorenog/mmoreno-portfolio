@@ -342,7 +342,8 @@ export const ui = {
       chips: ["Tigre, Buenos Aires", "Frontend-focused · Full-stack experienced"],
       intro: {
         label: "Loading portfolio",
-        lines: ["loading projects", "setting up the desk", "kuma: ready"],
+        lines: ["booting system", "loading projects", "compiling experience", "setting up the desk", "kuma: ready"],
+        status: ["Tigre, Buenos Aires", "React · Next.js · Node · TypeScript", "Open to projects"],
         enter: "Tap to enter",
         orKey: "or press",
         skip: "Click, Enter or Esc to skip",
@@ -513,7 +514,8 @@ export const ui = {
       chips: ["Tigre, Buenos Aires", "Foco frontend · Experiencia full-stack"],
       intro: {
         label: "Cargando portfolio",
-        lines: ["cargando proyectos", "preparando el escritorio", "kuma: lista"],
+        lines: ["iniciando sistema", "cargando proyectos", "compilando experiencia", "preparando el escritorio", "kuma: lista"],
+        status: ["Tigre, Buenos Aires", "React · Next.js · Node · TypeScript", "Abierto a proyectos"],
         enter: "Tocá para entrar",
         orKey: "o apretá",
         skip: "Clic, Enter o Esc para saltear",

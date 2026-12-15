@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 import { scramble, typeWords } from "@/lib/scramble";
 import { animateTerminals, StepTerminal, tiltTerminals, withHighlight } from "@/components/MiniTerminal";
+import { pixelReveal, type PixelKind } from "@/lib/pixelReveal";
 import { ArcadeNumber, animateArcadeNumbers } from "@/components/ArcadeNumber";
 import { StepPathSvg, animateStepPath } from "@/components/StepPath";
 
@@ -31,6 +32,9 @@ const KUMA_DESKTOP_LIFT = [
   "lg:-translate-y-[34%]",
   "lg:-translate-y-[8%]",
 ] as const;
+
+// Each step's Kuma enters with a different pixel-art effect, to pick one.
+const KUMA_PIXEL: readonly PixelKind[] = ["mosaic", "blocks", "rows", "respawn"];
 
 // Poses drawn facing away from their terminal are flipped so Kuma looks at it
 // (step 2: she sits to the right of the terminal and her monitor faces right).
@@ -322,7 +326,14 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           });
           const untype = animateTerminals(section);
           const untilt = tiltTerminals(section);
+          const unpixel = pixelReveal(
+            stages.flatMap((stage, i) => {
+              const img = stage.querySelector<HTMLImageElement>("[data-kuma-mobile] img");
+              return img ? [{ img, trigger: stage, kind: KUMA_PIXEL[i % KUMA_PIXEL.length] }] : [];
+            }),
+          );
           return () => {
+            unpixel();
             unstage.forEach((fn) => fn());
             unnumber();
             untilt();

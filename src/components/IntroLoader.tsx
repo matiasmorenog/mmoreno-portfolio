@@ -127,15 +127,39 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
         className="absolute inset-0 z-0 cursor-pointer outline-none"
       />
       <div className="pointer-events-none relative z-[1] flex flex-1 flex-col justify-between px-5 py-8 font-mono lg:px-[4.5vw] lg:py-12">
-        <div className="text-[12px] uppercase tracking-[0.18em] text-[var(--accent-ink)]">
-          <span aria-hidden className="mr-2 text-[var(--accent)]">
-            ●
+        <div className="flex items-center justify-between gap-4 text-[13px] uppercase tracking-[0.18em] lg:text-[14px]">
+          <span className="text-[var(--accent-ink)]">
+            <span aria-hidden className="mr-2 text-[var(--accent)]">
+              ●
+            </span>
+            matias@tigre:~
           </span>
-          matias@tigre:~
+          <span className="text-[var(--text-3)]">portfolio v2</span>
+        </div>
+
+        {/* Name card in the middle, so the screen doesn't feel empty. */}
+        <div className="intro-line my-auto py-6 lg:py-10">
+          <p className="text-[13px] uppercase tracking-[0.18em] text-[var(--text-3)] lg:text-[14px]">
+            <span className="text-[var(--accent)]">$</span> whoami
+          </p>
+          <p className="mt-3 font-display text-[clamp(44px,11vw,128px)] font-bold leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
+            {copy.hero.title}
+          </p>
+          <p className="mt-3 text-[clamp(16px,2.2vw,24px)] text-[var(--accent-ink)]">{copy.hero.role}</p>
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {copy.hero.intro.status.map((item) => (
+              <li
+                key={item}
+                className="rounded-[6px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-[12px] text-[var(--text-2)] lg:text-[14px]"
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div>
-          <ul className="mb-6 space-y-1.5 text-[13px] text-[var(--text-2)]">
+          <ul className="mb-6 space-y-1.5 text-[15px] text-[var(--text-2)] lg:text-[17px]">
             {shown.map((line) => (
               <li key={line} className="intro-line">
                 <span className="text-[var(--accent)]">&gt;</span> {line}
@@ -144,7 +168,7 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
             ))}
           </ul>
           <div className="flex items-end justify-between gap-4">
-            <span className="text-[12px] uppercase tracking-[0.18em] text-[var(--text-2)]">
+            <span className="text-[13px] uppercase tracking-[0.18em] text-[var(--text-2)] lg:text-[15px]">
               {copy.hero.intro.label}
             </span>
             <span className="font-display text-[clamp(72px,22vw,200px)] font-bold leading-[0.8] tracking-[-0.04em] tabular-nums">
@@ -152,10 +176,10 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
               <span className="text-[0.4em] text-[var(--accent)]">%</span>
             </span>
           </div>
-          <div className="mt-5 h-[3px] w-full overflow-hidden rounded-full bg-[var(--border-strong)]">
+          <div className="mt-5 h-[4px] w-full overflow-hidden rounded-full bg-[var(--border-strong)]">
             <div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%`, transition: "width 80ms linear" }} />
           </div>
-          <p className="relative mt-6 text-[13px] uppercase tracking-[0.16em]">
+          <p className="relative mt-6 text-[14px] uppercase tracking-[0.16em] lg:text-[15px]">
             <span
               className={`absolute left-0 top-0 text-[var(--text-3)] transition-opacity duration-300 ${
                 phase === "loading" ? "opacity-100" : "opacity-0"
