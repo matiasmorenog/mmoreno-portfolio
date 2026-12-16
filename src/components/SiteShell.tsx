@@ -17,7 +17,9 @@ import { CommandTransition } from "@/components/CommandTransition";
 const PROCESS_LAYOUT: "kuma-terminal" | "terminal" | "kuma" = "kuma-terminal";
 // Projects → How I work: "window" = the section rises as one more window over the cards;
 // "command" = the visitor asks to see how Matías works; the steps print as the answer (current).
-const PROCESS_TRANSITION: "window" | "command" = "command";
+// "none": the steps follow the projects like any other section. "command" (the
+// typed terminal) and "window" are kept to come back to.
+const PROCESS_TRANSITION: "window" | "command" | "none" = "none";
 import { About } from "@/components/About";
 import { Experience } from "@/components/Experience";
 import { Faq } from "@/components/Faq";
@@ -52,7 +54,9 @@ export function SiteShell({ locale }: SiteShellProps) {
       <main id="main-content" tabIndex={-1} className="outline-none">
         <Hero copy={copy} />
         <Projects locale={locale} copy={copy} />
-        {PROCESS_TRANSITION === "window" ? (
+        {PROCESS_TRANSITION === "none" ? (
+          process
+        ) : PROCESS_TRANSITION === "window" ? (
           /* "How I work" rises over the project cards as one more window. */
           <WindowTransition title={locale === "es" ? "~/como-trabajo" : "~/how-i-work"}>{process}</WindowTransition>
         ) : (

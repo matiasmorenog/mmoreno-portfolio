@@ -74,7 +74,7 @@ export function Contact({ copy }: ContactProps) {
           <a
             href={copy.cv.href}
             download
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-[var(--wine-soft)] px-4 text-[14px] font-semibold text-[var(--text)] transition-colors hover:bg-[var(--bg)]/60"
           >
             <span aria-hidden>↓</span>
             {copy.cv.label}

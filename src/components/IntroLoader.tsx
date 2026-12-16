@@ -6,7 +6,7 @@ import { markIntroDone } from "@/lib/intro";
 
 type Phase = "loading" | "ready" | "leaving" | "gone";
 
-const LOAD_MS = 2200;
+const LOAD_MS = 1100;
 
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴"];
 

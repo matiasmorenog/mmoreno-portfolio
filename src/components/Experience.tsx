@@ -10,6 +10,9 @@ import { resolveTechItems } from "@/content/tech";
 import { checkReveal, TerminalWindow, typeReveal, wipeReveal } from "@/components/MiniTerminal";
 import { attachTilt, canHoverTilt } from "@/lib/tilt";
 
+// Job titles type themselves letter by letter when true; false fades them in whole.
+const TYPE_JOB_TITLES = false;
+
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type ExperienceProps = {
@@ -175,8 +178,12 @@ export function Experience({ locale, copy }: ExperienceProps) {
             start: "top 52%",
             onEnter: () => {
               enter?.play();
-              gsap.set(words, { opacity: 1 });
-              typeWords(words, { msPerChar: 45, delay: 350 });
+              if (TYPE_JOB_TITLES) {
+                gsap.set(words, { opacity: 1 });
+                typeWords(words, { msPerChar: 45, delay: 350 });
+              } else {
+                gsap.to(words, { opacity: 1, duration: 0.5, delay: 0.2, ease: "power2.out", overwrite: "auto" });
+              }
             },
             onLeaveBack: () => {
               // The title leaves together with its window: it is only cleared

@@ -87,6 +87,8 @@ export function TerminalWindow({
  */
 /** Off: the tilt read as unprofessional. Flip to true to bring it back. */
 const TILT_ON_HOVER = false;
+// The step title types itself letter by letter when true; false shows it whole.
+const TYPE_STEP_TITLE = false;
 
 export function tiltTerminals(root: HTMLElement): () => void {
   if (!TILT_ON_HOVER) return () => {};
@@ -153,9 +155,8 @@ export function StepTerminal({ step, index, term }: { step: Step; index: number;
         </span>
       </p>
       <h3
-        data-type
-        data-speed="0.018"
-        className="mt-3 font-display text-[clamp(28px,3.2vw,42px)] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--text)]"
+        {...(TYPE_STEP_TITLE ? { "data-type": "", "data-speed": "0.018" } : { "data-wipe": "" })}
+        className="relative mt-3 font-display text-[clamp(28px,3.2vw,42px)] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--text)]"
       >
         {step.title}
       </h3>

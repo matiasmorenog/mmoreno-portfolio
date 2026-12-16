@@ -81,7 +81,7 @@ export function About({ copy }: AboutProps) {
           </p>
           <h2
             id="quien-soy-titulo"
-            className="reveal font-display text-[clamp(26px,3.4vw,38px)] font-extrabold leading-[1.12] tracking-[-0.03em] text-[var(--text)]"
+            className="reveal font-display text-[clamp(28px,4vw,44px)] font-extrabold leading-[1.12] tracking-[-0.03em] text-[var(--text)]"
           >
             {copy.about.title}
           </h2>

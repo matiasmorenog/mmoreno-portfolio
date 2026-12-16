@@ -47,7 +47,9 @@ const KUMA_PIXEL: readonly PixelKind[] = ["mosaic", "mosaic", "mosaic", "mosaic"
 
 // Trial: Kuma breaks into particles and rebuilds herself in the next step,
 // tied to the scroll. Only step 1 keeps the mosaic. false = mosaic on every step.
-const KUMA_TRAVEL = true;
+const KUMA_TRAVEL = false;
+// Step numbers roll and glitch like an arcade score when true; false keeps them still.
+const ARCADE_NUMBERS = false;
 
 // Poses drawn facing away from their terminal are flipped so Kuma looks at it
 // (step 2: she sits to the right of the terminal and her monitor faces right).
@@ -316,7 +318,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
 
       if (!reduce && terminals) {
         mm.add("(min-width: 0px)", () => {
-          const unnumber = animateArcadeNumbers(section);
+          const unnumber = ARCADE_NUMBERS ? animateArcadeNumbers(section) : () => {};
           // Each finished terminal clears its stage: the new block of the
           // progress bar blinks on and "+25 XP" floats up next to the number.
           const stages = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
@@ -376,6 +378,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           const label = block.querySelector("[data-etiqueta]");
           const words = block.querySelectorAll("[data-palabra]");
           const body = block.querySelector("[data-bajada]");
+          const heading = block.querySelector("h2");
           const wordEls = Array.from(words).filter((w): w is HTMLElement => w instanceof HTMLElement);
           const decode = () => {
             if (label instanceof HTMLElement) scramble(label, { duration: 520, caret: false });
@@ -393,6 +396,8 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           });
           // The pill label and the title type themselves (see decode above).
           if (label) tl.from(label, { opacity: 0, duration: 0.2 }, 0);
+          // The section title rises in softly, like the other section titles.
+          if (heading) tl.from(heading, { opacity: 0, y: 28, duration: 0.7, ease: "power3.out" }, 0);
           if (body) {
             tl.from(
               body,
@@ -470,7 +475,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           <h2
             id="como-trabajo-titulo"
             className={`font-display font-extrabold leading-[0.88] tracking-[-0.045em] text-[var(--text)] ${
-              terminals ? "whitespace-nowrap text-[11cqw]" : "text-[clamp(44px,12.5vw,168px)]"
+              terminals ? "text-[clamp(44px,12.5vw,168px)] lg:text-[clamp(64px,11vw,168px)]" : "text-[clamp(44px,12.5vw,168px)]"
             }`}
           >
             {titleBefore}

@@ -173,7 +173,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
           </p>
           <h2
             id="proyectos-titulo"
-            className="reveal font-display text-[clamp(26px,4vw,52px)] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--text)]"
+            className="reveal font-display text-[clamp(28px,4vw,44px)] font-extrabold leading-[1.12] tracking-[-0.03em] text-[var(--text)]"
           >
             {copy.projects.titleBefore}{" "}
             <span className="text-mark">{copy.projects.titleMark}</span>
