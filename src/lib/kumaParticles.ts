@@ -135,16 +135,35 @@ export function kumaParticles(
     return p;
   };
 
-  // Which leg is drawing right now (only one at a time).
-  let active = -1;
-  const legs = imgs.slice(0, -1).map((from, i) => {
+  // Each leg flies on its own clock once the scroll sets it off, so a fast scroll
+  // does not rush the cloud. One ticker draws every leg that is in the air, and it
+  // reads both pictures' places each frame, so the cloud follows the page.
+  const TRIP = 1.6; // seconds from coming apart to landing
+  const BACK = 0.8; // seconds to fly home when you scroll back up
+
+  type Leg = { p: number; draw: () => void; trigger: ScrollTrigger; tween?: gsap.core.Tween };
+  const legs: Leg[] = [];
+
+  const render = () => {
+    const flying = legs.filter((leg) => leg.p > 0 && leg.p < 1);
+    if (!ctx) return;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    canvas.style.display = flying.length ? "block" : "none";
+    flying.forEach((leg) => leg.draw());
+  };
+  gsap.ticker.add(render);
+
+  imgs.slice(0, -1).forEach((from, i) => {
     const to = imgs[i + 1];
     const arrive = reveals[i + 1];
     let pairs: Pair[] | null = null;
     let landed = false;
 
-    const draw = (p: number) => {
+    const leg: Leg = { p: 0, draw: () => {}, trigger: null as unknown as ScrollTrigger };
+
+    leg.draw = () => {
       if (!ctx) return;
+      const p = leg.p;
       if (!pairs) {
         const a = particlesOf(from);
         const b = particlesOf(to);
@@ -156,7 +175,6 @@ export function kumaParticles(
       const rb = drawnRect(to);
       const cellA = ra.w / GRID;
       const cellB = rb.w / GRID;
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       for (const q of pairs) {
         const t = Math.min(1, Math.max(0, (p - q.delay) / (1 - 0.3)));
         const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -180,30 +198,23 @@ export function kumaParticles(
       }
     };
 
-    const stopCloud = () => {
-      if (active !== i) return;
-      active = -1;
-      ctx?.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      canvas.style.display = "none";
-    };
     const unland = () => {
       if (!landed) return;
       landed = false;
       arrive?.reset();
     };
 
-    const apply = (p: number) => {
-      if (p <= 0) {
+    // What the pictures show for where the trip stands.
+    const settle = () => {
+      if (leg.p <= 0) {
         // Back before the trip: she is still in this step, the next one is empty.
-        stopCloud();
         unland();
         from.style.visibility = "";
         return;
       }
-      if (p >= 1) {
+      from.style.visibility = "hidden";
+      if (leg.p >= 1) {
         // The cloud landed: the next step plays its entrance once.
-        stopCloud();
-        from.style.visibility = "hidden";
         if (!landed) {
           landed = true;
           if (arrive) arrive.play();
@@ -212,32 +223,45 @@ export function kumaParticles(
         return;
       }
       unland();
-      active = i;
-      canvas.style.display = "block";
-      from.style.visibility = "hidden";
-      draw(p);
     };
 
-    const st = ScrollTrigger.create({
+    const fly = (target: 0 | 1, duration: number) => {
+      leg.tween?.kill();
+      leg.tween = gsap.to(leg, {
+        p: target,
+        duration: duration * Math.abs(target - leg.p),
+        ease: "none",
+        onStart: settle,
+        onUpdate: settle,
+        onComplete: settle,
+      });
+    };
+
+    const jump = (target: 0 | 1) => {
+      leg.tween?.kill();
+      leg.p = target;
+      settle();
+    };
+
+    leg.trigger = ScrollTrigger.create({
       trigger: from,
-      // She starts to come apart once her middle passes 35% of the screen, and the
-      // cloud lands when the next pose reaches 60%.
+      // She comes apart once her middle passes 35% of the screen; the trip itself
+      // takes the same time however fast you scroll.
       start: "center 35%",
-      endTrigger: to,
-      end: "center 60%",
-      onUpdate: (self) => apply(self.progress),
-      onLeave: () => apply(1),
-      onLeaveBack: () => apply(0),
-      onRefresh: (self) => {
-        if (self.progress > 0 && self.progress < 1) apply(self.progress);
-        else if (self.progress >= 1) apply(1);
-      },
+      onEnter: () => fly(1, TRIP),
+      onLeaveBack: () => fly(0, BACK),
+      // Opening the page further down: she is already where she belongs.
+      onRefresh: (self) => jump(self.progress > 0 ? 1 : 0),
     });
-    return st;
+    legs.push(leg);
   });
 
   return () => {
-    legs.forEach((st) => st.kill());
+    gsap.ticker.remove(render);
+    legs.forEach((leg) => {
+      leg.tween?.kill();
+      leg.trigger.kill();
+    });
     window.removeEventListener("resize", size);
     canvas.remove();
     reveals.forEach((r) => r?.kill());
