@@ -138,14 +138,11 @@ export function StepTerminal({ step, index, term }: { step: Step; index: number;
   const num = String(index + 1).padStart(2, "0");
   return (
     <TerminalWindow title={`${term.windowTitle} · ${num}`}>
-      {/* Who leads the step is the shell user typing the command. */}
+      {/* Who leads the step speaks the line, in plain words a client reads at a glance. */}
       <p className="text-[var(--text)]">
         <span className="text-[var(--accent-ink)]">{line?.user ?? step.side.toLowerCase()}</span>
-        <span aria-hidden className="text-[var(--text-4)]">
-          {" ~ "}
-        </span>
         <span aria-hidden className="text-[var(--accent)]">
-          ${" "}
+          {" › "}
         </span>
         <span data-type data-speed="0.03">
           {line?.cmd}
