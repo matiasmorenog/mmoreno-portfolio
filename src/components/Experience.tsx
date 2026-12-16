@@ -261,7 +261,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
         <p
           aria-hidden
           data-giant-word="true"
-          className="pointer-events-none absolute right-[4vw] top-[44%] font-display text-[clamp(160px,30vw,440px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)]"
+          className="pointer-events-none absolute right-[4vw] top-[44%] -z-10 font-display text-[clamp(160px,30vw,440px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)]"
         >
           {copy.experience.giantLabel}
         </p>
