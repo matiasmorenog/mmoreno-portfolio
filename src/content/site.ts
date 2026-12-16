@@ -202,13 +202,13 @@ export const projects = [
     demoUrl: null as string | null,
     productionUrl: null as string | null,
     repoUrl: "https://github.com/matiasmorenog/snatch-coach",
-    previewImage: "/project-previews/snatch-coach-result-r20261216.webp",
+    previewImage: "/project-previews/snatch-coach-screens-r20261216.webp",
     previewImages: [
       {
-        src: "/project-previews/snatch-coach-result-r20261216.webp",
-        alt: "Snatch Coach — Illustration of the result screen: score out of 100, grade and technique cues per phase",
+        src: "/project-previews/snatch-coach-screens-r20261216.webp",
+        alt: "Snatch Coach — Real app screens: home with local history, result with score and a cue over the detected skeleton, and the recording guide",
         altEs:
-          "Snatch Coach — Ilustración de la pantalla de resultado: puntaje sobre 100, nota y correcciones por fase",
+          "Snatch Coach — Pantallas reales de la app: inicio con historial local, resultado con puntaje y una corrección sobre el esqueleto detectado, y la guía para grabar",
       },
       {
         src: "/project-previews/snatch-coach-phases-r20261216.webp",
