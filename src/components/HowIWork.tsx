@@ -480,7 +480,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                   terminals
                     ? // On phones Kuma sits to the right of the step number, feet just above
                       // the STAGE strip; on desktop she goes beside the terminal as before.
-                      `col-start-1 row-start-1 ${KUMA_PHONE_DROP[index] ?? "mb-3"} w-[54%] max-w-[300px] self-end justify-self-end lg:mb-0 ${KUMA_DESKTOP_LIFT[index] ?? "lg:-translate-y-[8%]"} lg:w-[min(34vw,480px)] lg:max-w-none lg:shrink-0 xl:w-[min(36vw,560px)] ${
+                      `col-start-1 row-start-1 ${KUMA_PHONE_DROP[index] ?? "mb-3"} w-[54%] max-w-[300px] self-end justify-self-end lg:mb-0 ${KUMA_DESKTOP_LIFT[index] ?? "lg:-translate-y-[8%]"} lg:w-[min(34vw,480px)] lg:max-w-none lg:shrink-0 xl:w-[min(34vw,520px)] ${
                         dogLeft ? "" : "lg:order-2"
                       }`
                     : dogLeft
@@ -495,7 +495,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
               {terminals ? (
                 // On phones this wrapper steps aside (display: contents) so the number can
                 // share the first row with Kuma and the terminal takes the row below.
-                <div className="contents lg:relative lg:z-10 lg:block lg:w-full lg:max-w-[600px] xl:max-w-[680px]">
+                <div className="contents lg:relative lg:z-10 lg:block lg:w-full lg:max-w-[660px] xl:max-w-[760px]">
                   {/* The step number sits above its terminal, never behind it. On desktop it
                       hangs above the terminal, so Kuma centers on the terminal itself. */}
                   <span
@@ -538,7 +538,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                       </span>
                     </span>
                   </span>
-                  <div data-term className="relative z-10 col-start-1 row-start-2 w-full max-w-[560px] lg:max-w-none">
+                  <div data-term className="relative z-10 col-start-1 row-start-2 w-full max-w-[620px] lg:max-w-none">
                     <StepTerminal step={step} index={index} term={processCopy.terminal} />
                   </div>
                 </div>

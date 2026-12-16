@@ -40,7 +40,7 @@ export function TerminalWindow({
         <span data-dot aria-hidden className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
         <span data-dot aria-hidden className="h-2.5 w-2.5 rounded-full bg-[var(--accent-ink)]" />
         <span data-dot aria-hidden className="h-2.5 w-2.5 rounded-full bg-[var(--text-4)]" />
-        <span data-wtitle className="ml-3 truncate font-mono text-[11px] text-[var(--text-3)]">
+        <span data-wtitle className="ml-3 truncate font-mono text-[12px] text-[var(--text-3)] sm:text-[13px]">
           {title}
         </span>
       </div>
@@ -152,13 +152,13 @@ export function StepTerminal({ step, index, term }: { step: Step; index: number;
       <h3
         data-type
         data-speed="0.018"
-        className="mt-3 font-display text-[clamp(22px,2.4vw,30px)] font-bold tracking-[-0.02em] text-[var(--text)]"
+        className="mt-3 font-display text-[clamp(28px,3.2vw,42px)] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--text)]"
       >
         {step.title}
       </h3>
       <p
         data-wipe
-        className="relative mt-2 max-w-[60ch] font-sans text-[16px] leading-relaxed xl:text-[17px] text-[var(--text-2)]"
+        className="relative mt-3 max-w-[60ch] font-sans text-[16px] leading-relaxed xl:text-[18px] text-[var(--text-2)]"
       >
         {step.body}
       </p>
