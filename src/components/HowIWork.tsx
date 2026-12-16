@@ -488,7 +488,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
             {terminals ? processCopy.terminal.subtitle : processCopy.subtitle}
           </p>
         </div>
-        <p aria-hidden data-giant-word="true" className="pointer-events-none absolute -bottom-4 right-[4vw] lg:-bottom-10 font-display text-[clamp(160px,30vw,440px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)]">
+        <p aria-hidden data-giant-word="true" className="pointer-events-none absolute -bottom-8 right-[4vw] lg:-bottom-20 font-display text-[clamp(160px,30vw,440px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)]">
           {processCopy.giantLabel}
         </p>
       </div>
