@@ -15,6 +15,7 @@ import {
 } from "@/lib/pixelReveal";
 import { kumaParticles } from "@/lib/kumaParticles";
 import { ArcadeNumber, animateArcadeNumbers } from "@/components/ArcadeNumber";
+import { useSectionIntro } from "@/hooks/useSectionIntro";
 import { StepPathSvg, animateStepPath } from "@/components/StepPath";
 
 // One pose per step, each holding something from that step:
@@ -80,6 +81,7 @@ type HowIWorkProps = {
 
 export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  useSectionIntro(sectionRef);
   const layerRef = useRef<HTMLDivElement | null>(null);
   const { process: processCopy } = copy;
 
@@ -378,7 +380,6 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           const label = block.querySelector("[data-etiqueta]");
           const words = block.querySelectorAll("[data-palabra]");
           const body = block.querySelector("[data-bajada]");
-          const heading = block.querySelector("h2");
           const wordEls = Array.from(words).filter((w): w is HTMLElement => w instanceof HTMLElement);
           const decode = () => {
             if (label instanceof HTMLElement) scramble(label, { duration: 520, caret: false });
@@ -396,8 +397,6 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           });
           // The pill label and the title type themselves (see decode above).
           if (label) tl.from(label, { opacity: 0, duration: 0.2 }, 0);
-          // The section title rises in softly, like the other section titles.
-          if (heading) tl.from(heading, { opacity: 0, y: 28, duration: 0.7, ease: "power3.out" }, 0);
           if (body) {
             tl.from(
               body,
@@ -450,9 +449,10 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
     >
       <div
         data-escena="true"
+        data-section-head="true"
         className={
           terminals
-            ? "relative flex min-h-[100svh] flex-col justify-end px-5 pb-16 pt-28 lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-20"
+            ? "relative flex flex-col px-5 pb-6 pt-24 lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-10 lg:pt-28"
             : "relative grid min-h-[100svh] grid-cols-[minmax(0,1fr)_minmax(0,38%)] content-end items-end gap-x-3 px-5 pb-16 pt-28 lg:flex lg:items-end lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-20"
         }
       >
@@ -469,11 +469,13 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           </div>
         )}
         <div data-bloque="true" className={terminals ? "@container relative z-10 w-full" : "relative z-10 max-w-[920px]"}>
-          <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
-            {copy.nav.process}
+          <p className="mb-4 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
+            <span data-section-rule="true" aria-hidden className="block h-[2px] w-8 shrink-0 bg-[var(--accent)]" />
+            <span data-section-label="true">{copy.nav.process}</span>
           </p>
           <h2
             id="como-trabajo-titulo"
+            data-section-title="true"
             className={`font-display font-extrabold leading-[0.88] tracking-[-0.045em] text-[var(--text)] ${
               terminals ? "text-[clamp(44px,12.5vw,168px)] lg:text-[clamp(64px,11vw,168px)]" : "text-[clamp(44px,12.5vw,168px)]"
             }`}
@@ -486,6 +488,9 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
             {terminals ? processCopy.terminal.subtitle : processCopy.subtitle}
           </p>
         </div>
+        <p aria-hidden data-giant-word="true" className="pointer-events-none absolute right-[4vw] top-[44%] font-display text-[clamp(160px,30vw,440px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)]">
+          {processCopy.giantLabel}
+        </p>
       </div>
 
       <div data-path-wrap={terminals ? "true" : undefined} className="relative">

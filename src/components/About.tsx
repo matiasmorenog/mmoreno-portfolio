@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
+import { useSectionIntro } from "@/hooks/useSectionIntro";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -19,6 +20,8 @@ type AboutProps = {
 
 export function About({ copy }: AboutProps) {
   const portraitRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  useSectionIntro(sectionRef);
 
   useGSAP(
     () => {
@@ -59,9 +62,10 @@ export function About({ copy }: AboutProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="quien-soy"
       style={{ zIndex: 14 }}
-      className="stack-card relative scroll-mt-20 border border-[var(--border)] bg-[var(--section)] py-[clamp(72px,10vw,130px)]"
+      className="stack-card relative overflow-x-clip scroll-mt-20 border border-[var(--border)] bg-[var(--section)] py-[clamp(72px,10vw,130px)]"
       aria-labelledby="quien-soy-titulo"
     >
       <div
@@ -75,13 +79,15 @@ export function About({ copy }: AboutProps) {
           </div>
         )}
 
-        <div className={SHOW_PHOTOS ? "" : "max-w-[760px]"}>
-          <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
-            {copy.nav.about}
+        <div data-section-head="true" className={`relative z-10 ${SHOW_PHOTOS ? "" : "max-w-[760px]"}`}>
+          <p className="mb-4 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
+            <span data-section-rule="true" aria-hidden className="block h-[2px] w-8 shrink-0 bg-[var(--accent)]" />
+            <span data-section-label="true">{copy.nav.about}</span>
           </p>
           <h2
             id="quien-soy-titulo"
-            className="reveal font-display text-[clamp(28px,4vw,44px)] font-extrabold leading-[1.12] tracking-[-0.03em] text-[var(--text)]"
+            data-section-title="true"
+            className="font-display text-[clamp(28px,4vw,44px)] font-extrabold leading-[1.12] tracking-[-0.03em] text-[var(--text)]"
           >
             {copy.about.title}
           </h2>
@@ -109,6 +115,9 @@ export function About({ copy }: AboutProps) {
           <p className="mt-2 text-[14px] text-[var(--text-3)]">{copy.about.languages}</p>
         </div>
       </div>
+      <p aria-hidden data-giant-word="true" className="pointer-events-none absolute right-[4vw] top-[30%] font-display text-[clamp(160px,30vw,440px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)]">
+        {copy.about.giantLabel}
+      </p>
     </section>
   );
 }

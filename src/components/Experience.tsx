@@ -9,6 +9,7 @@ import { experience, type Locale, type UiCopy } from "@/content/site";
 import { resolveTechItems } from "@/content/tech";
 import { checkReveal, TerminalWindow, typeReveal, wipeReveal } from "@/components/MiniTerminal";
 import { attachTilt, canHoverTilt } from "@/lib/tilt";
+import { useSectionIntro } from "@/hooks/useSectionIntro";
 
 // Job titles type themselves letter by letter when true; false fades them in whole.
 const TYPE_JOB_TITLES = false;
@@ -22,6 +23,7 @@ type ExperienceProps = {
 
 export function Experience({ locale, copy }: ExperienceProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  useSectionIntro(sectionRef);
 
   useGSAP(
     () => {
@@ -243,12 +245,14 @@ export function Experience({ locale, copy }: ExperienceProps) {
       className="relative scroll-mt-20 overflow-x-clip bg-[var(--section)]"
       style={{ zIndex: 15 }}
     >
-      <div className="relative px-5 pt-24 lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pt-28">
-        <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
-          {copy.nav.experience}
+      <div data-section-head="true" className="relative px-5 pt-24 lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pt-28">
+        <p className="mb-3 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
+          <span data-section-rule="true" aria-hidden className="block h-[2px] w-8 shrink-0 bg-[var(--accent)]" />
+          <span data-section-label="true">{copy.nav.experience}</span>
         </p>
         <h2
           id="experiencia-titulo"
+          data-section-title="true"
           aria-label={copy.experience.title}
           className="font-display text-[clamp(44px,12.5vw,168px)] font-extrabold leading-[0.88] tracking-[-0.045em] text-[var(--text)] lg:text-[clamp(64px,11vw,168px)]"
         >
@@ -256,6 +260,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
         </h2>
         <p
           aria-hidden
+          data-giant-word="true"
           className="pointer-events-none absolute right-[4vw] top-[44%] font-display text-[clamp(160px,30vw,440px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)]"
         >
           {copy.experience.giantLabel}

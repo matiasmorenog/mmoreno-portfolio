@@ -168,7 +168,8 @@ export function Projects({ locale, copy }: ProjectsProps) {
           data-proj-head="true"
           className="z-10 bg-[var(--section)] px-5 lg:px-[max(4vw,calc((100vw-1280px)/2))] motion-safe:sticky motion-safe:top-[64px] motion-safe:py-3 motion-safe:lg:py-5"
         >
-          <p className="mb-2 text-[12px] lg:mb-4 font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
+          <p className="mb-2 flex items-center gap-3 text-[12px] lg:mb-4 font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
+            <span data-section-rule="true" aria-hidden className="block h-[2px] w-8 shrink-0 bg-[var(--accent)]" />
             {copy.nav.projects}
           </p>
           <h2

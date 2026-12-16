@@ -502,6 +502,7 @@ export const ui = {
     },
     about: {
       title: "Who I am",
+      giantLabel: "Profile",
       body: [
         "Software Engineer with 10+ years of experience building production web applications across SaaS, B2B, healthcare, banking, and industrial platforms.",
         "Strong frontend background in React, TypeScript, Vue.js, and web performance, combined with full-stack experience in Next.js, Node.js, REST APIs, and PostgreSQL.",
@@ -683,6 +684,7 @@ export const ui = {
     },
     about: {
       title: "Quién soy",
+      giantLabel: "Perfil",
       body: [
         "Desarrollador de Software con más de 10 años de experiencia desarrollando aplicaciones web en producción para plataformas SaaS, B2B, salud, banca y sector industrial.",
         "Sólida experiencia frontend con React, TypeScript, Vue.js y optimización de rendimiento web, combinada con experiencia full-stack en Next.js, Node.js, APIs REST y PostgreSQL.",
