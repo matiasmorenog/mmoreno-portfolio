@@ -452,7 +452,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
         data-section-head="true"
         className={
           terminals
-            ? "relative flex flex-col px-5 pb-20 pt-24 lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-32 lg:pt-28"
+            ? "relative flex flex-col px-5 pb-12 pt-24 lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-10 lg:pt-28"
             : "relative grid min-h-[100svh] grid-cols-[minmax(0,1fr)_minmax(0,38%)] content-end items-end gap-x-3 px-5 pb-16 pt-28 lg:flex lg:items-end lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pb-20"
         }
       >
@@ -488,7 +488,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
             {terminals ? processCopy.terminal.subtitle : processCopy.subtitle}
           </p>
         </div>
-        <p aria-hidden data-giant-word="true" className="pointer-events-none absolute bottom-10 right-[4vw] lg:bottom-16 font-display text-[clamp(160px,30vw,440px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)]">
+        <p aria-hidden data-giant-word="true" className="pointer-events-none absolute -bottom-4 right-[4vw] lg:-bottom-10 font-display text-[clamp(160px,30vw,440px)] font-extrabold leading-none text-transparent [-webkit-text-stroke:2px_var(--border-strong)]">
           {processCopy.giantLabel}
         </p>
       </div>
