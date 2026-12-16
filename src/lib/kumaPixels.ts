@@ -1,0 +1,100 @@
+// Generated from public/kuma/*.webp by a one-off script: each picture as a
+// coarse grid of palette indexes ("." = empty), so the particles need no
+// pixel reads at run time (the preview's sandbox blocks reading images).
+export const KUMA_GRID_PALETTE = [
+  "#f7d8b4",
+  "#f5d3ad",
+  "#f4d1a9",
+  "#f0cfa9",
+  "#f1cda6",
+  "#efcca6",
+  "#efcaa4",
+  "#eecba4",
+  "#eec9a3",
+  "#edc8a2",
+  "#ebc7a2",
+  "#ebc7a0",
+  "#edc798",
+  "#eac59d",
+  "#e9c49d",
+  "#e9c299",
+  "#e5c6a2",
+  "#e6c19b",
+  "#e5c09a",
+  "#e4bf97",
+  "#e2bc97",
+  "#e2bc93",
+  "#e0ba93",
+  "#dfb78e",
+  "#ddbc99",
+  "#dcb690",
+  "#dbb58e",
+  "#dab28b",
+  "#d7b592",
+  "#d6b08a",
+  "#ceb394",
+  "#d3ad87",
+  "#d1ad88",
+  "#d1aa83",
+  "#ceaa85",
+  "#c8aa8a",
+  "#cba680",
+  "#c6a580",
+  "#c7a179",
+  "#ca956a",
+  "#bfa487",
+  "#be9d79",
+  "#bb9874",
+  "#b9916b",
+  "#af9579",
+  "#ad8c68",
+  "#a48b71",
+  "#828e76",
+  "#b87959",
+  "#8e7965",
+  "#847466",
+  "#7f7163",
+  "#a96b4e",
+  "#7e6e5f",
+  "#b95537",
+  "#8c532f",
+  "#7c6e61",
+  "#74695e",
+  "#6d5d4c",
+  "#57564d",
+  "#6b4122",
+  "#4f3c2d",
+  "#402818",
+  "#231d17",
+];
+export const KUMA_GRID_ALPHABET =
+  "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_";
+export const KUMA_GRIDS: Record<
+  string,
+  { cols: number; rows: number; cells: string }
+> = {
+  "kuma-1-brief-cut-r20261212.webp": {
+    cols: 56,
+    rows: 57,
+    cells:
+      ".........................................................................EzBQHnDqbies...........................................zheTYTne956jei.........................................FlbJ--YTb6599rbj........................................MqbY-ZYTCebkbyqMA.....................................JQTCe--Y-YDebKzwqQMz....................................JQTDh_-_-Yvl9-WtAMH.....................................JHTQz_---Zj55GsiHnw.....................................KCQrW-Y-YC695bbeHAs......................................Fty_YTQQmbwyeekvHI.......................................tZ-YMlplFZZRtplp.......................................JHZYTGJwhN__Zwvvrfccl...................................FGTCAAHNpwZ-Kyccccccc...................................HTlccccnHJNNJncccccll...................................JTCclccccnnnlnlllnnrx...................................JQJllllllnrxADHHJJJ.....................................GTMrxxDHJWTTTFwACF......................................xQQJHHCCCJQQQtlmpr.....................................FxAACCyttyCGHxj6eek.....................................FCwtxAxpepwAwe99ebe.....................................BCxtrmtpb9eklb7bk9h.....................................xCyxlbelkb77bbbjh7k....................................Avxtttjebbeb5bbbj6bi....................................vvwtmprpje7ebbbib9je...................................BAtxtleblrpe769b99jbh...................................BywAtjb6beppee77bjk9o...................................xxxCtjbbbbbjpk5blnebu...................................xxACqmebehhbepbmpjbe...................................BxyACrpkejlpkejlnjdhe..................................BrtxACxplihkrrlkklelek.................................BnlrtAGApjb9ptsrmmfrlht.................................rfflrAGCtin5yxnpnnpwbey................................FpeedjvFGrjeeAxpmlpBsdtt................................ApebbepBGxpe9AAtmmwGpbltE...............................wqlebekAJxnnbAAAtrCHpbbxz...............................BrplbepyHAteryAxxwFHpqbA................................BtqplftyFGvjbyCxyCFHpbbG............................BAyCxpptrptCFJvnvwFBCFFHsbq............................slntCxppvtwyCFJwkbmGFGCGHvbb...........................yfeenCFtrvxBCHFGGjbbJGGGJJybbB..........................njbbiBHyACCCGJHHJkb9JHHJHGBbbtG.........................plb9bkHJJBsjfrJJJjbbINWRNJGeeeJ.........................Bpibbbk..NprppJ..jbbu.....Rjebi..........................Ftljkkw..JNJN...heee......prbpG...........................IIJ.B.........irpjB.....JNFN..........................................JGHG..........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",
+  },
+  "kuma-3-demo-cut-r20261212.webp": {
+    cols: 56,
+    rows: 50,
+    cells:
+      ".............................................___W..............................................______ZXXX.......................................______ZXPKzg033IX........................sk5ey.......__ZWOIu3000001ggg3IX......................JQMCb5mt......_3goug0000000333ihKX....................Bv--YYTbsNx....._3300003ggooxQSSSDKX....................ep_-Z-Yx9NG....._gLLPOEEEEEEDSSSSDKX...................yvj-_YZ-J53yW...._uVVVOEEEEEEDSSSSDNX...................MQfR_-WYH95W_-..._uVVVOEEEEEEDSSSSDNX..................BTTvK_YYTlb7yZR..._uVVVOEEEEEEDTSSSDOX..................JDQlK-TQe9bbtRR..._uVVXVKKKKIzCQQQQAOX...................JxfWYYJkbipFF....-u....WWWWKzguuuugPX....................JF-TMlrBNJB.....-u....WWWWIzuEEEEoUX....................CFRmedpBFCku....Zu....WWWWIzuEEEEoVW...................Cvpjbb5fvxthk....Z3ogggoouuggouzzzgVW...................yjpb9555jppe7....ZIXXXLzzzuuuzzzuugWW...................yhelje5559hh7....ZIXXXLEIEEEzIIIIIoWW...................xsebeeje75799....ZIXXXLEXXXKz.....gXW..................yAxp9555be9559....ZIXXXLEXXXKz.....gXW.................Fpttpke5555b75b....ZuuuEuoLPVIE.....gXW.................tjpthbbb77557b9....____ZXVNIug0g3g..3XW................Bkhjtlb575ee77bi....OOOVWXZZ____ZXVNIzZV................reeissb755bmibew....ONNNNKKKKKNPWXZZ___V...............Fqlfkstj555jklepB.....VRONKKKKKKKKIIIIINR...............tnmjnxvp95epmltw............ONKKKKIIIIIKU..............Brrppsyye55hyspCw...............ZWWPNKIIKV..............tleeiwACi5hkytBto...............XWWX...................wjb975iBCm55pBBFkt...............ROUVW..................peb9557BHre5sGJAlo.........VNKKKKNRRVW.................Fpebb559BHxbvlJNyho............VONRVW...................Gtjee69eCGCh5kJNCbs.....................................JtlfebbmGFJlb5J.Fhs...................................JGGxqpjelCGCJwbb..Ffj.................................ItntFCtpmmAJHGJGe7FJ.lb.................................tefmCCtttAFFJNNJi5wN.yb9s..............................IpebeeCCAreeeB...w59F.Nkts..............................Ivjbb59I..JsxJ...I9hi....................................Ftfb59j..........BCF.....................................JBpbbw.....................................................FmI......................................................G.........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",
+  },
+  "kuma-2-notebook-cut-r20261212.webp": {
+    cols: 56,
+    rows: 30,
+    cells:
+      ".........................zu.JHjtm...............................................k66QYYtrx5io...........................................Af5xZ-YTb525ba.........................................MQn6N_-YTM522ebs.......................................HMTHbX_-YYT95e5tDu......................................CHTQhZ_YY-Tf5m5BMt......................................CMTMj__-_-Tb2RKFMG......................................JDAfN-YY_-Q55ZIGr.....................................zsBCly-YTYYTh35krHk..............................ko9eoiijtwBG-YYTMQx955ewHB............................obbb69bhlpytGYYYYQmhi97ykFs...........................zibiikkhksipysmQtqxxtii9KZWBe..........................Ej99bhkkkmtesBsel9hjtBskiW__Ib.......NOOOONNOPPPV.......sbb566hmkmrjpywe999btCNssN-Vpb..KNOOOOOOOOOOPPPUW......Alkh9659kmmsmkvBpe95blwFJKRRB9i.ROOOOOOOOOOOPPPPU.......rmmeb559ermpskstyte6bbswFFBp99z.POOOOOOOOOPPPPUUU......Ipmmi9666etmmspsmmvti59epwwtbbi..NOOOOOPPPPPPUUUUV......wspmib669kvmmpttk9epyj69emmi9im..OOOOOOPPPPPUUUUUW....Bvttplkebbeyvpppwwk556kwmbbebehsjzRPOPPPPPPKPUUUUUU...IpjpAwpkkkllrFwtttByj559jtwpeebjrwkeOPPPUUUUzuPUUUUUU...teblFwpptBCGHCyywyGsb9berCByplktFyktOPUUUUUPuuUUUUUUW..Fpd69kAvplimyKJFByCGk9be9ljttwByJGytFOUUUUUUUOPUUUUUUW..Ipf966eFCvjppy.WNHJBkebbbldbj5hK.WHBKUUUUUUUUUUUUUUUU....Bph999B..HJHJ.....Cspljjhebbe55oI..RUUUUUUUUUUUUUUUV.....Iwthew...........KGBwvwyyyte67bezWRUUUUUUUVUUUUUUVW........JpF................WVRWWKm9reyZOUUUUUUUUUUUUUVV..........I..................XVNNWZRWRZZUUUUVUUVURVWXX..................................ZWRRW-.WUUUVUVVWX..........................................ZXWRVVWWX........................................................................",
+  },
+  "kuma-4-launch-cut-r20261212.webp": {
+    cols: 56,
+    rows: 57,
+    cells:
+      ".....................L.............................................M.........L.........SS..........S.......................D.........LV........S.........MSS......................................D.............g0DS................S............M........D............oEVoG................SSD..................D.............0XXII..................MD..................S..........Sk0zKE....................M...................S........SS0G3o.....................S....---............M.......T.NCMoQ....................SS....--ZYTYZ..................QYKQT...................MS....._-YYYYYY................DnQ.ST...L........................QT--TH3g...ug........SDDS.T.............................TY-TSr0003101bggg....SSS...............................ZY-YYTf0000dvx6rj1g...S......................D.....M....__-Y-T11e50fMQHnfj...Y......MM..........................__YYZi05RF06DQHG........................................ZYQQE70gZR1eextK........S........D......................TTrW-Z11120enlt..................DM............sg.......lqsN_R110017vvB...............................RYRo.....ublxRRs7IRe53efo...............................WWYJ5....o4jrTYTYZpl612e5.....L.....g115o................W-Wn5g..zbeAMQTWtqj535ei.....L....g00259o.................GAfb..EedAMMNCtj213fjb..........012bnrI..................Ctbj.ylblFGCre2125je5z........o125lw.....................tj6eAn5blpl5222be4bj.........j55elB.....................Bnclxp52252125eb25jj3u.......Mx6jnB....MM.........L......qpltp5122225j523el52crtg...ZYQtjlB...............LL.....xqtxxd35belj5112553dcxc1eK--YTCnw.................L.....KrtxCnbelpj315113e2d954f15GYYQAtI.................LL......BCHtplpnj55c12df22224f229HQHxF.....SS......................Gvtqtb2111bnl5255b521j5FK.....................VX.........Cxxv2f112lvpebbefb2122g..................................Bt221117lvpnlnnlb22525g.........................SS......o1b21255lxtqqqnnb215235o........................S.....511112blf5lxvtqtxxl51635du.............................g1325elljpCCxxCGJJHxj5113eB.......SS...................g112jnwxw...JKHGHHHHKrf539dbb.....SS..........MDM......1112jF.........ICCFFFK.tjffffdb...................S....wb52b............CBACCCC.yBy.Bpb...................S.....HCpB.............FACCCCF.....yl4..................S..........................GAB......r52..................SM...........MM............BxB......nl...................M..........................xxF......C...................M..........................CAH...........................................LL.............................................DD.......................M......................................................M................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................",
+  },
+};

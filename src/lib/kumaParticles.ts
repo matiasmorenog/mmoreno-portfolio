@@ -1,5 +1,10 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
+import {
+  KUMA_GRID_ALPHABET,
+  KUMA_GRID_PALETTE,
+  KUMA_GRIDS,
+} from "@/lib/kumaPixels";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,46 +21,25 @@ const GRID = 56;
 type Particle = { u: number; v: number; color: string };
 type Rect = { x: number; y: number; w: number; h: number };
 
-function isLoaded(img: HTMLImageElement) {
-  return img.complete && img.naturalWidth > 0;
-}
-
-/** Reads the picture as a coarse grid of coloured pixels, flipped like it is on screen. */
+/**
+ * The picture as a coarse grid of coloured pixels, flipped like it is on
+ * screen. The grid comes pre-computed (kumaPixels.ts) because the preview's
+ * sandbox does not let a page read an image's pixels.
+ */
 function sample(img: HTMLImageElement): Particle[] {
-  if (!isLoaded(img)) return [];
-  const cols = GRID;
-  const rows = Math.max(
-    1,
-    Math.round((GRID * img.naturalHeight) / img.naturalWidth),
-  );
-  const c = document.createElement("canvas");
-  c.width = cols;
-  c.height = rows;
-  const ctx = c.getContext("2d", { willReadFrequently: true });
-  if (!ctx) return [];
-  const scale = getComputedStyle(img).scale;
-  const mirrored = scale.trim().startsWith("-");
-  if (mirrored) {
-    ctx.translate(cols, 0);
-    ctx.scale(-1, 1);
-  }
-  ctx.drawImage(img, 0, 0, cols, rows);
-  let data: Uint8ClampedArray;
-  try {
-    data = ctx.getImageData(0, 0, cols, rows).data;
-  } catch {
-    return [];
-  }
+  const file = img.src.split("/").pop()?.split("?")[0] ?? "";
+  const grid = KUMA_GRIDS[file];
+  if (!grid) return [];
+  const mirrored = getComputedStyle(img).scale.trim().startsWith("-");
   const out: Particle[] = [];
-  for (let y = 0; y < rows; y += 1) {
-    for (let x = 0; x < cols; x += 1) {
-      const k = (y * cols + x) * 4;
-      if (data[k + 3] < 140) continue;
-      out.push({
-        u: (x + 0.5) / cols,
-        v: (y + 0.5) / rows,
-        color: `rgb(${data[k]},${data[k + 1]},${data[k + 2]})`,
-      });
+  for (let y = 0; y < grid.rows; y += 1) {
+    for (let x = 0; x < grid.cols; x += 1) {
+      const ch = grid.cells[y * grid.cols + x];
+      if (!ch || ch === ".") continue;
+      const color = KUMA_GRID_PALETTE[KUMA_GRID_ALPHABET.indexOf(ch)];
+      if (!color) continue;
+      const u = (x + 0.5) / grid.cols;
+      out.push({ u: mirrored ? 1 - u : u, v: (y + 0.5) / grid.rows, color });
     }
   }
   return out;
