@@ -433,7 +433,7 @@ export const ui = {
       nextStatus: "Open to projects",
       nextSummary: "Have a system in mind? This is how we build it together, in four steps.",
       nextCta: "See how I work",
-      nextHint: "next: matias discover",
+      nextHint: "next: npm run brief",
       openDemo: "Open live demo",
     },
     process: {
@@ -448,10 +448,10 @@ export const ui = {
         windowTitle: "matias@tigre: ~/your-project",
         done: "done, it's online! Shall we start the next one?",
         steps: [
-          { cmd: "matias discover", owner: "owner: you", checks: ["what you want to achieve", "examples you like, if any"] },
-          { cmd: "matias propose", owner: "owner: me", checks: ["what the project includes", "how it will look and work"] },
-          { cmd: "matias build", owner: "owner: both of us", checks: ["progress you can try", "changes based on your feedback"] },
-          { cmd: "matias launch", owner: "owner: me", checks: ["your site online", "a walkthrough of how to use it"] },
+          { cmd: "npm run brief", user: "you", checks: ["what you want to achieve", "examples you like, if any"] },
+          { cmd: "npm run proposal", user: "matias", checks: ["what the project includes", "how it will look and work"] },
+          { cmd: "npm run build", user: "matias+you", checks: ["progress you can try", "changes based on your feedback"] },
+          { cmd: "npm run launch", user: "matias", checks: ["your site online", "a walkthrough of how to use it"] },
         ],
       },
       steps: [
@@ -614,7 +614,7 @@ export const ui = {
       nextStatus: "Abierto a proyectos",
       nextSummary: "¿Tenés un sistema en mente? Así lo armamos juntos, en cuatro pasos.",
       nextCta: "Ver cómo trabajo",
-      nextHint: "siguiente: matias relevar",
+      nextHint: "siguiente: npm run brief",
       openDemo: "Abrir demo en vivo",
     },
     process: {
@@ -629,10 +629,10 @@ export const ui = {
         windowTitle: "matias@tigre: ~/tu-proyecto",
         done: "¡listo, ya está online! ¿Arrancamos el próximo?",
         steps: [
-          { cmd: "matias relevar", owner: "a cargo: vos", checks: ["qué querés lograr", "ejemplos que te gusten, si tenés"] },
-          { cmd: "matias proponer", owner: "a cargo: yo", checks: ["qué incluye el proyecto", "cómo se va a ver y usar"] },
-          { cmd: "matias desarrollar", owner: "a cargo: los dos", checks: ["avances para probar", "cambios según lo que me digas"] },
-          { cmd: "matias lanzar", owner: "a cargo: yo", checks: ["tu web online", "te explico cómo usarla"] },
+          { cmd: "npm run brief", user: "vos", checks: ["qué querés lograr", "ejemplos que te gusten, si tenés"] },
+          { cmd: "npm run propuesta", user: "matias", checks: ["qué incluye el proyecto", "cómo se va a ver y usar"] },
+          { cmd: "npm run desarrollo", user: "matias+vos", checks: ["avances para probar", "cambios según lo que me digas"] },
+          { cmd: "npm run lanzamiento", user: "matias", checks: ["tu web online", "te explico cómo usarla"] },
         ],
       },
       steps: [

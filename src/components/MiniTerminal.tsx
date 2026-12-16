@@ -138,14 +138,12 @@ export function StepTerminal({ step, index, term }: { step: Step; index: number;
   const num = String(index + 1).padStart(2, "0");
   return (
     <TerminalWindow title={`${term.windowTitle} · ${num}`}>
-      {/* Where the project stands: a small progress bar, the step and who leads it. */}
-      <p className="flex flex-wrap items-baseline gap-x-2 text-[var(--text-4)]">
-        <span aria-hidden className="tracking-[0.12em] text-[var(--accent)]">
-          {term.steps.map((_, i) => (i <= index ? "■" : "□")).join("")}
+      {/* Who leads the step is the shell user typing the command. */}
+      <p className="text-[var(--text)]">
+        <span className="text-[var(--accent-ink)]">{line?.user ?? step.side.toLowerCase()}</span>
+        <span aria-hidden className="text-[var(--text-4)]">
+          {" ~ "}
         </span>
-        <span data-type>{`${index + 1}/${term.steps.length} · ${line?.owner ?? step.side.toLowerCase()}`}</span>
-      </p>
-      <p className="mt-1 text-[var(--text)]">
         <span aria-hidden className="text-[var(--accent)]">
           ${" "}
         </span>
