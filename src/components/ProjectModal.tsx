@@ -117,14 +117,26 @@ export function ProjectModal({ project, locale, copy, onClose }: ProjectModalPro
             </div>
 
             <div className="mt-6 flex flex-wrap gap-2">
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-[40px] items-center rounded-[10px] border border-[var(--border-strong)] px-3.5 text-[13px] font-semibold text-[var(--accent-ink)] outline-none transition-colors duration-200 hover:border-[var(--text)] hover:bg-[var(--wine)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
-              >
-                {copy.projects.demo}
-              </a>
+              {project.demoUrl ? (
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[40px] items-center rounded-[10px] border border-[var(--border-strong)] px-3.5 text-[13px] font-semibold text-[var(--accent-ink)] outline-none transition-colors duration-200 hover:border-[var(--text)] hover:bg-[var(--wine)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+                >
+                  {copy.projects.demo}
+                </a>
+              ) : (
+                // No live demo (e.g. a mobile prototype): the public code is the link.
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[40px] items-center rounded-[10px] border border-[var(--border-strong)] px-3.5 text-[13px] font-semibold text-[var(--accent-ink)] outline-none transition-colors duration-200 hover:border-[var(--text)] hover:bg-[var(--wine)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+                >
+                  {copy.projects.repo}
+                </a>
+              )}
               {project.productionUrl ? (
                 <a
                   href={project.productionUrl}

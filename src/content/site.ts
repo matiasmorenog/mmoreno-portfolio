@@ -195,6 +195,61 @@ export const projects = [
         "Plataforma personal orientada a SaaS en producción con varias tiendas aisladas y una tienda demo navegable.",
     },
   },
+  {
+    id: "snatch-coach",
+    title: "Snatch Coach",
+    stack: ["Expo", "React Native", "TypeScript", "MediaPipe Pose", "Expo Router", "AsyncStorage"],
+    demoUrl: null as string | null,
+    productionUrl: null as string | null,
+    repoUrl: "https://github.com/matiasmorenog/snatch-coach",
+    previewImage: "/project-previews/snatch-coach-result-r20261216.webp",
+    previewImages: [
+      {
+        src: "/project-previews/snatch-coach-result-r20261216.webp",
+        alt: "Snatch Coach — Illustration of the result screen: score out of 100, grade and technique cues per phase",
+        altEs:
+          "Snatch Coach — Ilustración de la pantalla de resultado: puntaje sobre 100, nota y correcciones por fase",
+      },
+      {
+        src: "/project-previews/snatch-coach-phases-r20261216.webp",
+        alt: "Snatch Coach — The six phases of the lift detected from the pose, with the points taken off in each one",
+        altEs:
+          "Snatch Coach — Las seis fases del movimiento detectadas por la pose, con los puntos que resta cada una",
+      },
+      {
+        src: "/project-previews/snatch-coach-pipeline-r20261216.webp",
+        alt: "Snatch Coach — How the analysis runs on the phone: record, pose, phases, rules and score, plus what comes next",
+        altEs:
+          "Snatch Coach — Cómo corre el análisis en el celular: grabar, pose, fases, reglas y puntaje, y lo que sigue",
+      },
+    ],
+    en: {
+      category: "Personal R&D · Mobile",
+      statusLabel: "Prototype",
+      productionSince: null as string | null,
+      role: "Personal R&D project, in progress (not client work)",
+      summary: "Mobile app that analyzes an Olympic snatch from a phone video and scores the technique.",
+      usage:
+        "It is a working prototype: it runs on my phone as a development build, it isn't published in the stores and it has no users. The code is public.",
+      problem:
+        "I train Olympic weightlifting and wanted quick feedback on my technique without depending on a coach watching every lift. You record the snatch or pick a clip, the phone finds the body's position on each frame with MediaPipe, splits the lift into six phases and checks rules for each one. It returns a score out of 100 and corrections in Spanish. Everything runs on the phone, with no server.",
+      result:
+        "Recording, analysis, score and local history already work. Next: tune the rules with more real lifts, since the limits are still estimates, and analyze while recording instead of afterwards.",
+    },
+    es: {
+      category: "I+D personal · Mobile",
+      statusLabel: "Prototipo",
+      productionSince: null as string | null,
+      role: "Proyecto personal de I+D, en desarrollo (no es trabajo para un cliente)",
+      summary: "App mobile que analiza un snatch de halterofilia desde un video del celular y puntúa la técnica.",
+      usage:
+        "Es un prototipo que funciona: corre en mi celular como versión de desarrollo, no está publicado en las tiendas y no tiene usuarios. El código es público.",
+      problem:
+        "Entreno halterofilia y quería una devolución rápida de mi técnica sin depender de que un coach mire cada levantamiento. Grabás el snatch o elegís un clip, el celular detecta la posición del cuerpo en cada cuadro con MediaPipe, separa el movimiento en seis fases y revisa reglas en cada una. Devuelve un puntaje sobre 100 y correcciones en castellano. Todo corre en el teléfono, sin servidor.",
+      result:
+        "Ya funcionan la grabación, el análisis, el puntaje y el historial local. Lo próximo: ajustar las reglas con más levantamientos reales, porque los límites todavía son estimados, y analizar mientras grabás en vez de después.",
+    },
+  },
 ] as const;
 
 export const experience = [

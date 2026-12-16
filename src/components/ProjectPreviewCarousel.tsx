@@ -12,7 +12,8 @@ const CARD_AUTOPLAY_MS = 3200;
 
 type ProjectPreviewCarouselProps = {
   title: string;
-  demoUrl: string;
+  /** null: the project has no live demo, so the preview links nowhere. */
+  demoUrl: string | null;
   slides: PreviewSlide[];
   previousLabel: string;
   nextLabel: string;
@@ -126,6 +127,12 @@ export function ProjectPreviewCarousel({
       );
     }
 
+    if (!demoUrl) {
+      return (
+        <div className={`relative ${sizeClass} w-full overflow-hidden bg-[var(--blue)]`}>{media}</div>
+      );
+    }
+
     return (
       <a
         href={demoUrl}
@@ -154,23 +161,39 @@ export function ProjectPreviewCarousel({
         setHoveringControls(false);
       }}
     >
-      <a
-        key={activeSlide.src}
-        href={demoUrl}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`${openDemoLabel} (${safeIndex + 1} of ${slides.length})`}
-        className={`absolute inset-0 block ${preferReducedMotion ? "" : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"}`}
-      >
-        <Image
-          src={activeSlide.src}
-          alt={activeSlide.alt}
-          fill
-          sizes="(max-width: 1024px) 100vw, 720px"
-          className="object-cover object-top"
-          priority={safeIndex === 0}
-        />
-      </a>
+      {demoUrl ? (
+        <a
+          key={activeSlide.src}
+          href={demoUrl}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${openDemoLabel} (${safeIndex + 1} of ${slides.length})`}
+          className={`absolute inset-0 block ${preferReducedMotion ? "" : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"}`}
+        >
+          <Image
+            src={activeSlide.src}
+            alt={activeSlide.alt}
+            fill
+            sizes="(max-width: 1024px) 100vw, 720px"
+            className="object-cover object-top"
+            priority={safeIndex === 0}
+          />
+        </a>
+      ) : (
+        <div
+          key={activeSlide.src}
+          className={`absolute inset-0 ${preferReducedMotion ? "" : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"}`}
+        >
+          <Image
+            src={activeSlide.src}
+            alt={activeSlide.alt}
+            fill
+            sizes="(max-width: 1024px) 100vw, 720px"
+            className="object-cover object-top"
+            priority={safeIndex === 0}
+          />
+        </div>
+      )}
 
       <button
         type="button"
