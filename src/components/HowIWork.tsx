@@ -8,6 +8,7 @@ import type { UiCopy } from "@/content/site";
 import { scramble, typeWords } from "@/lib/scramble";
 import { animateTerminals, StepTerminal, tiltTerminals, withHighlight } from "@/components/MiniTerminal";
 import { pixelReveal, type PixelKind } from "@/lib/pixelReveal";
+import { kumaParticles } from "@/lib/kumaParticles";
 import { ArcadeNumber, animateArcadeNumbers } from "@/components/ArcadeNumber";
 import { StepPathSvg, animateStepPath } from "@/components/StepPath";
 
@@ -38,6 +39,10 @@ const KUMA_DESKTOP_LIFT = [
 // Kuma's pixel-art entrance per step: the mosaic (the saved favourite) on
 // steps 2 and 3, a scanner line on step 1 and interlocking strips on step 4.
 const KUMA_PIXEL: readonly PixelKind[] = ["mosaic", "mosaic", "mosaic", "mosaic"];
+
+// Trial: Kuma breaks into particles and rebuilds herself in the next step,
+// tied to the scroll. Only step 1 keeps the mosaic. false = mosaic on every step.
+const KUMA_TRAVEL = true;
 
 // Poses drawn facing away from their terminal are flipped so Kuma looks at it
 // (step 2: she sits to the right of the terminal and her monitor faces right).
@@ -329,14 +334,22 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           });
           const untype = animateTerminals(section);
           const untilt = tiltTerminals(section);
+          const kumaImgs = stages.flatMap((stage) => {
+            const img = stage.querySelector<HTMLImageElement>("[data-kuma-mobile] img");
+            return img ? [img] : [];
+          });
+          const travel = KUMA_TRAVEL && kumaImgs.length === stages.length;
           const unpixel = pixelReveal(
             stages.flatMap((stage, i) => {
-              const img = stage.querySelector<HTMLImageElement>("[data-kuma-mobile] img");
-              return img ? [{ img, trigger: stage, kind: KUMA_PIXEL[i % KUMA_PIXEL.length] }] : [];
+              const img = kumaImgs[i];
+              if (!img || (travel && i > 0)) return [];
+              return [{ img, trigger: stage, kind: KUMA_PIXEL[i % KUMA_PIXEL.length] }];
             }),
           );
+          const untravel = travel ? kumaParticles(kumaImgs) : () => {};
           return () => {
             unpixel();
+            untravel();
             unstage.forEach((fn) => fn());
             unnumber();
             untilt();
