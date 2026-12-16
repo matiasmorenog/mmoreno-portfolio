@@ -37,7 +37,7 @@ const KUMA_DESKTOP_LIFT = [
 
 // Kuma's pixel-art entrance per step: the mosaic (the saved favourite) on
 // steps 2 and 3, a scanner line on step 1 and interlocking strips on step 4.
-const KUMA_PIXEL: readonly PixelKind[] = ["scan", "mosaic", "mosaic", "stripes"];
+const KUMA_PIXEL: readonly PixelKind[] = ["dither", "mosaic", "mosaic", "stripes"];
 
 // Poses drawn facing away from their terminal are flipped so Kuma looks at it
 // (step 2: she sits to the right of the terminal and her monitor faces right).

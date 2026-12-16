@@ -8,12 +8,15 @@ gsap.registerPlugin(ScrollTrigger);
  * "mosaic": a coarse mosaic that sharpens in jumps (the saved favourite).
  * "scan": a yellow line lights up at her feet and rises like a scanner; she
  *   appears below it as the mosaic sharpens.
+ * "dither": the mosaic sharpens while its pixels fade in through an ordered
+ *   dither grid, like an old GIF loading.
  * "stripes": horizontal strips slide in from alternate sides and interlock.
  * "blocks", "rows", "respawn": earlier tries, kept in case.
  */
 export type PixelKind =
   | "mosaic"
   | "scan"
+  | "dither"
   | "blocks"
   | "rows"
   | "respawn"
@@ -285,6 +288,70 @@ function scan(img: HTMLImageElement): Reveal {
   );
 }
 
+// 4x4 ordered dither (Bayer): the order in which the cells of each 4x4 tile light up.
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+function dither(img: HTMLImageElement): Reveal {
+  const small = document.createElement("canvas");
+  const buf = document.createElement("canvas");
+  return canvasReveal(img, (draw, finish, fail) => {
+    const { ctx, rect, canvas } = draw;
+    buf.width = canvas.width;
+    buf.height = canvas.height;
+    const bctx = buf.getContext("2d");
+    if (!bctx) {
+      fail();
+      return gsap.timeline();
+    }
+    const bdraw: Draw = { ...draw, ctx: bctx, canvas: buf };
+    // Dither cells about as big as the mosaic's mid blocks, so it stays chunky.
+    const cell = Math.max(4, Math.round(rect.w / 48));
+    const cols = Math.ceil(rect.w / cell);
+    const rowsN = Math.ceil(rect.h / cell);
+    const state = { lit: 0, i: 1 };
+    let lastKey = "";
+    const paint = () => {
+      const lit = Math.floor(state.lit);
+      const i = Math.min(LEVELS.length - 1, Math.floor(state.i));
+      const key = `${lit}:${i}`;
+      if (key === lastKey) return;
+      lastKey = key;
+      try {
+        bctx.clearRect(0, 0, buf.width, buf.height);
+        drawMosaic(img, bdraw, small, LEVELS[i]);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (lit >= 16) {
+          ctx.drawImage(buf, 0, 0);
+          return;
+        }
+        for (let y = 0; y < rowsN; y += 1) {
+          for (let x = 0; x < cols; x += 1) {
+            if (BAYER[(y % 4) * 4 + (x % 4)] >= lit) continue;
+            const sx = Math.floor(rect.x + x * cell);
+            const sy = Math.floor(rect.y + y * cell);
+            ctx.drawImage(buf, sx, sy, cell, cell, sx, sy, cell, cell);
+          }
+        }
+      } catch {
+        fail();
+      }
+    };
+    return gsap
+      .timeline({ onComplete: finish })
+      .to(state, { lit: 16, duration: 0.8, ease: "steps(16)", onUpdate: paint })
+      .to(
+        state,
+        {
+          i: LEVELS.length - 1,
+          duration: 1.1,
+          ease: `steps(${LEVELS.length - 2})`,
+          onUpdate: paint,
+        },
+        0,
+      );
+  });
+}
+
 function blocks(img: HTMLImageElement): Reveal {
   const GRID = 14;
   return canvasReveal(img, ({ ctx, rect }, finish, fail) => {
@@ -452,6 +519,7 @@ const MAKERS: Record<PixelKind, (img: HTMLImageElement) => Reveal> = {
   respawn,
   stripes,
   scan,
+  dither,
 };
 
 /**
