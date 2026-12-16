@@ -10,6 +10,7 @@ import { resolveTechItems } from "@/content/tech";
 import { checkReveal, TerminalWindow, typeReveal, wipeReveal } from "@/components/MiniTerminal";
 import { attachTilt, canHoverTilt } from "@/lib/tilt";
 import { useSectionIntro } from "@/hooks/useSectionIntro";
+import { SectionDivider, SHEET_CLASS } from "@/components/SectionDivider";
 
 // Job titles type themselves letter by letter when true; false fades them in whole.
 const TYPE_JOB_TITLES = false;
@@ -242,9 +243,10 @@ export function Experience({ locale, copy }: ExperienceProps) {
       ref={sectionRef}
       id="experiencia"
       aria-labelledby="experiencia-titulo"
-      className="relative scroll-mt-20 overflow-x-clip bg-[var(--section)]"
+      className={`relative scroll-mt-20 overflow-x-clip bg-[var(--section)] ${SHEET_CLASS}`}
       style={{ zIndex: 15 }}
     >
+      <SectionDivider index={4} />
       <div data-section-head="true" className="relative px-5 pt-24 lg:px-[max(4vw,calc((100vw-1280px)/2))] lg:pt-28">
         <p className="mb-3 flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
           <span data-section-rule="true" aria-hidden className="block h-[2px] w-8 shrink-0 bg-[var(--accent)]" />

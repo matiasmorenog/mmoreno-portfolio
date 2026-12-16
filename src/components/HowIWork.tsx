@@ -17,6 +17,7 @@ import { kumaParticles } from "@/lib/kumaParticles";
 import { ArcadeNumber, animateArcadeNumbers } from "@/components/ArcadeNumber";
 import { useSectionIntro } from "@/hooks/useSectionIntro";
 import { StepPathSvg, animateStepPath } from "@/components/StepPath";
+import { SectionDivider, SHEET_CLASS } from "@/components/SectionDivider";
 
 // One pose per step, each holding something from that step:
 // the brief, the layout on screen, the laptop while building, the launch.
@@ -444,9 +445,10 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
       ref={sectionRef}
       id="como-trabajo"
       aria-labelledby="como-trabajo-titulo"
-      className="relative scroll-mt-20 overflow-x-clip bg-[var(--section)]"
+      className={`relative scroll-mt-20 overflow-x-clip bg-[var(--section)] ${SHEET_CLASS}`}
       style={{ zIndex: 13 }}
     >
+      <SectionDivider index={2} />
       <div
         data-escena="true"
         data-section-head="true"

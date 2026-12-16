@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 import { PhotoPlaceholder } from "@/components/PhotoPlaceholder";
 import { useSectionIntro } from "@/hooks/useSectionIntro";
+import { SectionDivider } from "@/components/SectionDivider";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -68,6 +69,7 @@ export function About({ copy }: AboutProps) {
       className="stack-card relative overflow-x-clip scroll-mt-20 border border-[var(--border)] bg-[var(--section)] py-[clamp(72px,10vw,130px)]"
       aria-labelledby="quien-soy-titulo"
     >
+      <SectionDivider index={3} />
       <div
         className={`mx-auto grid max-w-[1280px] gap-12 px-5 lg:gap-16 lg:px-[4vw] xl:px-0 ${
           SHOW_PHOTOS ? "lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-end" : ""

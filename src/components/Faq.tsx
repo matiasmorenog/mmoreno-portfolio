@@ -1,4 +1,5 @@
 import type { UiCopy } from "@/content/site";
+import { SectionDivider } from "@/components/SectionDivider";
 
 type FaqProps = {
   copy: UiCopy;
@@ -12,6 +13,7 @@ export function Faq({ copy }: FaqProps) {
       className="stack-card relative scroll-mt-20 border border-[var(--border)] bg-[var(--section)] py-[clamp(72px,10vw,130px)]"
       aria-labelledby="faq-titulo"
     >
+      <SectionDivider index={5} />
       <div className="mx-auto max-w-[1080px] px-5 lg:px-[4vw] xl:px-0">
         <h2
           id="faq-titulo"

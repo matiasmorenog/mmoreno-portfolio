@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { profile, type UiCopy } from "@/content/site";
+import { SectionDivider } from "@/components/SectionDivider";
 
 type ContactProps = {
   copy: UiCopy;
@@ -27,6 +28,7 @@ export function Contact({ copy }: ContactProps) {
       className="seccion-bordo stack-card relative scroll-mt-20 border border-[var(--wine-soft)] bg-[var(--wine)] py-[clamp(72px,10vw,130px)]"
       aria-labelledby="contacto-titulo"
     >
+      <SectionDivider index={6} />
       <div className="mx-auto max-w-[1080px] px-5 text-center lg:px-[4vw] xl:px-0">
         <h2
           id="contacto-titulo"
