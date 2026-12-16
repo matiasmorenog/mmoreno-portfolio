@@ -8,11 +8,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type CommandTransitionProps = {
-  /** Prompt path shown before the command. */
+  /** Who speaks the line, e.g. "vos". */
   prompt: string;
-  /** The command that gets typed as you scroll, e.g. "cd ./como-trabajo". */
+  /** What the visitor "types", in plain words, e.g. "quiero ver cómo trabajás". */
   command: string;
-  /** First output line once the command runs, e.g. "abriendo ./como-trabajo". */
+  /** First output line once it runs, e.g. "abriendo cómo trabajo". */
   running: string;
   /** Label beside the progress bar. */
   loading: string;
@@ -153,12 +153,13 @@ export function CommandTransition({ prompt, command, running, loading, steps }: 
             <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-ink)]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[var(--text-4)]" />
-            <span className="ml-3 truncate text-[11px] text-[var(--text-3)]">matias@tigre: {prompt}</span>
+            <span className="ml-3 truncate text-[11px] text-[var(--text-3)]">matías · portfolio</span>
           </div>
           <div className="px-4 py-6 text-[clamp(14px,2.4vw,22px)] leading-relaxed sm:px-7 sm:py-8">
             <p className="text-[var(--text)]">
-              <span className="text-[var(--accent-ink)]">{prompt}</span>{" "}
-              <span className="text-[var(--accent)]">$</span> <span data-typed>{command}</span>
+              <span className="text-[var(--accent-ink)]">{prompt}</span>
+              <span aria-hidden className="text-[var(--accent)]">{" › "}</span>
+              <span data-typed>{command}</span>
               <span
                 data-caret
                 className="caret ml-1 inline-block h-[0.95em] w-[0.5em] translate-y-[0.15em] bg-[var(--accent)]"

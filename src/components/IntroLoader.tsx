@@ -94,6 +94,15 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
     window.setTimeout(() => setPhase("gone"), reduce.current ? 250 : 900);
   };
 
+  // Once the count is done the page opens by itself: a visitor in a hurry
+  // shouldn't have to find a "tap to enter". A tap or a key still skips the count.
+  useEffect(() => {
+    if (phase !== "ready") return;
+    const t = window.setTimeout(enter, reduce.current ? 150 : 350);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
   useEffect(() => {
     if (phase !== "ready" && phase !== "loading") return;
     enterRef.current?.focus({ preventScroll: true });
@@ -186,13 +195,9 @@ export function IntroLoader({ copy }: { copy: UiCopy }) {
             >
               {copy.hero.intro.skip}
             </span>
-            <span className={`transition-opacity duration-500 ${phase === "loading" ? "opacity-0" : "opacity-100"}`}>
-              <span className="intro-enter text-[var(--text)]">{copy.hero.intro.enter}</span>
-              <span className="text-[var(--text-2)]">
-                {" "}
-                · {copy.hero.intro.orKey}{" "}
-                <kbd className="rounded border border-[var(--border-strong)] px-1.5 py-0.5 text-[11px]">⏎ Enter</kbd>
-              </span>
+            {/* Keeps the line's height once the skip hint fades out. */}
+            <span aria-hidden className="invisible">
+              {copy.hero.intro.skip}
             </span>
           </p>
         </div>

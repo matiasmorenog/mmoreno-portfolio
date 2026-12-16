@@ -85,7 +85,11 @@ export function TerminalWindow({
  * 3D tilt on hover: each [data-term] leans toward the mouse and a soft light
  * follows it. Only with a real mouse; the caller skips it for reduced motion.
  */
+/** Off: the tilt read as unprofessional. Flip to true to bring it back. */
+const TILT_ON_HOVER = false;
+
 export function tiltTerminals(root: HTMLElement): () => void {
+  if (!TILT_ON_HOVER) return () => {};
   // Touch screens: no tilt at all (the automatic sway was removed on request).
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
   const terms = gsap.utils.toArray<HTMLElement>("[data-term]", root);

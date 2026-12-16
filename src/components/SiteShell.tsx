@@ -16,7 +16,7 @@ import { CommandTransition } from "@/components/CommandTransition";
 // "terminal": terminals only, Kuma once. "kuma": the earlier big titles per step.
 const PROCESS_LAYOUT: "kuma-terminal" | "terminal" | "kuma" = "kuma-terminal";
 // Projects → How I work: "window" = the section rises as one more window over the cards;
-// "command" = a prompt that types "cd ./como-trabajo" as you scroll (current).
+// "command" = the visitor asks to see how Matías works; the steps print as the answer (current).
 const PROCESS_TRANSITION: "window" | "command" = "command";
 import { About } from "@/components/About";
 import { Experience } from "@/components/Experience";
@@ -58,10 +58,10 @@ export function SiteShell({ locale }: SiteShellProps) {
         ) : (
           <>
             <CommandTransition
-              prompt="~/portfolio"
-              command={locale === "es" ? "cd ./como-trabajo" : "cd ./how-i-work"}
-              running={locale === "es" ? "abriendo ./como-trabajo" : "opening ./how-i-work"}
-              loading={locale === "es" ? "cargando pasos" : "loading steps"}
+              prompt={locale === "es" ? "vos" : "you"}
+              command={locale === "es" ? "quiero ver cómo trabajás" : "show me how you work"}
+              running={locale === "es" ? "abriendo cómo trabajo" : "opening how I work"}
+              loading={locale === "es" ? "preparando los pasos" : "getting the steps ready"}
               steps={copy.process.terminal.steps.map((step) => step.cmd)}
             />
             {/* Pulled up behind the last screen of the transition, so the switched-off

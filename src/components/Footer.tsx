@@ -29,7 +29,7 @@ export function Footer({ locale, copy }: FooterProps) {
         </div>
 
         <nav aria-label={copy.footer.sections} className="flex flex-col gap-2">
-          <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--text-4)]">
+          <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--text-3)]">
             {copy.footer.sections}
           </p>
           {sectionLinks.map((link) => (
@@ -40,7 +40,7 @@ export function Footer({ locale, copy }: FooterProps) {
         </nav>
 
         <nav aria-label={copy.footer.social} className="flex flex-col gap-2">
-          <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--text-4)]">
+          <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--text-3)]">
             {copy.footer.social}
           </p>
           <a href={profile.linkedinUrl} target="_blank" rel="noreferrer" className="text-[14px] text-[var(--text-2)] hover:text-[var(--text)]">

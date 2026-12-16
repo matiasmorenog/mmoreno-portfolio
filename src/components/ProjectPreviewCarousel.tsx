@@ -201,7 +201,7 @@ export function ProjectPreviewCarousel({
         onClick={goPrev}
         onPointerEnter={() => setHoveringControls(true)}
         onPointerLeave={() => setHoveringControls(false)}
-        className="absolute left-2 top-1/2 z-[2] inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/80 text-[var(--text)] backdrop-blur-sm transition-colors hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+        className="absolute left-2 top-1/2 z-[2] inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/80 text-[var(--text)] backdrop-blur-sm transition-colors hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
       >
         <span aria-hidden="true">‹</span>
       </button>
@@ -211,7 +211,7 @@ export function ProjectPreviewCarousel({
         onClick={goNext}
         onPointerEnter={() => setHoveringControls(true)}
         onPointerLeave={() => setHoveringControls(false)}
-        className="absolute right-2 top-1/2 z-[2] inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/80 text-[var(--text)] backdrop-blur-sm transition-colors hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
+        className="absolute right-2 top-1/2 z-[2] inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/80 text-[var(--text)] backdrop-blur-sm transition-colors hover:bg-[var(--surface)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]"
       >
         <span aria-hidden="true">›</span>
       </button>
