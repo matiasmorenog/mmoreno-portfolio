@@ -25,12 +25,14 @@ const KUMA_POSES = [
 // empty space under its feet in the picture.
 const KUMA_PHONE_DROP = ["mb-3 translate-y-[3%]", "mb-3", "mb-9", "mb-3"] as const;
 
-// How much each pose rises beside its terminal on desktop (step 3, lying down, sits higher).
+// On desktop Kuma's box shares its bottom edge with the terminal. Each drawing has a
+// different empty strip under her paws (measured from the images), so each pose moves
+// down by that strip to put her paws on the terminal's bottom edge.
 const KUMA_DESKTOP_LIFT = [
-  "lg:-translate-y-[8%]",
-  "lg:-translate-y-[16%]",
-  "lg:-translate-y-[34%]",
-  "lg:-translate-y-[8%]",
+  "lg:translate-y-[18.9%]",
+  "lg:translate-y-[16.1%]",
+  "lg:translate-y-0",
+  "lg:translate-y-[16.8%]",
 ] as const;
 
 // Kuma's pixel-art entrance per step: the mosaic (the saved favourite) on
@@ -467,7 +469,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
               data-escena="true"
               className={`relative grid items-center gap-x-3 ${terminals ? "pl-9 pr-4 sm:pl-12 sm:pr-6" : "px-5"} py-12 lg:flex lg:min-h-[100svh] lg:py-16 lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
                 terminals
-                  ? "grid-cols-1 lg:justify-between lg:gap-[5vw]"
+                  ? "grid-cols-1 lg:flex-wrap lg:content-center lg:items-end lg:justify-between lg:gap-[5vw]"
                   : dogLeft
                     ? "grid-cols-[minmax(0,38%)_minmax(0,1fr)] lg:justify-end"
                     : "grid-cols-[minmax(0,1fr)_minmax(0,38%)] lg:justify-start"
@@ -480,7 +482,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
                   terminals
                     ? // On phones Kuma sits to the right of the step number, feet just above
                       // the STAGE strip; on desktop she goes beside the terminal as before.
-                      `col-start-1 row-start-1 ${KUMA_PHONE_DROP[index] ?? "mb-3"} w-[54%] max-w-[300px] self-end justify-self-end lg:mb-0 ${KUMA_DESKTOP_LIFT[index] ?? "lg:-translate-y-[8%]"} lg:w-[min(34vw,480px)] lg:max-w-none lg:shrink-0 xl:w-[min(34vw,520px)] ${
+                      `col-start-1 row-start-1 ${KUMA_PHONE_DROP[index] ?? "mb-3"} w-[54%] max-w-[300px] self-end justify-self-end lg:mb-0 ${KUMA_DESKTOP_LIFT[index] ?? "lg:translate-y-0"} lg:w-[min(34vw,480px)] lg:max-w-none lg:shrink-0 xl:w-[min(34vw,520px)] ${
                         dogLeft ? "" : "lg:order-2"
                       }`
                     : dogLeft
@@ -495,7 +497,7 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
               {terminals ? (
                 // On phones this wrapper steps aside (display: contents) so the number can
                 // share the first row with Kuma and the terminal takes the row below.
-                <div className="contents lg:relative lg:z-10 lg:block lg:w-full lg:max-w-[660px] xl:max-w-[760px]">
+                <div className="contents lg:relative lg:z-10 lg:block lg:min-w-0 lg:flex-1 lg:max-w-[660px] xl:max-w-[760px]">
                   {/* The step number sits above its terminal, never behind it. On desktop it
                       hangs above the terminal, so Kuma centers on the terminal itself. */}
                   <span
