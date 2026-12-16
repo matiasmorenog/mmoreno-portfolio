@@ -80,7 +80,7 @@ export const projects = [
       usage:
         "Public demo uses its own development database with no real customer data. Demo authentication lets you explore customer and administrator accounts with different roles and permissions.",
       problem:
-        "The bakery took wholesale orders over WhatsApp and kept them in Excel. I built a system where their customers order on their own, see their prices and stock, and get the quote as a PDF. The bakery tracks the stock of each location and gets a notice with every order. I also built Rochi into the app, an AI assistant (an LLM through the Vercel AI SDK, with tool calling and vision) that drafts a quote from a written order or a photo, finds products and guides people through the app. With each customer it only works with that customer's own data.",
+        "The bakery took wholesale orders over WhatsApp and kept them in Excel. I built a system where their customers order on their own, see their prices and stock, and get the quote as a PDF. The bakery tracks the stock of each location and gets a notice with every order. I also built Rochi into the app, an AI assistant (an LLM through the Vercel AI SDK, with tool calling, streaming replies and vision) that drafts a quote from a written order or a photo, finds products, answers questions about prices, customer terms and past delivery notes, and guides people through the app. Staff and customers each have their own version, and with each customer it only works with that customer's own data.",
       result:
         "Used every day by 4 locations; 61 orders went through it in November.",
     },
@@ -93,7 +93,7 @@ export const projects = [
       usage:
         "La demo pública usa su propia base de desarrollo y no contiene datos reales de clientes. Incluye autenticación demo para explorar cuentas de cliente y administrador con distintos roles y permisos.",
       problem:
-        "La panadería tomaba los pedidos mayoristas por WhatsApp y los anotaba en Excel. Armé un sistema donde sus clientes piden solos, ven sus precios y el stock, y reciben el presupuesto en PDF. El local controla el stock de cada sucursal y recibe un aviso con cada pedido. Además integré a Rochi, un asistente con IA (un LLM con Vercel AI SDK, tool calling y visión) que arma el presupuesto a partir de un pedido escrito o de una foto, busca productos y guía por la app. Con cada cliente trabaja solo con los datos de ese cliente.",
+        "La panadería tomaba los pedidos mayoristas por WhatsApp y los anotaba en Excel. Armé un sistema donde sus clientes piden solos, ven sus precios y el stock, y reciben el presupuesto en PDF. El local controla el stock de cada sucursal y recibe un aviso con cada pedido. Además integré a Rochi, un asistente con IA (un LLM con Vercel AI SDK, tool calling, respuestas en streaming y visión) que arma el presupuesto a partir de un pedido escrito o de una foto, busca productos, responde sobre precios, condiciones del cliente y remitos anteriores, y guía por la app. El equipo y los clientes tienen cada uno su versión, y con cada cliente trabaja solo con los datos de ese cliente.",
       result:
         "Lo usan todos los días 4 sucursales; en noviembre pasaron 61 pedidos.",
     },
