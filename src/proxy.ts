@@ -6,7 +6,7 @@ import type { NextRequest } from "next/server";
 function preferredLocale(request: NextRequest): "en" | "es" {
   const header = request.headers.get("accept-language") ?? "";
   const first = header.split(",")[0]?.trim().toLowerCase() ?? "";
-  return first.startsWith("es") ? "es" : "en";
+  return first.startsWith("en") ? "en" : "es";
 }
 
 export function proxy(request: NextRequest) {
