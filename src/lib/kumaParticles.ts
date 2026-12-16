@@ -1,5 +1,6 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
+import type { Reveal } from "@/lib/pixelReveal";
 import {
   KUMA_GRID_ALPHABET,
   KUMA_GRID_PALETTE,
@@ -9,10 +10,11 @@ import {
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Kuma travels between the steps: as you scroll past a step she breaks into
- * pixel particles, the cloud drifts down the screen with you, and it builds
- * her next pose in the following step. Everything is tied to the scroll, so
- * scrolling back up plays it backwards.
+ * Kuma travels between the steps: as you scroll past a step she comes apart
+ * into pixel particles from the head down, the cloud drifts down the screen
+ * with you and lands on her next pose, and there her usual entrance (the
+ * mosaic) plays. The trip is tied to the scroll, so scrolling back up plays it
+ * backwards.
  */
 
 /** Pixels across the picture when it is broken up. */
@@ -27,10 +29,18 @@ type Rect = { x: number; y: number; w: number; h: number };
  * sandbox does not let a page read an image's pixels.
  */
 function sample(img: HTMLImageElement): Particle[] {
-  const file = img.src.split("/").pop()?.split("?")[0] ?? "";
+  // Next can serve the picture through /_next/image?url=…: take the file from there.
+  let path = img.currentSrc || img.src;
+  try {
+    const u = new URL(path, window.location.href);
+    path = u.searchParams.get("url") ?? u.pathname;
+  } catch {
+    /* keep the raw path */
+  }
+  const file = path.split("/").pop()?.split("?")[0] ?? "";
   const grid = KUMA_GRIDS[file];
   if (!grid) return [];
-  const mirrored = getComputedStyle(img).scale.trim().startsWith("-");
+  const mirrored = (getComputedStyle(img).scale ?? "").trim().startsWith("-");
   const out: Particle[] = [];
   for (let y = 0; y < grid.rows; y += 1) {
     for (let x = 0; x < grid.cols; x += 1) {
@@ -84,7 +94,10 @@ function pairUp(from: Particle[], to: Particle[]): Pair[] {
   return pairs;
 }
 
-export function kumaParticles(imgs: HTMLImageElement[]): () => void {
+export function kumaParticles(
+  imgs: HTMLImageElement[],
+  entrance: (img: HTMLImageElement, index: number) => Reveal,
+): () => void {
   if (imgs.length < 2) return () => {};
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
@@ -109,11 +122,8 @@ export function kumaParticles(imgs: HTMLImageElement[]): () => void {
   size();
   window.addEventListener("resize", size);
 
-  // Steps 2 to 4 wait hidden until the cloud builds them.
-  imgs.slice(1).forEach((img) => {
-    img.loading = "eager";
-    img.style.visibility = "hidden";
-  });
+  // Steps 2 to 4 wait hidden (their entrance starts hidden) until the cloud lands.
+  const reveals = imgs.map((img, i) => (i === 0 ? null : entrance(img, i)));
 
   const cache = new Map<HTMLImageElement, Particle[]>();
   const particlesOf = (img: HTMLImageElement) => {
@@ -129,7 +139,9 @@ export function kumaParticles(imgs: HTMLImageElement[]): () => void {
   let active = -1;
   const legs = imgs.slice(0, -1).map((from, i) => {
     const to = imgs[i + 1];
+    const arrive = reveals[i + 1];
     let pairs: Pair[] | null = null;
+    let landed = false;
 
     const draw = (p: number) => {
       if (!ctx) return;
@@ -138,12 +150,8 @@ export function kumaParticles(imgs: HTMLImageElement[]): () => void {
         const b = particlesOf(to);
         if (a.length && b.length) pairs = pairUp(a, b);
       }
-      if (!pairs) {
-        // Pictures not ready: just swap them halfway.
-        from.style.visibility = p < 0.5 ? "" : "hidden";
-        to.style.visibility = p < 0.5 ? "hidden" : "";
-        return;
-      }
+      // No pixel grid for these pictures: no cloud, she just appears on arrival.
+      if (!pairs) return;
       const ra = drawnRect(from);
       const rb = drawnRect(to);
       const cellA = ra.w / GRID;
@@ -172,37 +180,51 @@ export function kumaParticles(imgs: HTMLImageElement[]): () => void {
       }
     };
 
+    const stopCloud = () => {
+      if (active !== i) return;
+      active = -1;
+      ctx?.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      canvas.style.display = "none";
+    };
+    const unland = () => {
+      if (!landed) return;
+      landed = false;
+      arrive?.reset();
+    };
+
     const apply = (p: number) => {
       if (p <= 0) {
-        if (active === i) {
-          active = -1;
-          canvas.style.display = "none";
-        }
+        // Back before the trip: she is still in this step, the next one is empty.
+        stopCloud();
+        unland();
         from.style.visibility = "";
-        to.style.visibility = "hidden";
         return;
       }
       if (p >= 1) {
-        if (active === i) {
-          active = -1;
-          canvas.style.display = "none";
-        }
+        // The cloud landed: the next step plays its entrance once.
+        stopCloud();
         from.style.visibility = "hidden";
-        to.style.visibility = "";
+        if (!landed) {
+          landed = true;
+          if (arrive) arrive.play();
+          else to.style.visibility = "";
+        }
         return;
       }
+      unland();
       active = i;
       canvas.style.display = "block";
       from.style.visibility = "hidden";
-      to.style.visibility = "hidden";
       draw(p);
     };
 
     const st = ScrollTrigger.create({
       trigger: from,
-      start: "center 40%",
+      // She starts to come apart once her middle passes 35% of the screen, and the
+      // cloud lands when the next pose reaches 60%.
+      start: "center 35%",
       endTrigger: to,
-      end: "center 62%",
+      end: "center 60%",
       onUpdate: (self) => apply(self.progress),
       onLeave: () => apply(1),
       onLeaveBack: () => apply(0),
@@ -218,6 +240,7 @@ export function kumaParticles(imgs: HTMLImageElement[]): () => void {
     legs.forEach((st) => st.kill());
     window.removeEventListener("resize", size);
     canvas.remove();
+    reveals.forEach((r) => r?.kill());
     imgs.forEach((img) => {
       img.style.visibility = "";
     });

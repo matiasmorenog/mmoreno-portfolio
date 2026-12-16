@@ -22,7 +22,7 @@ export type PixelKind =
   | "respawn"
   | "stripes";
 
-type Reveal = { play: () => void; reset: () => void; kill: () => void };
+export type Reveal = { play: () => void; reset: () => void; kill: () => void };
 
 /** Waits for the picture, at most a couple of seconds. Never rejects. */
 function loaded(img: HTMLImageElement): Promise<void> {
@@ -521,6 +521,12 @@ const MAKERS: Record<PixelKind, (img: HTMLImageElement) => Reveal> = {
   scan,
   dither,
 };
+
+/** One entrance, played and reset by the caller (Kuma's particles use it on arrival). */
+export function makeReveal(img: HTMLImageElement, kind: PixelKind): Reveal {
+  img.loading = "eager";
+  return MAKERS[kind](img);
+}
 
 /**
  * Gives each picture its entrance when its step comes into view, and plays it

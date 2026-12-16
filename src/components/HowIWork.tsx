@@ -7,7 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 import { scramble, typeWords } from "@/lib/scramble";
 import { animateTerminals, StepTerminal, tiltTerminals, withHighlight } from "@/components/MiniTerminal";
-import { pixelReveal, type PixelKind } from "@/lib/pixelReveal";
+import { makeReveal, pixelReveal, type PixelKind } from "@/lib/pixelReveal";
 import { kumaParticles } from "@/lib/kumaParticles";
 import { ArcadeNumber, animateArcadeNumbers } from "@/components/ArcadeNumber";
 import { StepPathSvg, animateStepPath } from "@/components/StepPath";
@@ -334,19 +334,26 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           });
           const untype = animateTerminals(section);
           const untilt = tiltTerminals(section);
-          const kumaImgs = stages.flatMap((stage) => {
+          // Only the steps have Kuma (the title block above them is a stage too).
+          const kumas = stages.flatMap((stage) => {
             const img = stage.querySelector<HTMLImageElement>("[data-kuma-mobile] img");
-            return img ? [img] : [];
+            return img ? [{ stage, img }] : [];
           });
-          const travel = KUMA_TRAVEL && kumaImgs.length === stages.length;
+          const kindOf = (i: number) => KUMA_PIXEL[i % KUMA_PIXEL.length];
+          const travel = KUMA_TRAVEL && kumas.length > 1;
+          // With travel, only the first Kuma enters on her own; the others are built
+          // by the particles that leave the step before.
           const unpixel = pixelReveal(
-            stages.flatMap((stage, i) => {
-              const img = kumaImgs[i];
-              if (!img || (travel && i > 0)) return [];
-              return [{ img, trigger: stage, kind: KUMA_PIXEL[i % KUMA_PIXEL.length] }];
-            }),
+            kumas.flatMap(({ stage, img }, i) =>
+              travel && i > 0 ? [] : [{ img, trigger: stage, kind: kindOf(i) }],
+            ),
           );
-          const untravel = travel ? kumaParticles(kumaImgs) : () => {};
+          const untravel = travel
+            ? kumaParticles(
+                kumas.map(({ img }) => img),
+                (img, i) => makeReveal(img, kindOf(i)),
+              )
+            : () => {};
           return () => {
             unpixel();
             untravel();
