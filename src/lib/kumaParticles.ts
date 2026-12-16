@@ -1,6 +1,6 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
-import type { Reveal } from "@/lib/pixelReveal";
+import { PARTICLE_LANDING_BLOCKS, type Reveal } from "@/lib/pixelReveal";
 import {
   KUMA_GRID_ALPHABET,
   KUMA_GRID_PALETTE,
@@ -141,11 +141,21 @@ export function kumaParticles(
   const TRIP = 1.6; // seconds from coming apart to landing
   const BACK = 0.8; // seconds to fly home when you scroll back up
 
-  type Leg = { p: number; draw: () => void; trigger: ScrollTrigger; tween?: gsap.core.Tween };
+  type Leg = {
+    p: number;
+    // Frames the landed cloud stays on screen, so the mosaic takes over with no gap.
+    linger: number;
+    draw: () => void;
+    trigger: ScrollTrigger;
+    tween?: gsap.core.Tween;
+  };
   const legs: Leg[] = [];
 
   const render = () => {
-    const flying = legs.filter((leg) => leg.p > 0 && leg.p < 1);
+    const flying = legs.filter((leg) => (leg.p > 0 && leg.p < 1) || leg.linger > 0);
+    legs.forEach((leg) => {
+      if (leg.p >= 1 && leg.linger > 0) leg.linger -= 1;
+    });
     if (!ctx) return;
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     canvas.style.display = flying.length ? "block" : "none";
@@ -158,8 +168,13 @@ export function kumaParticles(
     const arrive = reveals[i + 1];
     let pairs: Pair[] | null = null;
     let landed = false;
+    let departed = false;
 
-    const leg: Leg = { p: 0, draw: () => {}, trigger: null as unknown as ScrollTrigger };
+    const leg: Leg = { p: 0, linger: 0, draw: () => {}, trigger: null as unknown as ScrollTrigger };
+    // The trips on either side: Kuma in this step is the last leg's landing and
+    // the next leg's take-off.
+    const prev = () => legs[i - 1];
+    const next = () => legs[i + 1];
 
     leg.draw = () => {
       if (!ctx) return;
@@ -174,9 +189,12 @@ export function kumaParticles(
       const ra = drawnRect(from);
       const rb = drawnRect(to);
       const cellA = ra.w / GRID;
-      const cellB = rb.w / GRID;
+      // The cloud lands as chunky blocks, the size the mosaic starts from.
+      const cellB = rb.w / PARTICLE_LANDING_BLOCKS;
       for (const q of pairs) {
-        const t = Math.min(1, Math.max(0, (p - q.delay) / (1 - 0.3)));
+        // Pixels leave at different moments but all land together at the end, so
+        // Kuma is never whole before the entrance plays.
+        const t = Math.min(1, Math.max(0, (p - q.delay) / (1 - q.delay)));
         const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         const x0 = ra.x + q.a.u * ra.w;
         const y0 = ra.y + q.a.v * ra.h;
@@ -187,7 +205,7 @@ export function kumaParticles(
         const x = x0 + (x1 - x0) * e + q.dx * swing;
         const y = y0 + (y1 - y0) * e + q.dy * swing;
         // Pixels shrink a little while flying, so the cloud looks loose.
-        const s = (cellA + (cellB - cellA) * e) * (1 - 0.35 * swing) + 0.6;
+        const s = (cellA + (cellB - cellA) * e * e) * (1 - 0.35 * swing) + 0.6;
         ctx.fillStyle = e < 0.5 ? q.a.color : q.b.color;
         ctx.fillRect(
           Math.round(x - s / 2),
@@ -207,21 +225,34 @@ export function kumaParticles(
     // What the pictures show for where the trip stands.
     const settle = () => {
       if (leg.p <= 0) {
-        // Back before the trip: she is still in this step, the next one is empty.
+        // Back before the trip: she is still in this step (unless the cloud
+        // bringing her here is still in the air), and the next one is empty.
         unland();
-        from.style.visibility = "";
+        departed = false;
+        const before = prev();
+        if (!before || before.p >= 1) from.style.visibility = "";
         return;
+      }
+      if (!departed) {
+        // Taking off: stop her own entrance here if it is still playing.
+        departed = true;
+        reveals[i]?.reset();
       }
       from.style.visibility = "hidden";
       if (leg.p >= 1) {
-        // The cloud landed: the next step plays its entrance once.
+        // The cloud landed: the next step plays its entrance once, unless she
+        // already left that step too (a fast scroll).
         if (!landed) {
           landed = true;
+          leg.linger = 2;
+          const after = next();
+          if (after && after.p > 0) return;
           if (arrive) arrive.play();
           else to.style.visibility = "";
         }
         return;
       }
+      leg.linger = 0;
       unland();
     };
 

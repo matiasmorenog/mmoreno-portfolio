@@ -177,15 +177,16 @@ function drawMosaic(
 
 const LEVELS = [5, 8, 12, 18, 26, 38, 56, 84, 128];
 
-function mosaic(img: HTMLImageElement): Reveal {
+function mosaic(img: HTMLImageElement, first = 0): Reveal {
   const small = document.createElement("canvas");
+  const count = LEVELS.length - first;
   return canvasReveal(img, (draw, finish, fail) => {
-    const step = { i: -1 };
+    const step = { i: first - 1 };
     let shown = -1;
     return gsap.to(step, {
       i: LEVELS.length,
-      duration: 1.1,
-      ease: `steps(${LEVELS.length + 1})`,
+      duration: (1.1 * count) / LEVELS.length,
+      ease: `steps(${count + 1})`,
       onUpdate() {
         const i = Math.floor(step.i);
         if (i === shown || i < 0 || i >= LEVELS.length) return;
@@ -523,10 +524,22 @@ const MAKERS: Record<PixelKind, (img: HTMLImageElement) => Reveal> = {
 };
 
 /** One entrance, played and reset by the caller (Kuma's particles use it on arrival). */
-export function makeReveal(img: HTMLImageElement, kind: PixelKind): Reveal {
+export function makeReveal(
+  img: HTMLImageElement,
+  kind: PixelKind,
+  opts?: { fromBlocks?: number },
+): Reveal {
   img.loading = "eager";
+  if (kind === "mosaic" && opts?.fromBlocks) {
+    // Start the mosaic at the first level at least this many blocks across.
+    const first = LEVELS.findIndex((n) => n >= (opts.fromBlocks ?? 0));
+    return mosaic(img, first < 0 ? 0 : first);
+  }
   return MAKERS[kind](img);
 }
+
+/** How many blocks across the arriving cloud of particles lands as. */
+export const PARTICLE_LANDING_BLOCKS = 18;
 
 /**
  * Gives each picture its entrance when its step comes into view, and plays it

@@ -7,7 +7,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 import { scramble, typeWords } from "@/lib/scramble";
 import { animateTerminals, StepTerminal, tiltTerminals, withHighlight } from "@/components/MiniTerminal";
-import { makeReveal, pixelReveal, type PixelKind } from "@/lib/pixelReveal";
+import {
+  makeReveal,
+  PARTICLE_LANDING_BLOCKS,
+  pixelReveal,
+  type PixelKind,
+} from "@/lib/pixelReveal";
 import { kumaParticles } from "@/lib/kumaParticles";
 import { ArcadeNumber, animateArcadeNumbers } from "@/components/ArcadeNumber";
 import { StepPathSvg, animateStepPath } from "@/components/StepPath";
@@ -351,7 +356,8 @@ export function HowIWork({ copy, terminals = false }: HowIWorkProps) {
           const untravel = travel
             ? kumaParticles(
                 kumas.map(({ img }) => img),
-                (img, i) => makeReveal(img, kindOf(i)),
+                (img, i) =>
+                  makeReveal(img, kindOf(i), { fromBlocks: PARTICLE_LANDING_BLOCKS }),
               )
             : () => {};
           return () => {
