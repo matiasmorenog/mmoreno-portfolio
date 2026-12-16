@@ -89,6 +89,9 @@ export function TerminalWindow({
 const TILT_ON_HOVER = false;
 // The step title types itself letter by letter when true; false shows it whole.
 const TYPE_STEP_TITLE = false;
+// Above each step title: "side" shows whose part it is (Tu parte, Mi parte, Juntos);
+// "command" brings back the typed line ("matías › te armo una propuesta").
+const STEP_LEAD: "side" | "command" = "side";
 
 export function tiltTerminals(root: HTMLElement): () => void {
   if (!TILT_ON_HOVER) return () => {};
@@ -144,16 +147,27 @@ export function StepTerminal({ step, index, term }: { step: Step; index: number;
   const num = String(index + 1).padStart(2, "0");
   return (
     <TerminalWindow title={`${term.windowTitle} · ${num}`}>
-      {/* Who leads the step speaks the line, in plain words a client reads at a glance. */}
-      <p className="text-[var(--text)]">
-        <span className="text-[var(--accent-ink)]">{line?.user ?? step.side.toLowerCase()}</span>
-        <span aria-hidden className="text-[var(--accent)]">
-          {" › "}
-        </span>
-        <span data-type data-speed="0.03">
-          {line?.cmd}
-        </span>
-      </p>
+      {STEP_LEAD === "side" ? (
+        /* A short tag says whose part this step is: yours, mine or both. */
+        <p
+          data-wipe
+          className="relative inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.16em] text-[var(--accent-ink)] sm:text-[13px]"
+        >
+          <span aria-hidden className="block h-1.5 w-1.5 bg-[var(--accent)]" />
+          {step.side}
+        </p>
+      ) : (
+        /* Who leads the step speaks the line, in plain words a client reads at a glance. */
+        <p className="text-[var(--text)]">
+          <span className="text-[var(--accent-ink)]">{line?.user ?? step.side.toLowerCase()}</span>
+          <span aria-hidden className="text-[var(--accent)]">
+            {" › "}
+          </span>
+          <span data-type data-speed="0.03">
+            {line?.cmd}
+          </span>
+        </p>
+      )}
       <h3
         {...(TYPE_STEP_TITLE ? { "data-type": "", "data-speed": "0.018" } : { "data-wipe": "" })}
         className="relative mt-3 font-display text-[clamp(28px,3.2vw,42px)] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--text)]"
