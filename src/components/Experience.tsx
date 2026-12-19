@@ -18,7 +18,15 @@ const TYPE_JOB_TITLES = false;
 
 // How the tech tags of each card come in. For now each card tries a different
 // one, in this order, so Matías can pick; then set them all to the chosen one.
-const STACK_EFFECTS: StackEffect[] = ["pop", "drop", "type", "flash", "blur"];
+// Typing was tried on the third card and dropped; the glow alone (fourth) is
+// also kept on the third while the combinations are compared.
+const STACK_EFFECTS: StackEffect[] = [
+  { motion: "pop", glow: true },
+  { motion: "drop", glow: true },
+  { motion: "none", glow: true },
+  { motion: "none", glow: true },
+  { motion: "blur", glow: true },
+];
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
