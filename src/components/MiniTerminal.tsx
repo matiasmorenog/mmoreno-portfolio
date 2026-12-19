@@ -336,26 +336,6 @@ export function typeReveal(el: HTMLElement, speed: number, restore: Array<() => 
 }
 
 /**
- * Calls run once, the first time el is on screen as test decides, then stops
- * watching. Returns a function that stops watching early.
- */
-function whenOnScreen(
-  el: Element,
-  options: IntersectionObserverInit,
-  test: (entry: IntersectionObserverEntry) => boolean,
-  run: () => void,
-): () => void {
-  const observer = new IntersectionObserver((entries) => {
-    if (entries.some(test)) {
-      observer.disconnect();
-      run();
-    }
-  }, options);
-  observer.observe(el);
-  return () => observer.disconnect();
-}
-
-/**
  * Animates every [data-term] inside root: the window pops in, the dots light
  * up, the body unrolls and each [data-type] line types itself in order.
  * Call inside a prefers-reduced-motion: no-preference matchMedia; returns a
@@ -364,7 +344,8 @@ function whenOnScreen(
 export function animateTerminals(root: HTMLElement): () => void {
   const terms = gsap.utils.toArray<HTMLElement>("[data-term]", root);
   const restore: Array<() => void> = [];
-  const watchers: Array<() => void> = [];
+  // One check per terminal; each returns true once it has nothing left to start.
+  const checks: Array<() => boolean> = [];
 
   terms.forEach((term) => {
     const win = term.querySelector<HTMLElement>("[data-window]");
@@ -487,30 +468,13 @@ export function animateTerminals(root: HTMLElement): () => void {
       lt.timeScale(TERMINAL_TEXT_SPEED).play();
     };
 
-    // Lines and windows start from where they really are on screen
-    // (IntersectionObserver), not from scroll positions measured at load:
-    // those go stale while images and fonts load above, and a quick scroll
-    // right after loading then ran the terminals before they were in view,
-    // so they showed up already open and typed.
-    items.forEach((el, i) => {
-      // A line runs once it is whole on screen, above the bottom 8%
-      // (a line taller than the screen runs once it fills most of it).
-      watchers.push(
-        whenOnScreen(
-          el,
-          { rootMargin: "0px 0px -8% 0px", threshold: [0, 0.5, 1] },
-          (entry) =>
-            entry.intersectionRatio >= 0.99 ||
-            (entry.isIntersecting &&
-              entry.boundingClientRect.height > (entry.rootBounds?.height ?? window.innerHeight) * 0.8),
-          () => {
-            seen[i] = true;
-            playNext();
-          },
-        ),
-      );
-    });
-
+    // Lines and windows start from where they really are on screen right
+    // now (measured on every scroll), not from scroll positions measured at
+    // load: those go stale while images and fonts load above, and a quick
+    // scroll right after loading then ran the terminals before they were in
+    // view, so they showed up already open and typed. (IntersectionObserver
+    // won't do here: it counts a line hidden by its own reveal clip as off
+    // screen, so the lines never started.)
     const tl = gsap.timeline({
       paused: true,
       onComplete: () => {
@@ -518,13 +482,34 @@ export function animateTerminals(root: HTMLElement): () => void {
         playNext();
       },
     });
-    // A bit late on purpose: the window opens once its top is past 60% of the
-    // screen, so it opens where it can be seen.
-    watchers.push(
-      whenOnScreen(term, { rootMargin: "0px 0px -40% 0px", threshold: 0 }, (entry) => entry.isIntersecting, () =>
-        tl.play(),
-      ),
-    );
+    let opened = false;
+    checks.push(() => {
+      const vh = window.innerHeight;
+      if (!opened) {
+        // A bit late on purpose: the window opens once its top is past 60%
+        // of the screen, so it opens where it can be seen.
+        const r = term.getBoundingClientRect();
+        if (r.top <= vh * 0.6 && r.bottom > 0) {
+          opened = true;
+          tl.play();
+        }
+      }
+      let found = false;
+      items.forEach((el, i) => {
+        if (seen[i]) return;
+        // A line runs once it is whole on screen, above the bottom 8%
+        // (a line taller than that runs once its top is in view).
+        const r = el.getBoundingClientRect();
+        const whole = r.bottom <= vh * 0.92 && r.top >= 0;
+        const tall = r.height > vh * 0.8 && r.top < vh * 0.2 && r.bottom > 0;
+        if (whole || tall) {
+          seen[i] = true;
+          found = true;
+        }
+      });
+      if (found) playNext();
+      return opened && seen.every(Boolean);
+    });
 
     // The window pops in, the dots light up, then the body unrolls.
     tl.to(win, {
@@ -539,8 +524,27 @@ export function animateTerminals(root: HTMLElement): () => void {
       .to(body, { clipPath: "inset(0 0 0% 0)", duration: 0.45, ease: "power2.inOut" }, "-=0.1");
   });
 
+  let pending = 0;
+  let live = checks.slice();
+  const check = () => {
+    pending = 0;
+    live = live.filter((run) => !run());
+    if (live.length === 0) stop();
+  };
+  const schedule = () => {
+    if (!pending) pending = requestAnimationFrame(check);
+  };
+  const stop = () => {
+    cancelAnimationFrame(pending);
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", schedule);
+  };
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  schedule();
+
   return () => {
-    watchers.forEach((stop) => stop());
+    stop();
     restore.forEach((fn) => fn());
   };
 }
