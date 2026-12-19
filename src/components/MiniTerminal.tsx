@@ -92,6 +92,9 @@ const TYPE_STEP_TITLE = false;
 // Above each step title: "side" shows whose part it is (Tu parte, Mi parte, Juntos);
 // "command" brings back the typed line ("matías › te armo una propuesta").
 const STEP_LEAD: "side" | "command" = "side";
+// How fast the text inside the step terminals appears (typing, wipes, checks).
+// 1 is the original pace; higher is faster.
+const TERMINAL_TEXT_SPEED = 1.6;
 
 export function tiltTerminals(root: HTMLElement): () => void {
   if (!TILT_ON_HOVER) return () => {};
@@ -459,7 +462,7 @@ export function animateTerminals(root: HTMLElement): () => void {
         next += 1;
         playNext();
       });
-      lt.play();
+      lt.timeScale(TERMINAL_TEXT_SPEED).play();
     };
 
     items.forEach((el, i) => {
