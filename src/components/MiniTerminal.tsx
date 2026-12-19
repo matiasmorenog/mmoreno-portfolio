@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { UiCopy } from "@/content/site";
 
 type ProcessCopy = UiCopy["process"];
@@ -337,6 +336,26 @@ export function typeReveal(el: HTMLElement, speed: number, restore: Array<() => 
 }
 
 /**
+ * Calls run once, the first time el is on screen as test decides, then stops
+ * watching. Returns a function that stops watching early.
+ */
+function whenOnScreen(
+  el: Element,
+  options: IntersectionObserverInit,
+  test: (entry: IntersectionObserverEntry) => boolean,
+  run: () => void,
+): () => void {
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some(test)) {
+      observer.disconnect();
+      run();
+    }
+  }, options);
+  observer.observe(el);
+  return () => observer.disconnect();
+}
+
+/**
  * Animates every [data-term] inside root: the window pops in, the dots light
  * up, the body unrolls and each [data-type] line types itself in order.
  * Call inside a prefers-reduced-motion: no-preference matchMedia; returns a
@@ -345,6 +364,7 @@ export function typeReveal(el: HTMLElement, speed: number, restore: Array<() => 
 export function animateTerminals(root: HTMLElement): () => void {
   const terms = gsap.utils.toArray<HTMLElement>("[data-term]", root);
   const restore: Array<() => void> = [];
+  const watchers: Array<() => void> = [];
 
   terms.forEach((term) => {
     const win = term.querySelector<HTMLElement>("[data-window]");
@@ -467,26 +487,44 @@ export function animateTerminals(root: HTMLElement): () => void {
       lt.timeScale(TERMINAL_TEXT_SPEED).play();
     };
 
+    // Lines and windows start from where they really are on screen
+    // (IntersectionObserver), not from scroll positions measured at load:
+    // those go stale while images and fonts load above, and a quick scroll
+    // right after loading then ran the terminals before they were in view,
+    // so they showed up already open and typed.
     items.forEach((el, i) => {
-      ScrollTrigger.create({
-        trigger: el,
-        start: "bottom 92%",
-        once: true,
-        onEnter: () => {
-          seen[i] = true;
-          playNext();
-        },
-      });
+      // A line runs once it is whole on screen, above the bottom 8%
+      // (a line taller than the screen runs once it fills most of it).
+      watchers.push(
+        whenOnScreen(
+          el,
+          { rootMargin: "0px 0px -8% 0px", threshold: [0, 0.5, 1] },
+          (entry) =>
+            entry.intersectionRatio >= 0.99 ||
+            (entry.isIntersecting &&
+              entry.boundingClientRect.height > (entry.rootBounds?.height ?? window.innerHeight) * 0.8),
+          () => {
+            seen[i] = true;
+            playNext();
+          },
+        ),
+      );
     });
 
     const tl = gsap.timeline({
-      // A bit late on purpose, so the window opens where it can be seen.
-      scrollTrigger: { trigger: term, start: "top 60%", once: true },
+      paused: true,
       onComplete: () => {
         introDone = true;
         playNext();
       },
     });
+    // A bit late on purpose: the window opens once its top is past 60% of the
+    // screen, so it opens where it can be seen.
+    watchers.push(
+      whenOnScreen(term, { rootMargin: "0px 0px -40% 0px", threshold: 0 }, (entry) => entry.isIntersecting, () =>
+        tl.play(),
+      ),
+    );
 
     // The window pops in, the dots light up, then the body unrolls.
     tl.to(win, {
@@ -502,6 +540,7 @@ export function animateTerminals(root: HTMLElement): () => void {
   });
 
   return () => {
+    watchers.forEach((stop) => stop());
     restore.forEach((fn) => fn());
   };
 }
