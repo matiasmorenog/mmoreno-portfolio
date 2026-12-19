@@ -39,7 +39,15 @@ export function ProjectPreviewCarousel({
   variant = "modal",
   paused = false,
 }: ProjectPreviewCarouselProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  // prev = the slide we are leaving: it stays fully visible underneath while the
+  // new one fades in on top, so the change never passes through an empty frame.
+  const [{ active: activeIndex, prev: prevIndex }, setIndices] = useState({ active: 0, prev: 0 });
+  const setActiveIndex = useCallback((next: number | ((current: number) => number)) => {
+    setIndices(({ active }) => ({
+      active: typeof next === "function" ? next(active) : next,
+      prev: active,
+    }));
+  }, []);
   const [preferReducedMotion, setPreferReducedMotion] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [hoveringControls, setHoveringControls] = useState(false);
@@ -72,7 +80,7 @@ export function ProjectPreviewCarousel({
       if (slides.length < 2) return;
       setActiveIndex((index + slides.length) % slides.length);
     },
-    [slides.length],
+    [setActiveIndex, slides.length],
   );
 
   const goPrev = useCallback(() => goTo(safeIndex - 1), [goTo, safeIndex]);
@@ -87,7 +95,7 @@ export function ProjectPreviewCarousel({
       setActiveIndex((current) => (current + 1) % slides.length);
     }, activeDurationMs);
     return () => window.clearTimeout(id);
-  }, [autoplayActive, slides.length, safeIndex, activeDurationMs]);
+  }, [autoplayActive, slides.length, safeIndex, activeDurationMs, setActiveIndex]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
@@ -105,39 +113,52 @@ export function ProjectPreviewCarousel({
 
   if (!activeSlide) return null;
 
-  const renderSlideMedia = (slide: PreviewSlide, sizes: string, priority: boolean, extraClass = "") =>
-    slide.video ? (
-      <video
-        key={slide.video}
-        src={slide.video}
-        poster={slide.src}
-        aria-label={slide.alt}
-        muted
-        loop
-        playsInline
-        autoPlay={!preferReducedMotion}
-        preload="metadata"
-        className={`absolute inset-0 h-full w-full object-cover ${extraClass}`}
-      />
-    ) : (
-      <Image
-        key={slide.src}
-        src={slide.src}
-        alt={slide.alt}
-        fill
-        sizes={sizes}
-        className={`object-cover object-top ${extraClass}`}
-        priority={priority}
-      />
+  const safePrev = Math.min(prevIndex, slides.length - 1);
+  const sizes = isCard ? "(max-width: 1024px) 100vw, 56vw" : "(max-width: 1024px) 100vw, 720px";
+  const fade = preferReducedMotion
+    ? ""
+    : "transition-opacity duration-[550ms] ease-[cubic-bezier(0.22,1,0.36,1)]";
+
+  // Every slide is mounted (and so loaded) from the start, stacked in the same box.
+  // The active one fades in on top of the one it replaces; the rest wait hidden.
+  const stack = slides.map((slide, index) => {
+    const isActive = index === safeIndex;
+    const isPrev = !isActive && index === safePrev;
+    const layer = isActive
+      ? `z-[1] opacity-100 ${fade}`
+      : isPrev
+        ? "z-0 opacity-100"
+        : "z-0 opacity-0";
+    return (
+      <div key={slide.src} aria-hidden={!isActive} className={`absolute inset-0 ${layer}`}>
+        <Image
+          src={slide.src}
+          alt={isActive ? slide.alt : ""}
+          fill
+          sizes={sizes}
+          className="object-cover object-top"
+          priority={index === 0}
+        />
+        {/* A clip plays only while its slide is on screen; its poster covers it otherwise. */}
+        {slide.video && isActive ? (
+          <video
+            src={slide.video}
+            poster={slide.src}
+            aria-label={slide.alt}
+            muted
+            loop
+            playsInline
+            autoPlay={!preferReducedMotion}
+            preload="metadata"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : null}
+      </div>
     );
+  });
 
   if (isCard || !showCarousel) {
-    const media = renderSlideMedia(
-      activeSlide,
-      isCard ? "(max-width: 1024px) 100vw, 56vw" : "(max-width: 1024px) 100vw, 720px",
-      isCard,
-      preferReducedMotion ? "" : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]",
-    );
+    const media = stack;
 
     if (isCard) {
       return (
@@ -186,22 +207,16 @@ export function ProjectPreviewCarousel({
     >
       {demoUrl ? (
         <a
-          key={activeSlide.src}
           href={demoUrl}
           target="_blank"
           rel="noreferrer"
           aria-label={`${openDemoLabel} (${safeIndex + 1} of ${slides.length})`}
-          className={`absolute inset-0 block ${preferReducedMotion ? "" : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"}`}
+          className="absolute inset-0 block"
         >
-          {renderSlideMedia(activeSlide, "(max-width: 1024px) 100vw, 720px", safeIndex === 0)}
+          {stack}
         </a>
       ) : (
-        <div
-          key={activeSlide.src}
-          className={`absolute inset-0 ${preferReducedMotion ? "" : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"}`}
-        >
-          {renderSlideMedia(activeSlide, "(max-width: 1024px) 100vw, 720px", safeIndex === 0)}
-        </div>
+        <div className="absolute inset-0">{stack}</div>
       )}
 
       <button
