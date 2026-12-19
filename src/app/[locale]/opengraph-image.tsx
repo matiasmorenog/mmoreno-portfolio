@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { profile, ui } from "@/content/site";
-import { isLocale } from "@/lib/i18n";
+import { resolveLocale } from "@/lib/i18n";
 
 export const alt = "Matías Moreno";
 export const size = { width: 1200, height: 630 };
@@ -9,7 +9,7 @@ export const contentType = "image/png";
 /** The picture shown when the site is shared in a chat or on LinkedIn. */
 export default async function OpengraphImage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
-  const locale = isLocale(raw) ? raw : "en";
+  const locale = resolveLocale(raw);
   const role = profile.headline[locale].split("|")[0].trim();
   const pitch = ui[locale].hero.pitch;
 

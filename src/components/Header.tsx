@@ -121,12 +121,14 @@ export function Header({ locale, copy }: HeaderProps) {
               {copy.nav[link.key]}
             </a>
           ))}
-          <Link
+          <a
             href={localeHref(other)}
+            hrefLang={other}
+            lang={other}
             className="rounded-lg text-[13px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)] outline-none transition-colors hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)]/50"
           >
             {copy.langSwitch}
-          </Link>
+          </a>
           <a
             href="#contacto"
             className="inline-flex min-h-[40px] items-center rounded-[9px] bg-[var(--accent)] px-4 text-[14px] font-semibold text-[var(--on-accent)] outline-none transition-colors duration-200 hover:bg-[var(--accent-hover)] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
@@ -169,13 +171,15 @@ export function Header({ locale, copy }: HeaderProps) {
                 {copy.nav[link.key]}
               </a>
             ))}
-            <Link
+            <a
               href={localeHref(other)}
+              hrefLang={other}
+              lang={other}
               className="rounded-lg px-3 py-3 text-[15px] font-semibold uppercase tracking-[0.14em] text-[var(--text-2)]"
               onClick={() => setOpen(false)}
             >
               {copy.langSwitch}
-            </Link>
+            </a>
             <a
               href="#contacto"
               className="mt-3 inline-flex min-h-[48px] items-center justify-center rounded-[11px] bg-[var(--accent)] px-4 text-[15px] font-semibold text-[var(--on-accent)]"

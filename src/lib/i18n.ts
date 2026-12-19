@@ -18,10 +18,10 @@ export function alternateLocale(locale: Locale): Locale {
   return locale === "en" ? "es" : "en";
 }
 
-/** Relative path for links and metadata. EN stays `/` (middleware rewrite). */
+/** Relative path for links and metadata. Every language has its own prefix (`/es`, `/en`);
+ *  the bare `/` only serves the default language (see proxy.ts). */
 export function localeHref(locale: Locale, hash = ""): string {
-  const path = locale === "en" ? "/" : `/${locale}`;
-  return `${path}${hash}`;
+  return `/${locale}${hash}`;
 }
 
 export function localeHtmlLang(locale: Locale): string {
@@ -30,8 +30,7 @@ export function localeHtmlLang(locale: Locale): string {
 
 /** Absolute URL for sitemap / Open Graph. */
 export function localeAbsoluteUrl(locale: Locale): string {
-  const path = localeHref(locale);
-  return path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
+  return `${SITE_URL}${localeHref(locale)}`;
 }
 
 /**
