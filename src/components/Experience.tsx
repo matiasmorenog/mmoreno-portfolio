@@ -7,13 +7,18 @@ import { resetScramble, typeWords } from "@/lib/scramble";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experience, type Locale, type UiCopy } from "@/content/site";
 import { resolveTechItems } from "@/content/tech";
-import { checkReveal, TerminalWindow, typeReveal, wipeReveal } from "@/components/MiniTerminal";
+import { checkReveal, TerminalWindow, typeReveal } from "@/components/MiniTerminal";
+import { stackReveal, type StackEffect } from "@/lib/stackReveal";
 import { attachTilt, canHoverTilt } from "@/lib/tilt";
 import { useSectionIntro } from "@/hooks/useSectionIntro";
 import { SectionDivider, SHEET_CLASS } from "@/components/SectionDivider";
 
 // Job titles type themselves letter by letter when true; false fades them in whole.
 const TYPE_JOB_TITLES = false;
+
+// How the tech tags of each card come in. For now each card tries a different
+// one, in this order, so Matías can pick; then set them all to the chosen one.
+const STACK_EFFECTS: StackEffect[] = ["pop", "drop", "type", "flash", "blur"];
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -138,7 +143,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
 
         const restorers: Array<() => void> = [];
         const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
-        scenes.forEach((scene) => {
+        scenes.forEach((scene, sceneIndex) => {
           const words = scene.querySelectorAll<HTMLElement>("[data-palabra]");
           // The window itself (not [data-term], which the hover lift moves).
           const win = scene.querySelector<HTMLElement>("[data-term]")?.firstElementChild;
@@ -152,7 +157,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
           const company = scene.querySelector<HTMLElement>("[data-x-type]");
           const points = scene.querySelectorAll<HTMLElement>("[data-check]");
           const prompt = scene.querySelector<HTMLElement>("[data-x-prompt]");
-          const stack = scene.querySelector<HTMLElement>("[data-wipe]");
+          const stack = scene.querySelector<HTMLElement>("[data-stack]");
           let enter: gsap.core.Timeline | null = null;
           if (win) {
             enter = gsap.timeline({ paused: true });
@@ -172,7 +177,10 @@ export function Experience({ locale, copy }: ExperienceProps) {
             if (company) enter.add(typeReveal(company, 0.03, restorers).play(), "body");
             points.forEach((point) => enter?.add(checkReveal(point, restorers).play(), ">-0.12"));
             if (prompt) enter.add(typeReveal(prompt, 0.03, restorers).play(), ">");
-            if (stack) enter.add(wipeReveal(stack, restorers).play(), ">-0.05");
+            if (stack) {
+              const effect = STACK_EFFECTS[sceneIndex % STACK_EFFECTS.length];
+              enter.add(stackReveal(stack, effect, restorers).play(), ">-0.05");
+            }
           }
           ScrollTrigger.create({
             trigger: scene,
@@ -390,7 +398,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
                   <p className="mt-6 font-mono text-[13px] text-[var(--text-3)]">
                     <span className="text-[var(--accent-ink)]">$</span> <span data-x-prompt>{copy.experience.stackPrompt}</span>
                   </p>
-                  <div data-wipe className="relative mt-2 flex flex-wrap gap-2">
+                  <div data-stack className="relative mt-2 flex flex-wrap gap-2">
                     {resolveTechItems(job.stack).map((tech) => (
                       <span
                         key={tech.label}

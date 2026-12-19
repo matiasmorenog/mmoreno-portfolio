@@ -173,13 +173,13 @@ export function StepTerminal({ step, index, term }: { step: Step; index: number;
         </p>
       )}
       <h3
-        {...(TYPE_STEP_TITLE ? { "data-type": "", "data-speed": "0.03" } : { "data-wipe": "" })}
+        {...(TYPE_STEP_TITLE ? { "data-type": "", "data-speed": "0.045" } : { "data-wipe": "" })}
         className="relative mt-3 font-display text-[clamp(28px,3.2vw,42px)] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--text)]"
       >
         {step.title}
       </h3>
       <p
-        data-wipe
+        data-wipe-lines
         className="relative mt-3 max-w-[60ch] font-sans text-[16px] leading-relaxed xl:text-[18px] text-[var(--text-2)]"
       >
         {step.body}
@@ -247,6 +247,69 @@ export function wipeReveal(el: HTMLElement, restore: Array<() => void>): gsap.co
     .to(scan, { left: "100%", duration: 0.6, ease: "power2.inOut" }, 0)
     .to(scan, { opacity: 0, duration: 0.2 });
   return lt;
+}
+
+/**
+ * Like wipeReveal, but the scanner line sweeps the paragraph one line at a
+ * time, top to bottom. The paragraph stays hidden until the returned function
+ * is called; that splits it into its lines as they are laid out right then
+ * and returns the running timeline. Once done, the paragraph gets its
+ * original markup back, so it wraps normally again on resize.
+ */
+export function lineWipeReveal(el: HTMLElement, restore: Array<() => void>): () => gsap.core.Timeline {
+  const html = el.innerHTML;
+  const hide = "inset(-6px 100% -6px 0)";
+  gsap.set(el, { clipPath: hide });
+  restore.push(() => {
+    el.innerHTML = html;
+    gsap.set(el, { clearProps: "clipPath" });
+  });
+  return () => {
+    const lt = gsap.timeline({ paused: true });
+    // Only plain text is split; anything with markup is wiped whole.
+    if (el.children.length > 0) {
+      gsap.set(el, { clearProps: "clipPath" });
+      return wipeReveal(el, restore);
+    }
+    const text = el.textContent ?? "";
+    const words = text.split(/\s+/).filter(Boolean);
+    el.textContent = "";
+    const spans = words.map((word, i) => {
+      const span = document.createElement("span");
+      span.textContent = word;
+      el.append(span);
+      if (i < words.length - 1) el.append(" ");
+      return span;
+    });
+    // Group the words by the line they sit on.
+    const rows: string[][] = [];
+    let top = Number.NaN;
+    spans.forEach((span) => {
+      if (span.offsetTop !== top) {
+        top = span.offsetTop;
+        rows.push([]);
+      }
+      rows[rows.length - 1].push(span.textContent ?? "");
+    });
+    el.textContent = "";
+    const sr = document.createElement("span");
+    sr.className = "sr-only";
+    sr.textContent = text;
+    el.append(sr);
+    gsap.set(el, { clearProps: "clipPath" });
+    rows.forEach((row, i) => {
+      const line = document.createElement("span");
+      line.setAttribute("aria-hidden", "true");
+      line.className = "relative block w-fit";
+      line.textContent = row.join(" ");
+      el.append(line);
+      lt.add(wipeReveal(line, []).play(), i === 0 ? 0 : ">-0.25");
+    });
+    lt.call(() => {
+      el.innerHTML = html;
+    });
+    return lt;
+  };
 }
 
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴"];
@@ -356,7 +419,7 @@ export function animateTerminals(root: HTMLElement): () => void {
     const ticks = term.querySelectorAll<HTMLElement>("[data-tick]");
     const finalCaret = term.querySelector<HTMLElement>("[data-final-caret]");
     const lines = gsap.utils.toArray<HTMLElement>("[data-type]", term);
-    const items = gsap.utils.toArray<HTMLElement>("[data-type], [data-wipe], [data-check]", term);
+    const items = gsap.utils.toArray<HTMLElement>("[data-type], [data-wipe], [data-wipe-lines], [data-check]", term);
     if (!win || !bar || !body) return;
 
     // Each typed line keeps its full size from the start (the part not
@@ -438,7 +501,10 @@ export function animateTerminals(root: HTMLElement): () => void {
       return lt;
     });
 
-    const lineTls = items.map((el) => {
+    // A paragraph wiped line by line is split into its lines only when its
+    // turn comes, so the lines match the fonts and width it really has then.
+    const lineTls: Array<gsap.core.Timeline | (() => gsap.core.Timeline)> = items.map((el) => {
+      if (el.hasAttribute("data-wipe-lines")) return lineWipeReveal(el, restore);
       if (el.hasAttribute("data-wipe")) return wipeReveal(el, restore);
       if (el.hasAttribute("data-check")) return checkReveal(el, restore);
       return typeTls[typers.findIndex((t) => t.el === el)];
@@ -459,7 +525,8 @@ export function animateTerminals(root: HTMLElement): () => void {
       }
       if (!seen[next]) return;
       busy = true;
-      const lt = lineTls[next];
+      const entry = lineTls[next];
+      const lt = typeof entry === "function" ? entry() : entry;
       lt.eventCallback("onComplete", () => {
         busy = false;
         next += 1;
