@@ -99,6 +99,83 @@ export const projects = [
     },
   },
   {
+    id: "lucas-vial",
+    title: "Lucas Vial",
+    stack: ["Next.js", "React", "TypeScript", "CSS", "Vercel"],
+    // No links yet: the site is on a temporary, noindex address until it moves to its own domain.
+    demoUrl: null as string | null,
+    productionUrl: null as string | null,
+    repoUrl: null as string | null,
+    previewImage: "/project-previews/lucas-vial-inicio-r20261219.webp",
+    previewImages: [
+      {
+        src: "/project-previews/lucas-vial-logo-animado-poster-r20261219.webp",
+        video: "/project-previews/lucas-vial-logo-animado-r20261219.mp4",
+        durationMs: 7300,
+        alt: "Lucas Vial — Animated logo from the new brand kit",
+        altEs: "Lucas Vial — Logo animado del kit de marca nuevo",
+      },
+      {
+        src: "/project-previews/lucas-vial-inicio-r20261219.webp",
+        alt: "Lucas Vial — Home with the new logo over an excavation photo and a WhatsApp quote button",
+        altEs:
+          "Lucas Vial — Portada con el logo nuevo sobre una foto de excavación y botón para cotizar por WhatsApp",
+      },
+      {
+        src: "/project-previews/lucas-vial-servicios-r20261219.webp",
+        alt: "Lucas Vial — Services: earthmoving, demolition, equipment rental and site survey",
+        altEs:
+          "Lucas Vial — Servicios: movimiento de suelos, demolición, alquiler de equipos y relevamiento",
+      },
+      {
+        src: "/project-previews/lucas-vial-equipos-r20261219.webp",
+        alt: "Lucas Vial — Equipment table with counts and photos of the machines",
+        altEs:
+          "Lucas Vial — Tabla de equipos con cantidades y fotos de las máquinas",
+      },
+      {
+        src: "/project-previews/lucas-vial-obras-r20261219.webp",
+        alt: "Lucas Vial — Recent jobs with figures that count up and aerial photos",
+        altEs:
+          "Lucas Vial — Obras recientes con números que cuentan y fotos aéreas",
+      },
+      {
+        src: "/project-previews/lucas-vial-como-trabajamos-r20261219.webp",
+        alt: "Lucas Vial — How they work, step by step, with permits and coverage area",
+        altEs:
+          "Lucas Vial — Cómo trabajan, paso a paso, con habilitaciones y zona de trabajo",
+      },
+    ],
+    en: {
+      category: "Commercial / Client work",
+      statusLabel: "Pre-launch",
+      productionSince: null as string | null,
+      role: "Independent Software Engineer — client work (brand and website)",
+      summary:
+        "New brand and website for an earthmoving, demolition and equipment rental company based in Tigre, Buenos Aires.",
+      usage:
+        "The site is still on a temporary address, hidden from search engines, until it moves to its own domain. That's why this page only shows screenshots and the animated logo.",
+      problem:
+        "Lucas Vial works mostly for builders and developers north of Buenos Aires and needed a fresh image to introduce itself. I designed the new brand kit (logo and an animated version) and built a one-page site with its services, equipment, recent jobs and how it works, with direct contact over WhatsApp. It's a static Next.js export with no animation libraries: blocks come in on scroll, the figures count up and the cover has a light parallax, and all of it turns off when the system asks for reduced motion.",
+      result:
+        "The brand kit is delivered. The first version of the site is ready and goes live on its own domain as soon as the domain change is done.",
+    },
+    es: {
+      category: "Comercial / Cliente",
+      statusLabel: "Por lanzar",
+      productionSince: null as string | null,
+      role: "Desarrollador de Software Independiente — trabajo para un cliente (marca y web)",
+      summary:
+        "Marca nueva y web para una empresa de movimiento de suelos, demolición y alquiler de máquinas con base en Tigre.",
+      usage:
+        "La web todavía está en una dirección temporal, fuera de los buscadores, hasta que pase a su dominio propio. Por eso acá solo van capturas y el logo animado.",
+      problem:
+        "Lucas Vial trabaja sobre todo para constructoras y desarrolladoras de Zona Norte y necesitaba una imagen nueva para presentarse. Le diseñé el kit de marca (logo y una versión animada) y armé una web de una página con sus servicios, sus equipos, obras recientes y cómo trabaja, con contacto directo por WhatsApp. Es una exportación estática de Next.js, sin librerías de animación: los bloques entran al hacer scroll, los números cuentan y la portada tiene un parallax leve, y todo se apaga si el sistema pide reducir el movimiento.",
+      result:
+        "El kit de marca está entregado. La primera versión de la web está lista y sale en su dominio propio cuando se termine el cambio de dominio.",
+    },
+  },
+  {
     id: "nexus-web-store",
     title: "Nexus Web Store",
     stack: [
@@ -263,7 +340,7 @@ export const experience = [
       durationDisplay: "ongoing",
       highlights: [
         "Rocha (freelance B2B platform with an LLM assistant) and Nexus (personal multi-tenant SaaS e-commerce) — see Projects for detail.",
-        "Also: Coach app (Expo, on-device pose training) and this portfolio.",
+        "Also: brand and website for Lucas Vial (earthmoving company), Coach app (Expo, on-device pose training) and this portfolio.",
       ],
     },
     es: {
@@ -273,7 +350,7 @@ export const experience = [
       durationDisplay: "en curso",
       highlights: [
         "Rocha (freelance B2B, con asistente LLM) y Nexus (SaaS e-commerce multi-tenant personal) — detalle en Proyectos.",
-        "También: Coach app (Expo, pose on-device) y este portfolio.",
+        "También: marca y web para Lucas Vial (movimiento de suelos), Coach app (Expo, pose on-device) y este portfolio.",
       ],
     },
   },

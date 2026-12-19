@@ -4,8 +4,13 @@ import Image from "next/image";
 import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
 
 export type PreviewSlide = {
+  /** Image, or the poster frame when the slide is a video. */
   src: string;
   alt: string;
+  /** Muted looping clip (e.g. an animated logo); src is its poster. */
+  video?: string;
+  /** How long autoplay stays on this slide (videos: their length). */
+  durationMs?: number;
 };
 
 const CARD_AUTOPLAY_MS = 3200;
@@ -73,13 +78,16 @@ export function ProjectPreviewCarousel({
   const goPrev = useCallback(() => goTo(safeIndex - 1), [goTo, safeIndex]);
   const goNext = useCallback(() => goTo(safeIndex + 1), [goTo, safeIndex]);
 
+  const activeDurationMs = activeSlide?.durationMs ?? CARD_AUTOPLAY_MS;
+
   useEffect(() => {
     if (!autoplayActive) return undefined;
-    const id = window.setInterval(() => {
+    // One timeout per slide, so a video slide stays up for the whole clip.
+    const id = window.setTimeout(() => {
       setActiveIndex((current) => (current + 1) % slides.length);
-    }, CARD_AUTOPLAY_MS);
-    return () => window.clearInterval(id);
-  }, [autoplayActive, slides.length]);
+    }, activeDurationMs);
+    return () => window.clearTimeout(id);
+  }, [autoplayActive, slides.length, safeIndex, activeDurationMs]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
@@ -97,23 +105,38 @@ export function ProjectPreviewCarousel({
 
   if (!activeSlide) return null;
 
+  const renderSlideMedia = (slide: PreviewSlide, sizes: string, priority: boolean, extraClass = "") =>
+    slide.video ? (
+      <video
+        key={slide.video}
+        src={slide.video}
+        poster={slide.src}
+        aria-label={slide.alt}
+        muted
+        loop
+        playsInline
+        autoPlay={!preferReducedMotion}
+        preload="metadata"
+        className={`absolute inset-0 h-full w-full object-cover ${extraClass}`}
+      />
+    ) : (
+      <Image
+        key={slide.src}
+        src={slide.src}
+        alt={slide.alt}
+        fill
+        sizes={sizes}
+        className={`object-cover object-top ${extraClass}`}
+        priority={priority}
+      />
+    );
+
   if (isCard || !showCarousel) {
-    const media = (
-      <>
-        <Image
-          key={activeSlide.src}
-          src={activeSlide.src}
-          alt={activeSlide.alt}
-          fill
-          sizes={isCard ? "(max-width: 1024px) 100vw, 56vw" : "(max-width: 1024px) 100vw, 720px"}
-          className={`object-cover object-top ${
-            preferReducedMotion
-              ? ""
-              : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"
-          }`}
-          priority={isCard}
-        />
-      </>
+    const media = renderSlideMedia(
+      activeSlide,
+      isCard ? "(max-width: 1024px) 100vw, 56vw" : "(max-width: 1024px) 100vw, 720px",
+      isCard,
+      preferReducedMotion ? "" : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]",
     );
 
     if (isCard) {
@@ -170,28 +193,14 @@ export function ProjectPreviewCarousel({
           aria-label={`${openDemoLabel} (${safeIndex + 1} of ${slides.length})`}
           className={`absolute inset-0 block ${preferReducedMotion ? "" : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"}`}
         >
-          <Image
-            src={activeSlide.src}
-            alt={activeSlide.alt}
-            fill
-            sizes="(max-width: 1024px) 100vw, 720px"
-            className="object-cover object-top"
-            priority={safeIndex === 0}
-          />
+          {renderSlideMedia(activeSlide, "(max-width: 1024px) 100vw, 720px", safeIndex === 0)}
         </a>
       ) : (
         <div
           key={activeSlide.src}
           className={`absolute inset-0 ${preferReducedMotion ? "" : "animate-[preview-fade_0.55s_cubic-bezier(0.22,1,0.36,1)_forwards]"}`}
         >
-          <Image
-            src={activeSlide.src}
-            alt={activeSlide.alt}
-            fill
-            sizes="(max-width: 1024px) 100vw, 720px"
-            className="object-cover object-top"
-            priority={safeIndex === 0}
-          />
+          {renderSlideMedia(activeSlide, "(max-width: 1024px) 100vw, 720px", safeIndex === 0)}
         </div>
       )}
 

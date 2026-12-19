@@ -190,10 +190,13 @@ export function Projects({ locale, copy }: ProjectsProps) {
         >
           {projects.map((project, index) => {
             const localized = project[locale];
-            const slides = project.previewImages.map((slide) => ({
-              src: slide.src,
-              alt: locale === "es" ? slide.altEs : slide.alt,
-            }));
+            // Cards rotate still images only; videos play inside the project window.
+            const slides = project.previewImages
+              .filter((slide) => !("video" in slide))
+              .map((slide) => ({
+                src: slide.src,
+                alt: locale === "es" ? slide.altEs : slide.alt,
+              }));
 
             const openThis = () => setOpenProjectId(project.id);
             const onCardKeyDown = (event: KeyboardEvent<HTMLElement>) => {

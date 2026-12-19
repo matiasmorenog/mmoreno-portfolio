@@ -22,6 +22,8 @@ export function ProjectModal({ project, locale, copy, onClose }: ProjectModalPro
   const slides = project.previewImages.map((slide) => ({
     src: slide.src,
     alt: locale === "es" ? slide.altEs : slide.alt,
+    video: "video" in slide ? slide.video : undefined,
+    durationMs: "durationMs" in slide ? slide.durationMs : undefined,
   }));
 
   useEffect(() => {
@@ -126,7 +128,7 @@ export function ProjectModal({ project, locale, copy, onClose }: ProjectModalPro
                 >
                   {copy.projects.demo}
                 </a>
-              ) : (
+              ) : project.repoUrl ? (
                 // No live demo (e.g. a mobile prototype): the public code is the link.
                 <a
                   href={project.repoUrl}
@@ -136,7 +138,7 @@ export function ProjectModal({ project, locale, copy, onClose }: ProjectModalPro
                 >
                   {copy.projects.repo}
                 </a>
-              )}
+              ) : null}
               {project.productionUrl ? (
                 <a
                   href={project.productionUrl}
