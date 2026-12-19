@@ -16,17 +16,10 @@ import { SectionDivider, SHEET_CLASS } from "@/components/SectionDivider";
 // Job titles type themselves letter by letter when true; false fades them in whole.
 const TYPE_JOB_TITLES = false;
 
-// How the tech tags of each card come in. For now each card tries a different
-// one, in this order, so Matías can pick; then set them all to the chosen one.
-// Typing was tried on the third card and dropped; the glow alone (fourth) is
-// also kept on the third while the combinations are compared.
-const STACK_EFFECTS: StackEffect[] = [
-  { motion: "pop", glow: true },
-  { motion: "drop", glow: true },
-  { motion: "none", glow: true },
-  { motion: "none", glow: true },
-  { motion: "blur", glow: true },
-];
+// How the tech tags of each card come in: they come into focus, left to
+// right, each lighting up in the accent colour as it appears (chosen by
+// Matías after comparing pop, drop, typing and the glow alone).
+const STACK_EFFECT: StackEffect = { motion: "blur", glow: true };
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -151,7 +144,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
 
         const restorers: Array<() => void> = [];
         const scenes = gsap.utils.toArray<HTMLElement>("[data-escena]", section);
-        scenes.forEach((scene, sceneIndex) => {
+        scenes.forEach((scene) => {
           const words = scene.querySelectorAll<HTMLElement>("[data-palabra]");
           // The window itself (not [data-term], which the hover lift moves).
           const win = scene.querySelector<HTMLElement>("[data-term]")?.firstElementChild;
@@ -186,8 +179,7 @@ export function Experience({ locale, copy }: ExperienceProps) {
             points.forEach((point) => enter?.add(checkReveal(point, restorers).play(), ">-0.12"));
             if (prompt) enter.add(typeReveal(prompt, 0.03, restorers).play(), ">");
             if (stack) {
-              const effect = STACK_EFFECTS[sceneIndex % STACK_EFFECTS.length];
-              enter.add(stackReveal(stack, effect, restorers).play(), ">-0.05");
+              enter.add(stackReveal(stack, STACK_EFFECT, restorers).play(), ">-0.05");
             }
           }
           ScrollTrigger.create({

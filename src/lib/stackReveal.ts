@@ -2,8 +2,7 @@ import gsap from "gsap";
 
 // How the tech tags of a job card come in: a motion, with or without the glow
 // (each tag lights up in the accent colour as it appears, then settles, like
-// modules loading one by one). While Matías picks, each card tries a
-// different one (see STACK_EFFECTS in Experience).
+// modules loading one by one). Experience picks one in STACK_EFFECT.
 export type StackMotion = "pop" | "drop" | "blur" | "none";
 export type StackEffect = { motion: StackMotion; glow: boolean };
 
