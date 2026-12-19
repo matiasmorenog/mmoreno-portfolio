@@ -452,21 +452,8 @@ body {
     color 0.18s;
 }
 
-.faq-item summary {
-  list-style: none;
-  cursor: pointer;
-}
-
-.faq-item summary::-webkit-details-marker {
-  display: none;
-}
-
-.faq-item summary:hover h3 {
+.faq-item button:hover .faq-question {
   color: var(--accent-ink);
-}
-
-.faq-item summary h3 {
-  transition: color 0.18s;
 }
 
 .seccion-bordo .text-mark {
