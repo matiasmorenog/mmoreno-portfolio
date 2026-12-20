@@ -169,7 +169,34 @@ export function Projects({ locale, copy, anim = PROJECTS_ANIM }: ProjectsProps) 
           const viewport = track.parentElement ?? stage;
           const bar = stage.querySelector<HTMLElement>("[data-carousel-bar]");
           const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+          // Depth: the card at the start of the row is full size and lit; cards
+          // coming in from the right and leaving on the left sit further back
+          // (smaller and dimmer), so each one comes forward and then recedes.
+          const setters = allCards.map((card) => ({
+            scale: gsap.quickSetter(card, "scale"),
+            opacity: gsap.quickSetter(card, "opacity"),
+            filter: gsap.quickSetter(card, "filter"),
+          }));
+          const depth = () => {
+            const vw = viewport.clientWidth || window.innerWidth;
+            const focus = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+            allCards.forEach((card, i) => {
+              const rect = card.getBoundingClientRect();
+              const ahead = rect.left - focus;
+              // 0 = in front, 1 = all the way back.
+              const back =
+                ahead >= 0
+                  ? Math.min(1, ahead / (vw * 0.7))
+                  : Math.min(1, -ahead / (rect.width + focus));
+              const eased = back * back * (3 - 2 * back);
+              setters[i].scale(1 - 0.14 * eased);
+              setters[i].opacity(1 - 0.45 * eased);
+              setters[i].filter(`brightness(${1 - 0.4 * eased})`);
+            });
+          };
+          gsap.set(allCards, { transformOrigin: "center center" });
           const tl = gsap.timeline({
+            onUpdate: depth,
             scrollTrigger: {
               trigger: stage,
               pin: stage,
@@ -178,29 +205,13 @@ export function Projects({ locale, copy, anim = PROJECTS_ANIM }: ProjectsProps) 
               scrub: 0.6,
               invalidateOnRefresh: true,
               anticipatePin: 1,
+              onRefresh: depth,
             },
           });
           tl.fromTo(track, { x: 0 }, { x: () => -distance(), ease: "none", duration: 1 }, 0);
           if (bar) tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, ease: "none", duration: 1 }, 0);
-          // Cards ease in a little as they come into view from the right.
-          allCards.forEach((card) => {
-            gsap.fromTo(
-              card,
-              { opacity: 0.35, scale: 0.94 },
-              {
-                opacity: 1,
-                scale: 1,
-                ease: "power1.out",
-                scrollTrigger: {
-                  trigger: card,
-                  containerAnimation: tl,
-                  start: "left 100%",
-                  end: "left 62%",
-                  scrub: true,
-                },
-              },
-            );
-          });
+          depth();
+          return () => gsap.set(allCards, { clearProps: "scale,opacity,filter,transformOrigin" });
         });
       }
 

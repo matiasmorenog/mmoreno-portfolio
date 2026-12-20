@@ -1,8 +1,5 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getUi, type Locale } from "@/content/site";
 import { useReveal } from "@/hooks/useReveal";
 import { Header } from "@/components/Header";
@@ -13,14 +10,6 @@ import { HowIWork } from "@/components/HowIWork";
 import { HowIWorkTerminal } from "@/components/HowIWorkTerminal";
 import { WindowTransition } from "@/components/WindowTransition";
 import { CommandTransition } from "@/components/CommandTransition";
-import { ProjectsAnimSwitch } from "@/components/ProjectsAnimSwitch";
-import {
-  PROJECTS_ANIM,
-  PROJECTS_ANIM_STORAGE_KEY,
-  SHOW_PROJECTS_ANIM_SWITCH,
-  isProjectsAnim,
-  type ProjectsAnim,
-} from "@/lib/projectsAnim";
 
 // "terminal" = steps as a terminal session; "kuma" = previous layout, one Kuma pose per step.
 // "kuma-terminal": a Kuma pose per step with a mini terminal beside it (current).
@@ -45,37 +34,6 @@ export function SiteShell({ locale }: SiteShellProps) {
   const copy = getUi(locale);
   useReveal();
 
-  // Temporary: which project card animation to show (see ProjectsAnimSwitch).
-  const [projectsAnim, setProjectsAnim] = useState<ProjectsAnim>(PROJECTS_ANIM);
-  useEffect(() => {
-    if (!SHOW_PROJECTS_ANIM_SWITCH) return;
-    const fromUrl = new URLSearchParams(window.location.search).get("anim");
-    let saved: string | null = null;
-    try {
-      saved = window.localStorage.getItem(PROJECTS_ANIM_STORAGE_KEY);
-    } catch {}
-    const picked = isProjectsAnim(fromUrl) ? fromUrl : isProjectsAnim(saved) ? saved : null;
-    if (picked) setProjectsAnim(picked);
-  }, []);
-  const changeProjectsAnim = useCallback((anim: ProjectsAnim) => {
-    setProjectsAnim(anim);
-    try {
-      window.localStorage.setItem(PROJECTS_ANIM_STORAGE_KEY, anim);
-    } catch {}
-    const url = new URL(window.location.href);
-    url.searchParams.set("anim", anim);
-    window.history.replaceState(null, "", url);
-    // Once the new animation is set up, go to the start of the projects.
-    window.setTimeout(() => {
-      ScrollTrigger.refresh();
-      const section = document.querySelector<HTMLElement>("#proyectos");
-      if (!section) return;
-      const top = section.getBoundingClientRect().top + window.scrollY - 1;
-      window.scrollTo({ top: Math.max(0, top), behavior: "instant" as ScrollBehavior });
-      gsap.delayedCall(0.05, () => ScrollTrigger.update());
-    }, 120);
-  }, []);
-
   const process =
     PROCESS_LAYOUT === "terminal" ? (
       <HowIWorkTerminal copy={copy} />
@@ -95,7 +53,7 @@ export function SiteShell({ locale }: SiteShellProps) {
       <Header locale={locale} copy={copy} />
       <main id="main-content" tabIndex={-1} className="outline-none">
         <Hero copy={copy} />
-        <Projects locale={locale} copy={copy} anim={projectsAnim} />
+        <Projects locale={locale} copy={copy} />
         {PROCESS_TRANSITION === "none" ? (
           process
         ) : PROCESS_TRANSITION === "window" ? (
@@ -121,9 +79,6 @@ export function SiteShell({ locale }: SiteShellProps) {
         <Contact copy={copy} />
       </main>
       <Footer locale={locale} copy={copy} />
-      {SHOW_PROJECTS_ANIM_SWITCH ? (
-        <ProjectsAnimSwitch value={projectsAnim} onChange={changeProjectsAnim} />
-      ) : null}
     </>
   );
 }
