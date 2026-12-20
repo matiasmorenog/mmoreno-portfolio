@@ -28,7 +28,7 @@ const TRACK_CLASS: Record<ProjectsAnim, string> = {
   compacta:
     "mx-auto mt-3 flex max-w-[1040px] flex-col gap-[12vh] [--stack-step:12px] lg:[--stack-step:16px] px-5 lg:mt-5 lg:px-[4vw] xl:px-0 motion-reduce:gap-6 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2",
   carrusel:
-    "mt-5 flex w-max flex-row items-stretch gap-4 px-5 lg:mt-7 lg:gap-7 lg:px-[max(4vw,calc((100vw-1280px)/2))]",
+    "mt-4 flex w-max flex-row items-stretch gap-4 px-5 lg:mt-6 lg:gap-7 lg:px-[max(4vw,calc((100vw-1280px)/2))]",
   grilla: "mx-auto mt-6 grid max-w-[1120px] grid-cols-1 gap-6 px-5 lg:mt-8 lg:grid-cols-2 lg:gap-7 lg:px-[4vw] xl:px-0",
   foco: "mx-auto mt-6 flex max-w-[880px] flex-col gap-10 px-5 lg:mt-8 lg:gap-14 lg:px-[4vw] xl:px-0",
 };
@@ -42,7 +42,9 @@ const CARD_CLASS: Record<ProjectsAnim, string> = {
   // Each card leaves room for the strips of the cards above it, so the pile never
   // reaches the bottom edge of the screen.
   compacta: `w-full ${STACK_CARD} lg:max-h-[calc(100svh-var(--stack-top,104px)-var(--i)*var(--stack-step)-24px)]`,
-  carrusel: "w-[82vw] shrink-0 sm:w-[min(68vw,520px)] lg:w-[min(42vw,580px)]",
+  // Width follows the screen height too, so the pinned row always fits on screen.
+  carrusel:
+    "shrink-0 w-[max(260px,min(82vw,calc((100svh-600px)*1.6)))] sm:w-[max(280px,min(68vw,520px,calc((100svh-560px)*1.6)))] lg:w-[max(340px,min(42vw,620px,calc((100svh-540px)*1.6)))]",
   grilla: "w-full",
   foco: "w-full",
 };
@@ -291,7 +293,7 @@ export function Projects({ locale, copy, anim = PROJECTS_ANIM }: ProjectsProps) 
         ref={stageRef}
         className={
           anim === "carrusel"
-            ? "overflow-hidden bg-[var(--section)] pb-10 pt-24 lg:pt-28"
+            ? "overflow-hidden bg-[var(--section)] pb-6 pt-20 lg:pt-24"
             : "pb-[10vh] pt-24 lg:pt-28 motion-reduce:pb-16 motion-reduce:lg:py-28"
         }
       >
@@ -459,7 +461,7 @@ export function Projects({ locale, copy, anim = PROJECTS_ANIM }: ProjectsProps) 
         {anim === "carrusel" ? (
           <div
             aria-hidden
-            className="mx-5 mt-6 h-[2px] overflow-hidden rounded-full bg-[var(--border)] lg:mx-[max(4vw,calc((100vw-1280px)/2))]"
+            className="mx-5 mt-5 h-[2px] overflow-hidden rounded-full bg-[var(--border)] lg:mx-[max(4vw,calc((100vw-1280px)/2))]"
           >
             <div data-carousel-bar="true" className="h-full origin-left scale-x-0 bg-[var(--accent)] motion-reduce:scale-x-100" />
           </div>
