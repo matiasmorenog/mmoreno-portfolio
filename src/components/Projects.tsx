@@ -168,10 +168,20 @@ export function Projects({ locale, copy, anim = PROJECTS_ANIM }: ProjectsProps) 
         mm.add("(prefers-reduced-motion: no-preference)", () => {
           const viewport = track.parentElement ?? stage;
           const bar = stage.querySelector<HTMLElement>("[data-carousel-bar]");
-          const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
-          // Depth: the card at the start of the row is full size and lit; cards
-          // coming in from the right and leaving on the left sit further back
-          // (smaller and dimmer), so each one comes forward and then recedes.
+          // The row moves until the last card ("new project") sits in the middle.
+          const lastCard = allCards[allCards.length - 1];
+          const distance = () =>
+            lastCard
+              ? Math.max(
+                  0,
+                  lastCard.offsetLeft - viewport.offsetLeft + lastCard.offsetWidth / 2 - viewport.clientWidth / 2,
+                )
+              : Math.max(0, track.scrollWidth - viewport.clientWidth);
+          let row: gsap.core.Timeline | null = null;
+          // Depth: the card in the spot of focus is full size and lit; cards coming
+          // in from the right and leaving on the left sit further back (smaller and
+          // dimmer), so each one comes forward and then recedes. The spot moves from
+          // the start of the row to the middle of the screen, where the last card ends.
           const setters = allCards.map((card) => ({
             scale: gsap.quickSetter(card, "scale"),
             opacity: gsap.quickSetter(card, "opacity"),
@@ -179,7 +189,10 @@ export function Projects({ locale, copy, anim = PROJECTS_ANIM }: ProjectsProps) 
           }));
           const depth = () => {
             const vw = viewport.clientWidth || window.innerWidth;
-            const focus = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+            const start = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+            const end = lastCard ? (vw - lastCard.offsetWidth) / 2 : start;
+            const progress = row ? row.progress() : 0;
+            const focus = start + (end - start) * progress;
             allCards.forEach((card, i) => {
               const rect = card.getBoundingClientRect();
               const ahead = rect.left - focus;
@@ -208,6 +221,7 @@ export function Projects({ locale, copy, anim = PROJECTS_ANIM }: ProjectsProps) 
               onRefresh: depth,
             },
           });
+          row = tl;
           tl.fromTo(track, { x: 0 }, { x: () => -distance(), ease: "none", duration: 1 }, 0);
           if (bar) tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, ease: "none", duration: 1 }, 0);
           depth();
