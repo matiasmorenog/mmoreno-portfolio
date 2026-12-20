@@ -44,7 +44,7 @@ const CARD_CLASS: Record<ProjectsAnim, string> = {
   compacta: `w-full ${STACK_CARD} lg:max-h-[calc(100svh-var(--stack-top,104px)-var(--i)*var(--stack-step)-24px)]`,
   // Width follows the screen height too, so the pinned row always fits on screen.
   carrusel:
-    "shrink-0 w-[max(260px,min(82vw,calc((100svh-600px)*1.6)))] sm:w-[max(280px,min(68vw,520px,calc((100svh-560px)*1.6)))] lg:w-[max(340px,min(42vw,620px,calc((100svh-540px)*1.6)))]",
+    "shrink-0 w-[max(280px,min(88vw,calc((100svh-560px)*1.6)))] sm:w-[max(300px,min(72vw,600px,calc((100svh-520px)*1.6)))] lg:w-[max(380px,min(56vw,760px,calc((100svh-490px)*1.6)))]",
   grilla: "w-full",
   foco: "w-full",
 };
@@ -293,7 +293,7 @@ export function Projects({ locale, copy, anim = PROJECTS_ANIM }: ProjectsProps) 
         ref={stageRef}
         className={
           anim === "carrusel"
-            ? "overflow-hidden bg-[var(--section)] pb-6 pt-20 lg:pt-24"
+            ? "overflow-hidden bg-[var(--section)] pb-5 pt-24 lg:pt-32"
             : "pb-[10vh] pt-24 lg:pt-28 motion-reduce:pb-16 motion-reduce:lg:py-28"
         }
       >

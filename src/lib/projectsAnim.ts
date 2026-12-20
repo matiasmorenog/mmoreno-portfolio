@@ -3,10 +3,10 @@
 // picked it becomes PROJECTS_ANIM and the switcher goes away.
 export type ProjectsAnim = "pila" | "compacta" | "carrusel" | "grilla" | "foco";
 
-export const PROJECTS_ANIM: ProjectsAnim = "pila";
+export const PROJECTS_ANIM: ProjectsAnim = "carrusel";
 
 // Set to false to hide the switcher and always use PROJECTS_ANIM.
-export const SHOW_PROJECTS_ANIM_SWITCH = true;
+export const SHOW_PROJECTS_ANIM_SWITCH = false;
 
 export const PROJECTS_ANIM_OPTIONS: Array<{ id: ProjectsAnim; label: string; hint: string }> = [
   { id: "pila", label: "Pila (actual)", hint: "Las fichas se apilan con un escalón grande" },
