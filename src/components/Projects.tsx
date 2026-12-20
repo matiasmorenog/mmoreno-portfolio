@@ -9,19 +9,51 @@ import { ProjectPreviewCarousel } from "@/components/ProjectPreviewCarousel";
 import { ProjectModal } from "@/components/ProjectModal";
 import { TechTags } from "@/components/TechTags";
 import { attachTilt, canHoverTilt } from "@/lib/tilt";
+import { PROJECTS_ANIM, type ProjectsAnim } from "@/lib/projectsAnim";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type ProjectsProps = {
   locale: Locale;
   copy: UiCopy;
+  /** How the cards come in; see src/lib/projectsAnim.ts. */
+  anim?: ProjectsAnim;
 };
 
-export function Projects({ locale, copy }: ProjectsProps) {
+// Layout per animation. "pila" and "compacta" stack sticky cards under a pinned
+// title; "carrusel" pins the section and slides the cards sideways; "grilla" and
+// "foco" leave the cards in the normal flow.
+const TRACK_CLASS: Record<ProjectsAnim, string> = {
+  pila: "mx-auto mt-3 flex max-w-[1040px] flex-col gap-[12vh] [--stack-step:34px] lg:[--stack-step:44px] px-5 lg:mt-5 lg:px-[4vw] xl:px-0 motion-reduce:gap-6 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2",
+  compacta:
+    "mx-auto mt-3 flex max-w-[1040px] flex-col gap-[12vh] [--stack-step:12px] lg:[--stack-step:16px] px-5 lg:mt-5 lg:px-[4vw] xl:px-0 motion-reduce:gap-6 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2",
+  carrusel:
+    "mt-5 flex w-max flex-row items-stretch gap-4 px-5 lg:mt-7 lg:gap-7 lg:px-[max(4vw,calc((100vw-1280px)/2))]",
+  grilla: "mx-auto mt-6 grid max-w-[1120px] grid-cols-1 gap-6 px-5 lg:mt-8 lg:grid-cols-2 lg:gap-7 lg:px-[4vw] xl:px-0",
+  foco: "mx-auto mt-6 flex max-w-[880px] flex-col gap-10 px-5 lg:mt-8 lg:gap-14 lg:px-[4vw] xl:px-0",
+};
+
+const STACK_CARD =
+  "trabajo-apilado motion-safe:sticky motion-safe:top-[calc(var(--stack-top,84px)+var(--i)*var(--stack-step))] motion-safe:lg:top-[calc(var(--stack-top,104px)+var(--i)*var(--stack-step))]";
+
+// Extra classes on every card (real projects and the "next project" one).
+const CARD_CLASS: Record<ProjectsAnim, string> = {
+  pila: `w-full ${STACK_CARD} lg:max-h-[calc(100svh-var(--stack-top,104px)-40px)]`,
+  // Each card leaves room for the strips of the cards above it, so the pile never
+  // reaches the bottom edge of the screen.
+  compacta: `w-full ${STACK_CARD} lg:max-h-[calc(100svh-var(--stack-top,104px)-var(--i)*var(--stack-step)-24px)]`,
+  carrusel: "w-[82vw] shrink-0 sm:w-[min(68vw,520px)] lg:w-[min(42vw,580px)]",
+  grilla: "w-full",
+  foco: "w-full",
+};
+
+export function Projects({ locale, copy, anim = PROJECTS_ANIM }: ProjectsProps) {
+  const stacked = anim === "pila" || anim === "compacta";
   const trackRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [openProjectId, setOpenProjectId] = useState<string | null>(null);
+  const setUpOnce = useRef(false);
 
   const openProject = projects.find((project) => project.id === openProjectId) ?? null;
   const closeModal = useCallback(() => setOpenProjectId(null), []);
@@ -39,48 +71,54 @@ export function Projects({ locale, copy }: ProjectsProps) {
         gsap.set(section, { clearProps: "autoAlpha" });
       });
 
-      // Cards stick in the middle of the space left under the pinned title, so each
-      // window stops there and the next one lands on top of it. A card too tall to
-      // centre sticks just below the title instead.
+      const allCards = Array.from(track.querySelectorAll<HTMLElement>("[data-card]"));
       const head = stage.querySelector<HTMLElement>("[data-proj-head]");
-      const stackCards = Array.from(track.querySelectorAll<HTMLElement>("[data-card]"));
-      let lastBottom = 0;
-      const fitStack = () => {
-        if (!head) return;
-        const below = (parseFloat(getComputedStyle(head).top) || 0) + head.offsetHeight + 12;
-        const step = parseFloat(getComputedStyle(track).getPropertyValue("--stack-step")) || 0;
-        // The "next project" card matches the height of the real ones.
-        const realCards = stackCards.filter((card) => !card.hasAttribute("data-card-next"));
-        const tallest = Math.max(0, ...realCards.map((card) => card.offsetHeight));
-        track.style.setProperty("--card-h", `${tallest}px`);
-        // Each card sits one step lower than the one before, so a strip of every
-        // earlier card stays visible above it: centre the whole pile.
-        const pile = tallest + step * Math.max(0, stackCards.length - 1);
-        const room = window.innerHeight - below;
-        const centred = below + (room - pile) / 2 - 10;
-        track.style.setProperty("--stack-top", `${Math.round(Math.max(below, centred))}px`);
+      const cleanups: Array<() => void> = [];
 
-        // Where the bottom of the last card sits once it reaches its spot.
-        const last = stackCards[stackCards.length - 1];
-        lastBottom = last ? (parseFloat(getComputedStyle(last).top) || 0) + last.offsetHeight : 0;
-      };
-      fitStack();
-      const headSize = new ResizeObserver(() => {
+      if (stacked) {
+        // Cards stick in the middle of the space left under the pinned title, so each
+        // window stops there and the next one lands on top of it. A card too tall to
+        // centre sticks just below the title instead.
+        let lastBottom = 0;
+        const fitStack = () => {
+          if (!head) return;
+          const below = (parseFloat(getComputedStyle(head).top) || 0) + head.offsetHeight + 12;
+          const step = parseFloat(getComputedStyle(track).getPropertyValue("--stack-step")) || 0;
+          // The "next project" card matches the height of the real ones.
+          const realCards = allCards.filter((card) => !card.hasAttribute("data-card-next"));
+          const tallest = Math.max(0, ...realCards.map((card) => card.offsetHeight));
+          track.style.setProperty("--card-h", `${tallest}px`);
+          // Each card sits one step lower than the one before, so a strip of every
+          // earlier card stays visible above it: centre the whole pile.
+          const pile = tallest + step * Math.max(0, allCards.length - 1);
+          const room = window.innerHeight - below;
+          const centred = below + (room - pile) / 2 - 10;
+          track.style.setProperty("--stack-top", `${Math.round(Math.max(below, centred))}px`);
+
+          // Where the bottom of the last card sits once it reaches its spot.
+          const last = allCards[allCards.length - 1];
+          lastBottom = last ? (parseFloat(getComputedStyle(last).top) || 0) + last.offsetHeight : 0;
+        };
         fitStack();
-        ScrollTrigger.refresh();
-      });
-      if (head) headSize.observe(head);
-      stackCards.forEach((card) => headSize.observe(card));
-      const onResize = () => fitStack();
-      window.addEventListener("resize", onResize);
+        const headSize = new ResizeObserver(() => {
+          fitStack();
+          ScrollTrigger.refresh();
+        });
+        if (head) headSize.observe(head);
+        allCards.forEach((card) => headSize.observe(card));
+        window.addEventListener("resize", fitStack);
+        cleanups.push(() => {
+          headSize.disconnect();
+          window.removeEventListener("resize", fitStack);
+          track.style.removeProperty("--stack-top");
+          track.style.removeProperty("--card-h");
+        });
 
-      // Stacked cards: each card sticks a little lower than the previous one and
-      // covers it; the one underneath shrinks and dims as the next arrives.
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
         // The last card never stays put (nothing comes after it), so once it
         // passes its spot the pinned title slides up with it, by the same
         // distance, instead of the card going under the title.
-        if (head) {
+        mm.add("(prefers-reduced-motion: no-preference)", () => {
+          if (!head) return;
           const follow = ScrollTrigger.create({
             trigger: track,
             start: "top bottom",
@@ -95,31 +133,122 @@ export function Projects({ locale, copy }: ProjectsProps) {
             follow.kill();
             gsap.set(head, { clearProps: "transform" });
           };
-        }
-      });
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const cards = gsap.utils.toArray<HTMLElement>(track.querySelectorAll("[data-card]"));
-        cards.forEach((card, index) => {
-          if (index === cards.length - 1) return;
-          gsap.fromTo(
-            card,
-            { scale: 1, filter: "brightness(1)" },
-            {
-              scale: 0.94,
-              filter: "brightness(0.55)",
-              transformOrigin: "top center",
-              ease: "none",
-              scrollTrigger: {
-                trigger: cards[index + 1],
-                start: "top bottom",
-                end: () => `top ${track.style.getPropertyValue("--stack-top") || "30%"}`,
-                scrub: true,
-              },
-            },
-          );
         });
-      });
+
+        // Stacked cards: each card sticks a little lower than the previous one and
+        // covers it; the one underneath shrinks and dims as the next arrives.
+        const behind = anim === "compacta" ? { scale: 0.9, filter: "brightness(0.45)" } : { scale: 0.94, filter: "brightness(0.55)" };
+        mm.add("(prefers-reduced-motion: no-preference)", () => {
+          allCards.forEach((card, index) => {
+            if (index === allCards.length - 1) return;
+            gsap.fromTo(
+              card,
+              { scale: 1, filter: "brightness(1)" },
+              {
+                ...behind,
+                transformOrigin: "top center",
+                ease: "none",
+                scrollTrigger: {
+                  trigger: allCards[index + 1],
+                  start: "top bottom",
+                  end: () => `top ${track.style.getPropertyValue("--stack-top") || "30%"}`,
+                  scrub: true,
+                },
+              },
+            );
+          });
+        });
+      }
+
+      if (anim === "carrusel") {
+        // The section holds still while the vertical scroll moves the row of cards
+        // sideways; a thin bar under the cards shows how far along it is.
+        mm.add("(prefers-reduced-motion: no-preference)", () => {
+          const viewport = track.parentElement ?? stage;
+          const bar = stage.querySelector<HTMLElement>("[data-carousel-bar]");
+          const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: stage,
+              pin: stage,
+              start: "top top",
+              end: () => `+=${distance()}`,
+              scrub: 0.6,
+              invalidateOnRefresh: true,
+              anticipatePin: 1,
+            },
+          });
+          tl.fromTo(track, { x: 0 }, { x: () => -distance(), ease: "none", duration: 1 }, 0);
+          if (bar) tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, ease: "none", duration: 1 }, 0);
+          // Cards ease in a little as they come into view from the right.
+          allCards.forEach((card) => {
+            gsap.fromTo(
+              card,
+              { opacity: 0.35, scale: 0.94 },
+              {
+                opacity: 1,
+                scale: 1,
+                ease: "power1.out",
+                scrollTrigger: {
+                  trigger: card,
+                  containerAnimation: tl,
+                  start: "left 100%",
+                  end: "left 62%",
+                  scrub: true,
+                },
+              },
+            );
+          });
+        });
+      }
+
+      if (anim === "grilla") {
+        // Cards rise into place in small groups as they enter the screen.
+        mm.add("(prefers-reduced-motion: no-preference)", () => {
+          gsap.set(allCards, { opacity: 0, y: 56 });
+          const batches = ScrollTrigger.batch(allCards, {
+            start: "top 90%",
+            once: true,
+            onEnter: (batch) =>
+              gsap.to(batch, { opacity: 1, y: 0, duration: 0.85, ease: "power3.out", stagger: 0.12, overwrite: true }),
+          });
+          return () => {
+            batches.forEach((trigger) => trigger.kill());
+            gsap.set(allCards, { clearProps: "opacity,transform" });
+          };
+        });
+      }
+
+      if (anim === "foco") {
+        // The card in the middle of the screen is full size and lit; the ones
+        // coming in and going out are a bit smaller and dimmer.
+        mm.add("(prefers-reduced-motion: no-preference)", () => {
+          allCards.forEach((card) => {
+            const tl = gsap.timeline({
+              scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: true },
+            });
+            tl.fromTo(
+              card,
+              { scale: 0.88, opacity: 0.35, filter: "brightness(0.6)" },
+              { scale: 1, opacity: 1, filter: "brightness(1)", ease: "power2.out", duration: 0.42 },
+            )
+              .to(card, { duration: 0.2 })
+              .to(card, { scale: 0.95, opacity: 0.55, filter: "brightness(0.7)", ease: "power1.in", duration: 0.38 });
+            gsap.set(card, { transformOrigin: "center center" });
+          });
+        });
+      }
+
+      // After switching animations the page above and below moves: recalculate,
+      // pins first (sort orders the triggers by where they sit on the page).
+      if (setUpOnce.current) {
+        const settle = requestAnimationFrame(() => {
+          ScrollTrigger.sort();
+          ScrollTrigger.refresh();
+        });
+        cleanups.push(() => cancelAnimationFrame(settle));
+      }
+      setUpOnce.current = true;
 
       // Mouse only: the card leans toward the pointer, the screenshot and the
       // text slide against each other for depth, and the border lights up.
@@ -137,19 +266,18 @@ export function Projects({ locale, copy }: ProjectsProps) {
               ],
             });
             // Keep the stacking shrink anchored at the top of the card.
-            gsap.set(card, { transformOrigin: "top center" });
+            gsap.set(card, { transformOrigin: stacked ? "top center" : "center center" });
             return untiltCard;
           })
         : [];
 
       return () => {
-        headSize.disconnect();
-        window.removeEventListener("resize", onResize);
+        cleanups.forEach((fn) => fn());
         untilt.forEach((fn) => fn());
         mm.revert();
       };
     },
-    { scope: sectionRef },
+    { scope: sectionRef, dependencies: [anim, stacked], revertOnUpdate: true },
   );
 
   return (
@@ -161,12 +289,18 @@ export function Projects({ locale, copy }: ProjectsProps) {
     >
       <div
         ref={stageRef}
-        className="pb-[10vh] pt-24 lg:pt-28 motion-reduce:pb-16 motion-reduce:lg:py-28"
+        className={
+          anim === "carrusel"
+            ? "overflow-hidden bg-[var(--section)] pb-10 pt-24 lg:pt-28"
+            : "pb-[10vh] pt-24 lg:pt-28 motion-reduce:pb-16 motion-reduce:lg:py-28"
+        }
       >
         {/* The title stays pinned under the site header while the cards stack below it. */}
         <header
           data-proj-head="true"
-          className="z-10 bg-[var(--section)] px-5 lg:px-[max(4vw,calc((100vw-1280px)/2))] motion-safe:sticky motion-safe:top-[64px] motion-safe:py-3 motion-safe:lg:py-5"
+          className={`z-10 bg-[var(--section)] px-5 lg:px-[max(4vw,calc((100vw-1280px)/2))] ${
+            stacked ? "motion-safe:sticky motion-safe:top-[64px] motion-safe:py-3 motion-safe:lg:py-5" : "relative"
+          }`}
         >
           <p className="mb-2 flex items-center gap-3 text-[12px] lg:mb-4 font-semibold uppercase tracking-[0.18em] text-[var(--accent-ink)]">
             <span data-section-rule="true" aria-hidden className="block h-[2px] w-8 shrink-0 bg-[var(--accent)]" />
@@ -184,10 +318,8 @@ export function Projects({ locale, copy }: ProjectsProps) {
           </p>
         </header>
 
-        <div
-          ref={trackRef}
-          className="mx-auto mt-3 flex max-w-[1040px] flex-col gap-[12vh] [--stack-step:34px] lg:[--stack-step:44px] px-5 lg:mt-5 lg:px-[4vw] xl:px-0 motion-reduce:gap-6 motion-reduce:lg:grid motion-reduce:lg:grid-cols-2"
-        >
+        <div className={anim === "carrusel" ? "motion-reduce:overflow-x-auto" : undefined}>
+        <div ref={trackRef} className={TRACK_CLASS[anim]}>
           {projects.map((project, index) => {
             const localized = project[locale];
             // Cards rotate still images only; videos play inside the project window.
@@ -217,7 +349,7 @@ export function Projects({ locale, copy }: ProjectsProps) {
                 aria-label={`${copy.projects.openProject}: ${project.title}`}
                 onClick={openThis}
                 onKeyDown={onCardKeyDown}
-                className="project-card trabajo-apilado group/card relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] motion-safe:sticky motion-safe:top-[calc(var(--stack-top,84px)+var(--i)*var(--stack-step))] lg:max-h-[calc(100svh-var(--stack-top,104px)-40px)] motion-safe:lg:top-[calc(var(--stack-top,104px)+var(--i)*var(--stack-step))]"
+                className={`project-card group/card relative flex cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] ${CARD_CLASS[anim]}`}
               >
                 <span
                   aria-hidden
@@ -274,13 +406,17 @@ export function Projects({ locale, copy }: ProjectsProps) {
             data-card="true"
             data-card-next="true"
             style={{ ["--i" as string]: projects.length }}
-            className="project-card trabajo-apilado group/card relative flex w-full flex-col overflow-hidden rounded-[20px] border border-dashed border-[var(--border-strong)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] motion-safe:sticky motion-safe:top-[calc(var(--stack-top,84px)+var(--i)*var(--stack-step))] lg:max-h-[calc(100svh-var(--stack-top,104px)-40px)] motion-safe:lg:top-[calc(var(--stack-top,104px)+var(--i)*var(--stack-step))] motion-safe:min-h-[var(--card-h,0px)] motion-reduce:lg:col-span-2"
+            className={`project-card group/card relative flex flex-col overflow-hidden rounded-[20px] border border-dashed border-[var(--border-strong)] bg-[var(--surface)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ink)] transition-shadow duration-300 data-[hover=true]:shadow-[0_30px_70px_-30px_rgba(0,0,0,0.8)] ${CARD_CLASS[anim]} ${
+              stacked ? "motion-safe:min-h-[var(--card-h,0px)] motion-reduce:lg:col-span-2" : anim === "grilla" ? "lg:col-span-2" : ""
+            }`}
           >
             <div className="shrink-0 overflow-hidden">
               <div
                 data-card-media="true"
                 aria-hidden
-                className="relative grid aspect-[16/10] max-h-[min(48svh,420px)] w-full place-items-center bg-[repeating-linear-gradient(135deg,transparent_0_14px,color-mix(in_srgb,var(--border)_55%,transparent)_14px_15px)]"
+                className={`relative grid aspect-[16/10] max-h-[min(48svh,420px)] w-full place-items-center bg-[repeating-linear-gradient(135deg,transparent_0_14px,color-mix(in_srgb,var(--border)_55%,transparent)_14px_15px)] ${
+                  anim === "grilla" ? "lg:aspect-auto lg:h-[200px]" : ""
+                }`}
               >
                 <div className="flex flex-col items-center gap-3 text-center">
                   <span className="grid h-14 w-14 place-items-center rounded-2xl border border-dashed border-[var(--accent-ink)] font-mono text-[28px] leading-none text-[var(--accent-ink)] transition-transform duration-300 group-hover/card:rotate-90 lg:h-16 lg:w-16">
@@ -319,6 +455,15 @@ export function Projects({ locale, copy }: ProjectsProps) {
             </div>
           </a>
         </div>
+        </div>
+        {anim === "carrusel" ? (
+          <div
+            aria-hidden
+            className="mx-5 mt-6 h-[2px] overflow-hidden rounded-full bg-[var(--border)] lg:mx-[max(4vw,calc((100vw-1280px)/2))]"
+          >
+            <div data-carousel-bar="true" className="h-full origin-left scale-x-0 bg-[var(--accent)] motion-reduce:scale-x-100" />
+          </div>
+        ) : null}
       </div>
 
       {/* Darkens as the next section rises over the cards. */}
