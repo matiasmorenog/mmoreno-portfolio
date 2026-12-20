@@ -44,7 +44,7 @@ const CARD_CLASS: Record<ProjectsAnim, string> = {
   compacta: `w-full ${STACK_CARD} lg:max-h-[calc(100svh-var(--stack-top,104px)-var(--i)*var(--stack-step)-24px)]`,
   // Width follows the screen height too, so the pinned row always fits on screen.
   carrusel:
-    "shrink-0 w-[max(280px,min(88vw,calc((100svh-560px)*1.6)))] sm:w-[max(300px,min(72vw,600px,calc((100svh-520px)*1.6)))] lg:w-[max(380px,min(56vw,760px,calc((100svh-490px)*1.6)))]",
+    "shrink-0 w-[max(280px,min(88vw,calc((100svh-560px)*1.6)))] sm:w-[max(300px,min(72vw,600px,calc((100svh-520px)*1.6)))] lg:w-[max(380px,min(56vw,760px,calc((100svh-520px)*1.6)))]",
   grilla: "w-full",
   foco: "w-full",
 };
@@ -298,7 +298,9 @@ export function Projects({ locale, copy, anim = PROJECTS_ANIM }: ProjectsProps) 
       ref={sectionRef}
       id="proyectos"
       aria-labelledby="proyectos-titulo"
-      className="relative z-[1] scroll-mt-20 bg-[var(--section)]"
+      // The carousel's own top padding already clears the site header, so a jump to
+      // #proyectos lands where the hero has fully cleared.
+      className={`relative z-[1] bg-[var(--section)] ${anim === "carrusel" ? "scroll-mt-0" : "scroll-mt-20"}`}
     >
       <div
         ref={stageRef}
