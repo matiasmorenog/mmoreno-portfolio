@@ -313,9 +313,10 @@ export function Projects({ locale, copy, anim = PROJECTS_ANIM }: ProjectsProps) 
             className="reveal font-display text-[clamp(28px,4vw,44px)] font-extrabold leading-[1.12] tracking-[-0.03em] text-[var(--text)]"
           >
             {copy.projects.titleBefore}{" "}
-            <span className="text-mark">{copy.projects.titleMark}</span>
+            {/* Emphasis in the accent colour, like the "$" and the cursor of the hero. */}
+            <span className="text-[var(--accent)]">{copy.projects.titleMark}</span>
           </h2>
-          <p className="mt-2 max-w-[40ch] text-[14px] leading-snug text-[var(--text-2)] lg:mt-3.5 lg:text-[16px]">
+          <p className="mt-2 text-[14px] leading-snug text-[var(--text-2)] lg:mt-3 lg:text-[16px]">
             {copy.projects.subtitle}
           </p>
         </header>
