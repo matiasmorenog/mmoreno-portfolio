@@ -148,7 +148,8 @@ export function Hero({ copy }: HeroProps) {
         // values on each refresh (invalidateOnRefresh), and refreshes happen while
         // the hero is already cleared (images loading further down, resizes). With
         // plain .to() the hero then "started" invisible and never came back on the
-        // way up.
+        // way up. They also render their start right away (immediateRender), so going
+        // back up shows these values rather than whatever was there before.
         tl.fromTo(
           media,
           { scale: 1, x: 0, y: 0 },
@@ -158,26 +159,25 @@ export function Hero({ copy }: HeroProps) {
             y: () => shiftToCenter("y"),
             ease: "power2.in",
             duration: 1,
-            immediateRender: false,
           },
           0,
         ).fromTo(
           content,
           { opacity: 1, y: 0 },
-          { opacity: 0, y: -24, ease: "none", duration: 0.22, immediateRender: false },
+          { opacity: 0, y: -24, ease: "none", duration: 0.22 },
           0,
         );
 
         if (hint) {
-          tl.fromTo(hint, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.22, immediateRender: false }, 0);
+          tl.fromTo(hint, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0);
         }
         // .78–1: entire sticky shell (media + gradients + underlay) clears; projects fade in.
-        tl.fromTo(shell, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.22, immediateRender: false }, 0.78);
+        tl.fromTo(shell, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
         if (underlay) {
-          tl.fromTo(underlay, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.22, immediateRender: false }, 0.78);
+          tl.fromTo(underlay, { autoAlpha: 1 }, { autoAlpha: 0, ease: "none", duration: 0.22 }, 0.78);
         }
         if (projects) {
-          tl.fromTo(projects, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", duration: 0.22, immediateRender: false }, 0.78);
+          tl.fromTo(projects, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", duration: 0.22 }, 0.78);
         }
       });
 
