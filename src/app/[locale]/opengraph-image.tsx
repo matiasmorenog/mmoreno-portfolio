@@ -36,7 +36,7 @@ export default async function OpengraphImage({ params }: { params: Promise<{ loc
           <div style={{ fontSize: 36, color: "#cbc8c1", maxWidth: 900, lineHeight: 1.3 }}>{pitch}</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: "#9c998f" }}>
-          <span>mmoreno-portfolio.vercel.app</span>
+          <span>matiasmoreno.dev</span>
           <span style={{ color: "#ffb547" }}>React · TypeScript · Next.js · Node.js</span>
         </div>
       </div>

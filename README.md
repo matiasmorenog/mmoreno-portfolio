@@ -4,10 +4,10 @@ Redesign of Matías’s portfolio with his real content from the archived v1. Pa
 
 ## Status
 
-- **This repo** = rewrite in progress (Next.js App Router + GSAP + Tailwind).
-- **Production still serves v1** until an explicit cutover:
-  - https://mmoreno-portfolio.vercel.app
-  - https://mmoreno-portfolio-v1.vercel.app
+- **This repo** = the live portfolio (Next.js App Router + GSAP + Tailwind), deployed from `main`.
+- **Main domain:** https://matiasmoreno.dev (`www` redirects to it).
+- **Alias:** https://mmoreno-portfolio.vercel.app keeps serving the same site.
+- **Old design (v1), frozen:** https://mmoreno-portfolio-v1.vercel.app
   - Source archive: https://github.com/matiasmorenog/mmoreno-portfolio-v1
 
 Do **not** change Vercel production aliases on the old project until asked.
