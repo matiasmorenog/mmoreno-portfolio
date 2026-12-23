@@ -102,9 +102,8 @@ export const projects = [
     id: "lucas-vial",
     title: "Lucas Vial",
     stack: ["Next.js", "React", "TypeScript", "CSS", "Vercel"],
-    // No links yet: the site is on a temporary, noindex address until it moves to its own domain.
     demoUrl: null as string | null,
-    productionUrl: null as string | null,
+    productionUrl: "https://lucasvial.com.ar/",
     repoUrl: null as string | null,
     previewImage: "/project-previews/lucas-vial-inicio-r20261219.webp",
     previewImages: [
@@ -148,31 +147,31 @@ export const projects = [
     ],
     en: {
       category: "Commercial / Client work",
-      statusLabel: "Pre-launch",
-      productionSince: null as string | null,
+      statusLabel: "Live",
+      productionSince: "Live since Dec 2026" as string | null,
       role: "Independent Software Engineer — client work (brand and website)",
       summary:
         "New brand and website for an earthmoving, demolition and equipment rental company based in Tigre, Buenos Aires.",
       usage:
-        "The site is still on a temporary address, hidden from search engines, until it moves to its own domain. That's why this page only shows screenshots and the animated logo.",
+        "The site is live on the company's own domain, lucasvial.com.ar.",
       problem:
         "Lucas Vial works mostly for builders and developers north of Buenos Aires and needed a fresh image to introduce itself. I designed the new brand kit (logo and an animated version) and built a one-page site with its services, equipment, recent jobs and how it works, with direct contact over WhatsApp. It's a static Next.js export with no animation libraries: blocks come in on scroll, the figures count up and the cover has a light parallax, and all of it turns off when the system asks for reduced motion.",
       result:
-        "The brand kit is delivered. The first version of the site is ready and goes live on its own domain as soon as the domain change is done.",
+        "The brand kit is delivered and the site is live on its own domain since December 2026.",
     },
     es: {
       category: "Comercial / Cliente",
-      statusLabel: "Por lanzar",
-      productionSince: null as string | null,
+      statusLabel: "En producción",
+      productionSince: "En línea desde dic 2026" as string | null,
       role: "Desarrollador de Software Independiente — trabajo para un cliente (marca y web)",
       summary:
         "Marca nueva y web para una empresa de movimiento de suelos, demolición y alquiler de máquinas con base en Tigre.",
       usage:
-        "La web todavía está en una dirección temporal, fuera de los buscadores, hasta que pase a su dominio propio. Por eso acá solo van capturas y el logo animado.",
+        "La web ya está en línea en el dominio propio de la empresa, lucasvial.com.ar.",
       problem:
         "Lucas Vial trabaja sobre todo para constructoras y desarrolladoras de Zona Norte y necesitaba una imagen nueva para presentarse. Le diseñé el kit de marca (logo y una versión animada) y armé una web de una página con sus servicios, sus equipos, obras recientes y cómo trabaja, con contacto directo por WhatsApp. Es una exportación estática de Next.js, sin librerías de animación: los bloques entran al hacer scroll, los números cuentan y la portada tiene un parallax leve, y todo se apaga si el sistema pide reducir el movimiento.",
       result:
-        "El kit de marca está entregado. La primera versión de la web está lista y sale en su dominio propio cuando se termine el cambio de dominio.",
+        "El kit de marca está entregado y la web está en línea en su dominio propio desde diciembre de 2026.",
     },
   },
   {
